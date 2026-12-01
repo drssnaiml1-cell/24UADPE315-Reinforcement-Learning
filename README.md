@@ -55,6 +55,37 @@ High (3), Medium (2), Low (1), No mapping (-)
 **Reference books:** M. Wooldridge, *An Introduction to MultiAgent Systems*, Wiley, 2002 · M. Wiering & M. van Otterlo (eds.), *Reinforcement Learning: State-of-the-Art*, Springer, 2012.
 **Online:** [Stanford CS234](https://cs234.stanford.edu) · [Hugging Face Deep RL Course](https://huggingface.co/learn/deep-rl-course) · [David Silver's RL course](https://www.davidsilver.uk/teaching/) · [Coursera RL Specialization](https://www.coursera.org/specializations/reinforcement-learning)
 
+
+## Each unit at three levels
+
+Every unit is learned at the **Foundation** level, applied at the **Application** level and built at the **Production / Development** level.
+
+### Unit I · Reinforcement Learning Primitives
+<p align="center"><img src="docs/assets/unit1_three_layer.svg" alt="Unit I Reinforcement Learning Primitives at three levels: Foundation, Application, Production / Development" width="100%"></p>
+
+[Notes](01_Unit_Notes/24UADPE315_Notes_Unit1.pdf) · [Slides](02_Presentations/24UADPE315_PPT_Unit1.pptx) · Lab experiments 1–2 ([notebooks](06_Notebooks)) · [Quiz](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+
+### Unit II · Markov Decision Process
+<p align="center"><img src="docs/assets/unit2_three_layer.svg" alt="Unit II Markov Decision Process at three levels: Foundation, Application, Production / Development" width="100%"></p>
+
+[Notes](01_Unit_Notes/24UADPE315_Notes_Unit2.pdf) · [Slides](02_Presentations/24UADPE315_PPT_Unit2.pptx) · Lab experiments 3–4 ([notebooks](06_Notebooks)) · [Quiz](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+
+### Unit III · Value Functions & Bellman Equations
+<p align="center"><img src="docs/assets/unit3_three_layer.svg" alt="Unit III Value Functions & Bellman Equations at three levels: Foundation, Application, Production / Development" width="100%"></p>
+
+[Notes](01_Unit_Notes/24UADPE315_Notes_Unit3.pdf) · [Slides](02_Presentations/24UADPE315_PPT_Unit3.pptx) · Lab experiments 5–6 ([notebooks](06_Notebooks)) · [Quiz](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+
+### Unit IV · Dynamic Programming
+<p align="center"><img src="docs/assets/unit4_three_layer.svg" alt="Unit IV Dynamic Programming at three levels: Foundation, Application, Production / Development" width="100%"></p>
+
+[Notes](01_Unit_Notes/24UADPE315_Notes_Unit4.pdf) · [Slides](02_Presentations/24UADPE315_PPT_Unit4.pptx) · Lab experiments 7–8 ([notebooks](06_Notebooks)) · [Quiz](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+
+### Unit V · Monte Carlo Methods
+<p align="center"><img src="docs/assets/unit5_three_layer.svg" alt="Unit V Monte Carlo Methods at three levels: Foundation, Application, Production / Development" width="100%"></p>
+
+[Notes](01_Unit_Notes/24UADPE315_Notes_Unit5.pdf) · [Slides](02_Presentations/24UADPE315_PPT_Unit5.pptx) · Lab experiments 9–10 ([notebooks](06_Notebooks)) · [Quiz](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+
+
 ---
 
 ## Repository structure (Form AIDS/CP/01)

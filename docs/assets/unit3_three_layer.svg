@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="Unit III · Value Functions &amp; Bellman Equations: Foundation, Application, Production/Development">
+      <defs>
+        <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FC"/><stop offset="1" stop-color="#EEF1F8"/></linearGradient>
+        <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset=".5" stop-color="#C9A227"/><stop offset="1" stop-color="#B23A48"/></linearGradient>
+      </defs>
+      <rect width="960" height="560" rx="16" fill="url(#bg3)"/>
+      <rect x="2" y="2" width="956" height="556" rx="15" fill="none" stroke="#C9A227" stroke-width="2"/>
+      <text x="480" y="44" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="28" font-weight="700" fill="#0B1F4B">Unit III · Value Functions &amp; Bellman Equations</text>
+      <text x="480" y="70" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="15" fill="#3F4A5A">COPE315.3 · 9 hours · learned at Foundation, applied at Application, built at Production level</text>
+      <!-- growth arrow with rising particles -->
+      <line x1="40" y1="430" x2="40" y2="92" stroke="#0B1F4B" stroke-width="3"/>
+      <polygon points="32,98 48,98 40,82" fill="#0B1F4B"/>
+      <text x="26" y="260" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#0B1F4B" transform="rotate(-90 26 260)" text-anchor="middle">mastery grows upward</text>
+      
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="0.0s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="0.6s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="0.6s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="1.2s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="1.8s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="1.8s" repeatCount="indefinite"/></circle>
+      
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.05;0.13;1" dur="10s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 60;0 60;0 0;0 0" keyTimes="0;0.05;0.13;1" dur="10s" repeatCount="indefinite"/>
+    <polygon points="60,360 380,360 420,326 100,326" fill="#1D3A75"/>
+    <rect x="60" y="360" width="320" height="62" fill="#0B1F4B"/>
+    <polygon points="380,360 420,326 420,388 380,422" fill="#0B1F4B" opacity=".75"/>
+    <text x="220" y="390" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="19" font-weight="700" fill="#FFFFFF">FOUNDATION</text>
+    <text x="220" y="411" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#FFFFFF" opacity=".9">BTL L1–L2</text>
+    <rect x="58" y="324" width="364" height="100" rx="6" fill="none" stroke="#F3D774" stroke-width="3" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.45;0.50;0.57;1" dur="10s" repeatCount="indefinite"/></rect>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.17;0.25;1" dur="10s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 60;0 60;0 0;0 0" keyTimes="0;0.17;0.25;1" dur="10s" repeatCount="indefinite"/>
+    <polygon points="60,255 380,255 420,221 100,221" fill="#E2C25A"/>
+    <rect x="60" y="255" width="320" height="62" fill="#C9A227"/>
+    <polygon points="380,255 420,221 420,283 380,317" fill="#C9A227" opacity=".75"/>
+    <text x="220" y="285" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="19" font-weight="700" fill="#0B1F4B">APPLICATION</text>
+    <text x="220" y="306" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#0B1F4B" opacity=".9">BTL L3–L4</text>
+    <rect x="58" y="219" width="364" height="100" rx="6" fill="none" stroke="#F3D774" stroke-width="3" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.60;0.65;0.72;1" dur="10s" repeatCount="indefinite"/></rect>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.29;0.37;1" dur="10s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 60;0 60;0 0;0 0" keyTimes="0;0.29;0.37;1" dur="10s" repeatCount="indefinite"/>
+    <polygon points="60,150 380,150 420,116 100,116" fill="#D0606C"/>
+    <rect x="60" y="150" width="320" height="62" fill="#B23A48"/>
+    <polygon points="380,150 420,116 420,178 380,212" fill="#B23A48" opacity=".75"/>
+    <text x="220" y="180" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#FFFFFF">PRODUCTION / DEVELOPMENT</text>
+    <text x="220" y="201" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#FFFFFF" opacity=".9">BTL L5–L6</text>
+    <rect x="58" y="114" width="364" height="100" rx="6" fill="none" stroke="#F3D774" stroke-width="3" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.75;0.80;0.87;1" dur="10s" repeatCount="indefinite"/></rect>
+  </g>
+      
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.12;0.20;1" dur="10s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="40 0;40 0;0 0;0 0" keyTimes="0;0.12;0.20;1" dur="10s" repeatCount="indefinite"/>
+    <line x1="430" y1="360" x2="478" y2="360" stroke="#0B1F4B" stroke-width="2" stroke-dasharray="4 3"/>
+    <rect x="480" y="330" width="450" height="76" rx="8" fill="#FFFFFF" stroke="#0B1F4B" stroke-width="2"/>
+    <rect x="480" y="330" width="10" height="76" rx="4" fill="#0B1F4B"/>
+    <text x="502" y="354" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#0B1F4B">Foundation</text>
+    <text x="502" y="376" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="14" fill="#1A1A1A">Policies, vπ, qπ, Bellman expectation equation</text>
+    <text x="502" y="396" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" font-style="italic" fill="#3F4A5A">Optimality equations · optimal policies · contraction</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.24;0.32;1" dur="10s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="40 0;40 0;0 0;0 0" keyTimes="0;0.24;0.32;1" dur="10s" repeatCount="indefinite"/>
+    <line x1="430" y1="255" x2="478" y2="255" stroke="#C9A227" stroke-width="2" stroke-dasharray="4 3"/>
+    <rect x="480" y="225" width="450" height="76" rx="8" fill="#FFFFFF" stroke="#C9A227" stroke-width="2"/>
+    <rect x="480" y="225" width="10" height="76" rx="4" fill="#C9A227"/>
+    <text x="502" y="249" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#8A6D12">Application</text>
+    <text x="502" y="271" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="14" fill="#1A1A1A">Customer-lifetime-value case: V(A) ≈ 36.7, V(D) ≈ 19.8</text>
+    <text x="502" y="291" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" font-style="italic" fill="#3F4A5A">Experiments 5–6 · 5×5 gridworld · vπ and v*</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.36;0.44;1" dur="10s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="40 0;40 0;0 0;0 0" keyTimes="0;0.36;0.44;1" dur="10s" repeatCount="indefinite"/>
+    <line x1="430" y1="150" x2="478" y2="150" stroke="#B23A48" stroke-width="2" stroke-dasharray="4 3"/>
+    <rect x="480" y="120" width="450" height="76" rx="8" fill="#FFFFFF" stroke="#B23A48" stroke-width="2"/>
+    <rect x="480" y="120" width="10" height="76" rx="4" fill="#B23A48"/>
+    <text x="502" y="144" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#B23A48">Production / Development</text>
+    <text x="502" y="166" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="14" fill="#1A1A1A">Exact + iterative evaluation, tested to agree</text>
+    <text x="502" y="186" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" font-style="italic" fill="#3F4A5A">Tolerances · tie-breaking · explainability · PS2</text>
+  </g>
+      <!-- learn → apply → build progress strip -->
+      <rect x="60" y="470" width="870" height="10" rx="5" fill="#DCE1EC"/>
+      <rect x="60" y="470" width="0" height="10" rx="5" fill="url(#bar)">
+        <animate attributeName="width" values="0;870;870" keyTimes="0;0.85;1" dur="10s" repeatCount="indefinite"/></rect>
+      <circle cy="475" r="9" fill="#FFFFFF" stroke="#0B1F4B" stroke-width="3">
+        <animate attributeName="cx" values="60;930;930" keyTimes="0;0.85;1" dur="10s" repeatCount="indefinite"/></circle>
+      <text x="60" y="510" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#0B1F4B">LEARN</text>
+      <text x="495" y="510" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#8A6D12">APPLY</text>
+      <text x="930" y="510" text-anchor="end" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#B23A48">BUILD</text>
+      <text x="480" y="540" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#3F4A5A">Notes · slides · lab experiments · notebooks · rlcourse code · tests · problem-set autograder</text>
+    </svg>
+    

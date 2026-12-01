@@ -101,7 +101,7 @@ L = [  # name, colour, light, text colour, BTL, does, artefacts
   ("PRODUCTION / DEVELOPMENT", "#B23A48", "#D0606C", "#FFFFFF", "BTL L5–L6", "Tested code · CI · multi-seed results · deployment",
    "rlcourse package · 19 tests · PS autograder · CI"),
 ]
-def slab(i, name, col, light, tcol):
+def slab(i, name, col, light, tcol, btl):
     y = 360 - i * 105                     # top-left y of the slab front face
     t0 = 0.05 + i * 0.12                  # build-up start (fraction of cycle)
     hi = 0.45 + i * 0.15                  # highlight moment
@@ -113,7 +113,7 @@ def slab(i, name, col, light, tcol):
     <rect x="60" y="{y}" width="320" height="62" fill="{col}"/>
     <polygon points="380,{y} 420,{y-34} 420,{y+28} 380,{y+62}" fill="{col}" opacity=".75"/>
     <text x="220" y="{y+30}" text-anchor="middle" font-family="{FONT}" font-size="{19 if i<2 else 16}" font-weight="700" fill="{tcol}">{name}</text>
-    <text x="220" y="{y+51}" text-anchor="middle" font-family="{FONT}" font-size="13" fill="{tcol}" opacity=".9">{L[i][4]}</text>
+    <text x="220" y="{y+51}" text-anchor="middle" font-family="{FONT}" font-size="13" fill="{tcol}" opacity=".9">{btl}</text>
     <rect x="58" y="{y-36}" width="364" height="100" rx="6" fill="none" stroke="#F3D774" stroke-width="3" opacity="0">
       <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;{hi:.2f};{hi+0.05:.2f};{hi+0.12:.2f};1" dur="{DUR}" repeatCount="indefinite"/></rect>
   </g>"""
@@ -131,40 +131,83 @@ def card(i, name, col, tcol, does, arts):
     <text x="502" y="{y+46}" font-family="{FONT}" font-size="14" fill="#1A1A1A">{does}</text>
     <text x="502" y="{y+66}" font-family="{FONT}" font-size="13" font-style="italic" fill="#3F4A5A">{arts}</text>
   </g>"""
-parts = "".join(slab(i, n, c, l, tc) for i, (n, c, l, tc, *_ ) in enumerate(L))
-cards = "".join(card(i, n, c, tc, d, a) for i, (n, c, l, tc, b, d, a) in enumerate(L))
-particles = "".join(f"""
-  <circle r="5" fill="#F3D774" opacity="0">
-    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="{DUR}" begin="{k*0.6:.1f}s" repeatCount="indefinite"/>
-    <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="{k*0.6:.1f}s" repeatCount="indefinite"/></circle>""" for k in range(4))
-three = f"""<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="Three-layer learning approach: Foundation, Application, Production/Development">
-  <defs>
-    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FC"/><stop offset="1" stop-color="#EEF1F8"/></linearGradient>
-    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset=".5" stop-color="#C9A227"/><stop offset="1" stop-color="#B23A48"/></linearGradient>
-  </defs>
-  <rect width="960" height="560" rx="16" fill="url(#bg3)"/>
-  <rect x="2" y="2" width="956" height="556" rx="15" fill="none" stroke="#C9A227" stroke-width="2"/>
-  <text x="480" y="44" text-anchor="middle" font-family="{FONT}" font-size="28" font-weight="700" fill="#0B1F4B">Three-Layer Learning Approach</text>
-  <text x="480" y="70" text-anchor="middle" font-family="{FONT}" font-size="15" fill="#3F4A5A">Every unit of 24UADPE315 is learned, applied and then built — each layer rests on the one below</text>
-  <!-- growth arrow with rising particles -->
-  <line x1="40" y1="430" x2="40" y2="92" stroke="#0B1F4B" stroke-width="3"/>
-  <polygon points="32,98 48,98 40,82" fill="#0B1F4B"/>
-  <text x="26" y="260" font-family="{FONT}" font-size="13" fill="#0B1F4B" transform="rotate(-90 26 260)" text-anchor="middle">mastery grows upward</text>
-  {particles}
-  {parts}
-  {cards}
-  <!-- learn → apply → build progress strip -->
-  <rect x="60" y="470" width="870" height="10" rx="5" fill="#DCE1EC"/>
-  <rect x="60" y="470" width="0" height="10" rx="5" fill="url(#bar)">
-    <animate attributeName="width" values="0;870;870" keyTimes="0;0.85;1" dur="{DUR}" repeatCount="indefinite"/></rect>
-  <circle cy="475" r="9" fill="#FFFFFF" stroke="#0B1F4B" stroke-width="3">
-    <animate attributeName="cx" values="60;930;930" keyTimes="0;0.85;1" dur="{DUR}" repeatCount="indefinite"/></circle>
-  <text x="60" y="510" font-family="{FONT}" font-size="16" font-weight="700" fill="#0B1F4B">LEARN</text>
-  <text x="495" y="510" text-anchor="middle" font-family="{FONT}" font-size="16" font-weight="700" fill="#8A6D12">APPLY</text>
-  <text x="930" y="510" text-anchor="end" font-family="{FONT}" font-size="16" font-weight="700" fill="#B23A48">BUILD</text>
-  <text x="480" y="540" text-anchor="middle" font-family="{FONT}" font-size="13" fill="#3F4A5A">Foundation → Application → Production / Development · aligned with Bloom's levels L1–L6 and COPE315.1–5</text>
-</svg>
-"""
-(OUT / "three_layer_approach.svg").write_text(three)
+def make_three(Lx, title, subtitle, footer, label):
+    esc = lambda s: s.replace('&', '&amp;')
+    title, subtitle, footer, label = map(esc, (title, subtitle, footer, label))
+    Lx = [tuple(esc(x) for x in row) for row in Lx]
+    parts = "".join(slab(i, n, c, l, tc, bt) for i, (n, c, l, tc, bt, *_ ) in enumerate(Lx))
+    cards = "".join(card(i, n, c, tc, d, a) for i, (n, c, l, tc, b, d, a) in enumerate(Lx))
+    particles = "".join(f"""
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="{DUR}" begin="{k*0.6:.1f}s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="{k*0.6:.1f}s" repeatCount="indefinite"/></circle>""" for k in range(4))
+    three = f"""<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="{label}">
+      <defs>
+        <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FC"/><stop offset="1" stop-color="#EEF1F8"/></linearGradient>
+        <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset=".5" stop-color="#C9A227"/><stop offset="1" stop-color="#B23A48"/></linearGradient>
+      </defs>
+      <rect width="960" height="560" rx="16" fill="url(#bg3)"/>
+      <rect x="2" y="2" width="956" height="556" rx="15" fill="none" stroke="#C9A227" stroke-width="2"/>
+      <text x="480" y="44" text-anchor="middle" font-family="{FONT}" font-size="28" font-weight="700" fill="#0B1F4B">{title}</text>
+      <text x="480" y="70" text-anchor="middle" font-family="{FONT}" font-size="15" fill="#3F4A5A">{subtitle}</text>
+      <!-- growth arrow with rising particles -->
+      <line x1="40" y1="430" x2="40" y2="92" stroke="#0B1F4B" stroke-width="3"/>
+      <polygon points="32,98 48,98 40,82" fill="#0B1F4B"/>
+      <text x="26" y="260" font-family="{FONT}" font-size="13" fill="#0B1F4B" transform="rotate(-90 26 260)" text-anchor="middle">mastery grows upward</text>
+      {particles}
+      {parts}
+      {cards}
+      <!-- learn → apply → build progress strip -->
+      <rect x="60" y="470" width="870" height="10" rx="5" fill="#DCE1EC"/>
+      <rect x="60" y="470" width="0" height="10" rx="5" fill="url(#bar)">
+        <animate attributeName="width" values="0;870;870" keyTimes="0;0.85;1" dur="{DUR}" repeatCount="indefinite"/></rect>
+      <circle cy="475" r="9" fill="#FFFFFF" stroke="#0B1F4B" stroke-width="3">
+        <animate attributeName="cx" values="60;930;930" keyTimes="0;0.85;1" dur="{DUR}" repeatCount="indefinite"/></circle>
+      <text x="60" y="510" font-family="{FONT}" font-size="16" font-weight="700" fill="#0B1F4B">LEARN</text>
+      <text x="495" y="510" text-anchor="middle" font-family="{FONT}" font-size="16" font-weight="700" fill="#8A6D12">APPLY</text>
+      <text x="930" y="510" text-anchor="end" font-family="{FONT}" font-size="16" font-weight="700" fill="#B23A48">BUILD</text>
+      <text x="480" y="540" text-anchor="middle" font-family="{FONT}" font-size="13" fill="#3F4A5A">{footer}</text>
+    </svg>
+    """
 
-print("wrote", OUT / "banner.svg", OUT / "course_professor.svg", OUT / "three_layer_approach.svg")
+    return three
+
+
+(OUT / "three_layer_approach.svg").write_text(make_three(L, "Three-Layer Learning Approach",
+    "Every unit of 24UADPE315 is learned, applied and then built — each layer rests on the one below",
+    "Foundation → Application → Production / Development · aligned with Bloom's levels L1–L6 and COPE315.1–5",
+    "Three-layer learning approach: Foundation, Application, Production/Development"))
+
+UNITS = {
+ 1: ("Unit I · Reinforcement Learning Primitives", "COPE315.1",
+     ("RL problem, four elements, bandit action values", "Incremental updates, UCB, gradient bandits, step sizes"),
+     ("News-recommender case: regret, ε under a business rule", "Experiments 1–2 · 10-armed testbed · drifting bandit"),
+     ("rlcourse.bandits + tests · bandit-service architecture", "Log propensities · guardrails · PS1 autograder")),
+ 2: ("Unit II · Markov Decision Process", "COPE315.2",
+     ("Agent–environment interface, rewards, returns", "Markov property · finite MDPs · unified notation"),
+     ("Traffic-signal MDP case · transition tables · horizon", "Experiments 3–4 · gridworld · recycling robot"),
+     ("TabularMDP + returns with tests · environment API contract", "Validation · versioning · PS1 autograder")),
+ 3: ("Unit III · Value Functions & Bellman Equations", "COPE315.3",
+     ("Policies, vπ, qπ, Bellman expectation equation", "Optimality equations · optimal policies · contraction"),
+     ("Customer-lifetime-value case: V(A) ≈ 36.7, V(D) ≈ 19.8", "Experiments 5–6 · 5×5 gridworld · vπ and v*"),
+     ("Exact + iterative evaluation, tested to agree", "Tolerances · tie-breaking · explainability · PS2")),
+ 4: ("Unit IV · Dynamic Programming", "COPE315.4",
+     ("Policy evaluation · improvement theorem", "Policy & value iteration · async DP · GPI"),
+     ("Predictive-maintenance case: run if good, repair if worn", "Experiments 7–8 · FrozenLake · gambler's problem"),
+     ("Policy / value iteration with tests · planning pipeline", "Convergence guards · vectorised · PS2 autograder")),
+ 5: ("Unit V · Monte Carlo Methods", "COPE315.5",
+     ("MC prediction & control · exploring starts · ε-soft", "Importance sampling · incremental · truncated returns"),
+     ("Off-policy evaluation of a new offer policy · ESS", "Experiments 9–10 · Blackjack · FrozenLake"),
+     ("rlcourse.mc + tests · off-policy launch gate", "Coverage checks · confidence intervals · PS3")),
+}
+for u, (ttl, co, fd, ap, pr) in UNITS.items():
+    Lu = [(L[0][0], L[0][1], L[0][2], L[0][3], L[0][4], fd[0], fd[1]),
+          (L[1][0], L[1][1], L[1][2], L[1][3], L[1][4], ap[0], ap[1]),
+          (L[2][0], L[2][1], L[2][2], L[2][3], L[2][4], pr[0], pr[1])]
+    (OUT / f"unit{u}_three_layer.svg").write_text(make_three(Lu, ttl,
+        f"{co} · 9 hours · learned at Foundation, applied at Application, built at Production level",
+        "Notes · slides · lab experiments · notebooks · rlcourse code · tests · problem-set autograder",
+        f"{ttl}: Foundation, Application, Production/Development"))
+
+
+print("wrote banner, course professor, three-layer and 5 unit diagrams to", OUT)

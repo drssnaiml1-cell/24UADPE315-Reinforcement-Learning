@@ -1,30 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="Three-layer learning approach: Foundation, Application, Production/Development">
-  <defs>
-    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FC"/><stop offset="1" stop-color="#EEF1F8"/></linearGradient>
-    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset=".5" stop-color="#C9A227"/><stop offset="1" stop-color="#B23A48"/></linearGradient>
-  </defs>
-  <rect width="960" height="560" rx="16" fill="url(#bg3)"/>
-  <rect x="2" y="2" width="956" height="556" rx="15" fill="none" stroke="#C9A227" stroke-width="2"/>
-  <text x="480" y="44" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="28" font-weight="700" fill="#0B1F4B">Three-Layer Learning Approach</text>
-  <text x="480" y="70" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="15" fill="#3F4A5A">Every unit of 24UADPE315 is learned, applied and then built — each layer rests on the one below</text>
-  <!-- growth arrow with rising particles -->
-  <line x1="40" y1="430" x2="40" y2="92" stroke="#0B1F4B" stroke-width="3"/>
-  <polygon points="32,98 48,98 40,82" fill="#0B1F4B"/>
-  <text x="26" y="260" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#0B1F4B" transform="rotate(-90 26 260)" text-anchor="middle">mastery grows upward</text>
-  
-  <circle r="5" fill="#F3D774" opacity="0">
-    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="0.0s" repeatCount="indefinite"/>
-    <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></circle>
-  <circle r="5" fill="#F3D774" opacity="0">
-    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="0.6s" repeatCount="indefinite"/>
-    <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="0.6s" repeatCount="indefinite"/></circle>
-  <circle r="5" fill="#F3D774" opacity="0">
-    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="1.2s" repeatCount="indefinite"/>
-    <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>
-  <circle r="5" fill="#F3D774" opacity="0">
-    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="1.8s" repeatCount="indefinite"/>
-    <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="1.8s" repeatCount="indefinite"/></circle>
-  
+      <defs>
+        <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FC"/><stop offset="1" stop-color="#EEF1F8"/></linearGradient>
+        <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset=".5" stop-color="#C9A227"/><stop offset="1" stop-color="#B23A48"/></linearGradient>
+      </defs>
+      <rect width="960" height="560" rx="16" fill="url(#bg3)"/>
+      <rect x="2" y="2" width="956" height="556" rx="15" fill="none" stroke="#C9A227" stroke-width="2"/>
+      <text x="480" y="44" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="28" font-weight="700" fill="#0B1F4B">Three-Layer Learning Approach</text>
+      <text x="480" y="70" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="15" fill="#3F4A5A">Every unit of 24UADPE315 is learned, applied and then built — each layer rests on the one below</text>
+      <!-- growth arrow with rising particles -->
+      <line x1="40" y1="430" x2="40" y2="92" stroke="#0B1F4B" stroke-width="3"/>
+      <polygon points="32,98 48,98 40,82" fill="#0B1F4B"/>
+      <text x="26" y="260" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#0B1F4B" transform="rotate(-90 26 260)" text-anchor="middle">mastery grows upward</text>
+      
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="0.0s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="0.6s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="0.6s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="1.2s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>
+      <circle r="5" fill="#F3D774" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="10s" begin="1.8s" repeatCount="indefinite"/>
+        <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="1.8s" repeatCount="indefinite"/></circle>
+      
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.05;0.13;1" dur="10s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="0 60;0 60;0 0;0 0" keyTimes="0;0.05;0.13;1" dur="10s" repeatCount="indefinite"/>
@@ -58,7 +58,7 @@
     <rect x="58" y="114" width="364" height="100" rx="6" fill="none" stroke="#F3D774" stroke-width="3" opacity="0">
       <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.75;0.80;0.87;1" dur="10s" repeatCount="indefinite"/></rect>
   </g>
-  
+      
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.12;0.20;1" dur="10s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="40 0;40 0;0 0;0 0" keyTimes="0;0.12;0.20;1" dur="10s" repeatCount="indefinite"/>
@@ -89,14 +89,15 @@
     <text x="502" y="166" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="14" fill="#1A1A1A">Tested code · CI · multi-seed results · deployment</text>
     <text x="502" y="186" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" font-style="italic" fill="#3F4A5A">rlcourse package · 19 tests · PS autograder · CI</text>
   </g>
-  <!-- learn → apply → build progress strip -->
-  <rect x="60" y="470" width="870" height="10" rx="5" fill="#DCE1EC"/>
-  <rect x="60" y="470" width="0" height="10" rx="5" fill="url(#bar)">
-    <animate attributeName="width" values="0;870;870" keyTimes="0;0.85;1" dur="10s" repeatCount="indefinite"/></rect>
-  <circle cy="475" r="9" fill="#FFFFFF" stroke="#0B1F4B" stroke-width="3">
-    <animate attributeName="cx" values="60;930;930" keyTimes="0;0.85;1" dur="10s" repeatCount="indefinite"/></circle>
-  <text x="60" y="510" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#0B1F4B">LEARN</text>
-  <text x="495" y="510" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#8A6D12">APPLY</text>
-  <text x="930" y="510" text-anchor="end" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#B23A48">BUILD</text>
-  <text x="480" y="540" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#3F4A5A">Foundation → Application → Production / Development · aligned with Bloom's levels L1–L6 and COPE315.1–5</text>
-</svg>
+      <!-- learn → apply → build progress strip -->
+      <rect x="60" y="470" width="870" height="10" rx="5" fill="#DCE1EC"/>
+      <rect x="60" y="470" width="0" height="10" rx="5" fill="url(#bar)">
+        <animate attributeName="width" values="0;870;870" keyTimes="0;0.85;1" dur="10s" repeatCount="indefinite"/></rect>
+      <circle cy="475" r="9" fill="#FFFFFF" stroke="#0B1F4B" stroke-width="3">
+        <animate attributeName="cx" values="60;930;930" keyTimes="0;0.85;1" dur="10s" repeatCount="indefinite"/></circle>
+      <text x="60" y="510" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#0B1F4B">LEARN</text>
+      <text x="495" y="510" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#8A6D12">APPLY</text>
+      <text x="930" y="510" text-anchor="end" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="16" font-weight="700" fill="#B23A48">BUILD</text>
+      <text x="480" y="540" text-anchor="middle" font-family="'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif" font-size="13" fill="#3F4A5A">Foundation → Application → Production / Development · aligned with Bloom's levels L1–L6 and COPE315.1–5</text>
+    </svg>
+    
