@@ -1,4 +1,10 @@
+<p align="center"><img src="docs/assets/banner.svg" alt="24UADPE315 Reinforcement Learning — Course Pack, Sanjivani University" width="100%"></p>
+
 # 24UADPE315 · Reinforcement Learning — Course Pack
+
+<p align="center"><img src="docs/assets/course_professor.svg" alt="Course Professor: Dr S. Satyanarayana, Ph.D., PDF (AI), FARSC" width="100%"></p>
+
+**Course Professor:** Dr S. Satyanarayana, Ph.D., PDF (AI), FARSC
 
 **Sanjivani University, Kopargaon · Department of Artificial Intelligence & Data Science**
 B.Tech AI & DS (TY) · 24U scheme · Professional Elective · Theory · L–T–P 3–0–0 · 3 credits · 45 contact hours
