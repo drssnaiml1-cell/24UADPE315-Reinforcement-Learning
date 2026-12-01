@@ -109,6 +109,14 @@ Needs XeLaTeX + `latexmk` (TeX Live), Node 18+ with the npm packages `docx` and 
 
 `24UADPE315_<Component>_<Unit>` — e.g. `24UADPE315_Notes_Unit3.pdf`, `24UADPE315_PPT_Unit5.pptx`, `24UADPE315_Exp07_Policy_Iteration_FrozenLake.ipynb`.
 
+## Contributors
+
+| Contributor | Role |
+|---|---|
+| **Dr. S. Satyanarayana** ([@drssnaiml1-cell](https://github.com/drssnaiml1-cell)) · ORCID [0000-0001-8285-113X](https://orcid.org/0000-0001-8285-113X) | Course faculty — course design, content and review |
+
+See also [`CITATION.cff`](CITATION.cff) for how to cite this course pack.
+
 ## Notes on sources
 
 Examples follow the standard textbook problems (10-armed testbed, recycling robot, 5×5 and 4×4 gridworlds, gambler's problem, Blackjack) from Sutton & Barto, re-implemented from scratch; FrozenLake is from [Gymnasium](https://gymnasium.farama.org). All text, code and figures in this repository are original work prepared for the course; cite this repository if you reuse it.
