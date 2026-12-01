@@ -43,38 +43,9 @@
 
 ## 📘 Syllabus
 
-```mermaid
-mindmap
-  root((Reinforcement<br/>Learning<br/>24UADPE315))
-    Unit I Primitives
-      The RL problem and its elements
-      Limitations and scope
-      n-armed bandits
-      Non-stationary tracking
-      UCB and gradient bandits
-    Unit II MDPs
-      Agent–environment interface
-      Goals, rewards and returns
-      Episodic and continuing tasks
-      Markov property
-      Incremental action values
-    Unit III Bellman
-      Policies and value functions
-      Bellman equations
-      Optimal policies
-      Optimal value functions
-    Unit IV Dynamic Programming
-      Iterative policy evaluation
-      Policy improvement and iteration
-      Value iteration
-      Asynchronous DP and GPI
-    Unit V Monte Carlo
-      MC prediction and control
-      Exploring starts and ε-soft
-      Importance sampling
-      Off-policy MC control
-      Applications of RL
-```
+<p align="center">
+  <img src="docs/assets/syllabus_mindmap_animated.svg" alt="Animated syllabus mind-map: Reinforcement Learning at the centre with five unit hubs and every syllabus topic" width="100%">
+</p>
 
 <details open>
 <summary><b>🟦 UNIT I — Reinforcement Learning Primitives</b> &nbsp;·&nbsp; <code>09 Hrs</code> &nbsp;·&nbsp; <code>COPE315.1</code></summary>
@@ -217,38 +188,15 @@ Attainment is computed in the [CO attainment workbook](21_CO_Attainment/24UADPE3
 
 ## 🧭 Learning pathway
 
-```mermaid
-flowchart LR
-    classDef unit fill:#0B1F4B,stroke:#C9A227,stroke-width:2px,color:#FFFFFF
-    classDef lab fill:#F6EBC8,stroke:#C9A227,color:#0B1F4B
-    classDef opt fill:#1F3A7A,stroke:#C9A227,stroke-dasharray:5 4,color:#FFFFFF
-    classDef out fill:#2E7D32,stroke:#C9A227,color:#FFFFFF
-    U1["Unit I<br/>Bandits &amp; Exploration"]:::unit --> U2["Unit II<br/>Markov Decision Processes"]:::unit
-    U2 --> U3["Unit III<br/>Values &amp; Bellman"]:::unit
-    U3 --> U4["Unit IV<br/>Dynamic Programming"]:::unit
-    U4 --> U5["Unit V<br/>Monte Carlo"]:::unit
-    U5 -.-> U6["Bridge VI<br/>TD · SARSA · Q-learning"]:::opt
-    U1 -.-> E1["Exp 1–2 · Testbed, UCB,<br/>gradient bandits"]:::lab
-    U2 -.-> E2["Exp 3–4 · Gridworld returns,<br/>recycling robot"]:::lab
-    U3 -.-> E3["Exp 5–6 · v_π and v*,<br/>greedy policies"]:::lab
-    U4 -.-> E4["Exp 7–8 · FrozenLake,<br/>gambler, async DP"]:::lab
-    U5 -.-> E5["Exp 9–10 · Blackjack,<br/>importance sampling"]:::lab
-    U6 ==> J["🎓 Job-ready RL skills<br/>+ tested GitHub portfolio"]:::out
-    U5 ==> J
-```
+<p align="center">
+  <img src="docs/assets/learning_pathway_animated.svg" alt="Animated learning pathway: Units I to V climb as a staircase, each with its lab experiments, an optional TD bridge, ending at job-ready RL skills" width="100%">
+</p>
 
 ### 🗓️ 15-week teaching plan
 
-```mermaid
-timeline
-    title 24UADPE315 — semester at a glance (3 lecture hours per week)
-    Weeks 1–3   : Unit I — bandits, ε-greedy, UCB, gradient bandits : Exp 1–2 : Assignment 1 and Quiz 1
-    Weeks 4–6   : Unit II — interface, returns, Markov property, MDPs : Exp 3–4 : PS1 · Quiz 2 · Assignment 2
-    Weeks 7–9   : Unit III — value functions, Bellman equations, optimality : Exp 5–6 : CIA-1 (week 7) · Assignment 3 · Quiz 3
-    Weeks 10–12 : Unit IV — evaluation, policy and value iteration, async DP, GPI : Exp 7–8 : PS2 · Quiz 4 · Assignment 4 (PBL)
-    Weeks 13–15 : Unit V — MC prediction and control, importance sampling : Exp 9–10 : CIA-2 (week 13) · PS3 · Assignment 5
-    After week 15 : End-semester theory examination (60 marks, scaled to 30) : Course-exit survey
-```
+<p align="center">
+  <img src="docs/assets/teaching_plan_animated.svg" alt="Animated 15-week teaching plan: units, experiments, assignments, quizzes, problem sets and CIA exams on one week-by-week timeline" width="100%">
+</p>
 
 📄 [Lesson plan (PDF)](12_Lesson_Plan/24UADPE315_LessonPlan.pdf)
 

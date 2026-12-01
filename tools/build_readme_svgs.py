@@ -369,4 +369,209 @@ tips = "".join(f"""<g class="in" style="animation-delay:{3.8 + j * 0.2:.2f}s"><r
 print("wrote student journey SVG")
 
 
+# ---------------------------------------------------------------- shared head for the big animated panels
+def panel(w, h, title, subtitle, body, extra_defs=""):
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
+<defs>
+ <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset="1" stop-color="#1F3A7A"/></linearGradient>
+ <linearGradient id="pgold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9A227"/><stop offset="1" stop-color="#F6EBC8"/></linearGradient>
+ <radialGradient id="pglow"><stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#C9A227" stop-opacity="0"/></radialGradient>
+ <marker id="parr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C9A227"/></marker>
+ {extra_defs}
+</defs>
+<style>
+ .in {{ animation: in .8s ease-out backwards; }}
+ @keyframes in {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: none; }} }}
+ .pop {{ transform-box: fill-box; transform-origin: center; animation: pop .6s cubic-bezier(.2,.9,.3,1.4) backwards; }}
+ @keyframes pop {{ from {{ opacity: 0; transform: scale(.2); }} to {{ opacity: 1; transform: scale(1); }} }}
+ .draw {{ stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: draw 3s ease-out forwards; }}
+ @keyframes draw {{ to {{ stroke-dashoffset: 0; }} }}
+ .grow {{ transform-box: fill-box; transform-origin: left center; animation: grow 4s cubic-bezier(.3,.7,.3,1) backwards; }}
+ @keyframes grow {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+ .pulse {{ transform-box: fill-box; transform-origin: center; animation: pulse 2.2s ease-in-out infinite; }}
+ @keyframes pulse {{ 0%,100% {{ transform: scale(1); }} 50% {{ transform: scale(1.08); }} }}
+ .march {{ stroke-dasharray: 6 6; animation: march 1.2s linear infinite; }}
+ @keyframes march {{ to {{ stroke-dashoffset: -12; }} }}
+</style>
+<rect width="{w}" height="{h}" rx="18" fill="url(#pbg)"/>
+<g class="in"><rect x="30" y="22" width="200" height="62" rx="9" fill="#FFFFFF" stroke="#C9A227" stroke-width="2.5"/>
+<image x="38" y="29" width="184" height="48" xlink:href="data:image/png;base64,{LOGO}"/>
+<text x="252" y="50" font-family="{F}" font-size="29" font-weight="bold" fill="#FFFFFF">{title}</text>
+<text x="252" y="78" font-family="{F}" font-size="16" fill="#C9A227">{subtitle}</text></g>
+{body}
+</svg>"""
+
+
+# ---------------------------------------------------------------- learning pathway (staircase)
+UCOL = ["#3C5A96", "#0E7C86", "#C9A227", "#C05621", "#B23A48"]
+PATH_UNITS = [("I", ("Bandits &amp;", "Exploration"), "COPE315.1", "Exp 1–2", "testbed · UCB · gradient"),
+              ("II", ("Markov Decision", "Processes"), "COPE315.2", "Exp 3–4", "gridworld · robot"),
+              ("III", ("Values &amp;", "Bellman"), "COPE315.3", "Exp 5–6", "v_π · v* · greedy π"),
+              ("IV", ("Dynamic", "Programming"), "COPE315.4", "Exp 7–8", "FrozenLake · gambler"),
+              ("V", ("Monte Carlo", "Methods"), "COPE315.5", "Exp 9–10", "Blackjack · IS")]
+CW, CH = 150, 96
+cx = [95 + i * 180 for i in range(5)]
+ty = [392 - i * 60 for i in range(5)]
+body = ""
+# staircase connector + travelling dot
+pth = f"M{cx[0] + CW / 2 - 4} {ty[0] + CH / 2}"
+for i in range(4):
+    xm = (cx[i] + CW / 2 + cx[i + 1] - CW / 2) / 2
+    pth += f" L{xm} {ty[i] + CH / 2} L{xm} {ty[i + 1] + CH / 2} L{cx[i + 1] - CW / 2} {ty[i + 1] + CH / 2}"
+TX, TY = 1100, 318
+pth_end = pth + f" M{cx[4] + CW / 2} {ty[4] + CH / 2} L{TX - 62} {TY}"
+body += f'<path class="draw" style="animation-delay:.6s" d="{pth}" fill="none" stroke="#C9A227" stroke-width="3.5" marker-end="url(#parr)"/>\n'
+body += f'<path class="draw" style="animation-delay:3.3s" d="M{cx[4] + CW / 2} {ty[4] + CH / 2} C{cx[4] + CW / 2 + 70} {ty[4] + CH / 2} {TX - 120} {TY} {TX - 62} {TY}" fill="none" stroke="#C9A227" stroke-width="3.5" marker-end="url(#parr)"/>\n'
+full = pth + f" C{cx[4] + CW / 2 + 70} {ty[4] + CH / 2} {TX - 120} {TY} {TX - 62} {TY}"
+body += f'<circle r="12" fill="url(#pglow)"><animateMotion dur="7s" begin="3.6s" repeatCount="indefinite" path="{full}"/></circle>\n'
+body += f'<circle r="4" fill="#FFFFFF" opacity="0"><set attributeName="opacity" to="1" begin="3.6s"/><animateMotion dur="7s" begin="3.6s" repeatCount="indefinite" path="{full}"/></circle>\n'
+for i, (u, ttl, co, ex, exd) in enumerate(PATH_UNITS):
+    x, y, c = cx[i], ty[i], UCOL[i]
+    body += f"""<g class="in" style="animation-delay:{0.4 + i * 0.45:.2f}s">
+<rect x="{x - CW / 2}" y="{y}" width="{CW}" height="{CH}" rx="12" fill="#0B1F4B" stroke="{c}" stroke-width="3"/>
+<rect x="{x - CW / 2}" y="{y}" width="{CW}" height="8" rx="4" fill="{c}"/>
+<circle class="pulse" style="animation-delay:{i * 0.35:.2f}s" cx="{x - CW / 2 + 24}" cy="{y + 34}" r="17" fill="{c}"/>
+<text x="{x - CW / 2 + 24}" y="{y + 40}" text-anchor="middle" font-family="{F}" font-size="15" font-weight="bold" fill="#FFFFFF">{u}</text>
+<text x="{x - CW / 2 + 48}" y="{y + 31}" font-family="{F}" font-size="12" fill="#C9A227">UNIT {u} · 9 h</text>
+<text x="{x - CW / 2 + 48}" y="{y + 47}" font-family="{F}" font-size="11.5" fill="#C8D2E8">{co}</text>
+<text x="{x}" y="{y + 70}" text-anchor="middle" font-family="{F}" font-size="15" font-weight="bold" fill="#FFFFFF">{ttl[0]}</text>
+<text x="{x}" y="{y + 87}" text-anchor="middle" font-family="{F}" font-size="15" font-weight="bold" fill="#FFFFFF">{ttl[1]}</text></g>
+<g class="in" style="animation-delay:{0.7 + i * 0.45:.2f}s">
+<line class="march" x1="{x}" y1="{y + CH + 2}" x2="{x}" y2="{y + CH + 16}" stroke="#F6EBC8" stroke-width="2"/>
+<rect x="{x - CW / 2 + 6}" y="{y + CH + 18}" width="{CW - 12}" height="46" rx="9" fill="#F6EBC8"/>
+<text x="{x}" y="{y + CH + 37}" text-anchor="middle" font-family="{F}" font-size="14" font-weight="bold" fill="#0B1F4B">🧪 {ex}</text>
+<text x="{x}" y="{y + CH + 55}" text-anchor="middle" font-family="{F}" font-size="11.5" fill="#3F4A5A">{exd}</text></g>
+"""
+# bridge VI (optional, dashed)
+bx, by, BW = 1000, 106, 184
+body += f"""<path class="march" d="M{cx[4] + CW / 2} {ty[4] + 20} C{cx[4] + CW / 2 + 30} {ty[4] + 20} {bx - 120} {by + 40} {bx - BW / 2 - 4} {by + 40}" fill="none" stroke="#8FA0C4" stroke-width="2" marker-end="url(#parr)"/>
+<g class="in" style="animation-delay:2.9s">
+<rect x="{bx - BW / 2}" y="{by}" width="{BW}" height="82" rx="12" fill="#1F3A7A" stroke="#8FA0C4" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="{bx}" y="{by + 26}" text-anchor="middle" font-family="{F}" font-size="12" fill="#C9A227">BRIDGE UNIT VI · optional</text>
+<text x="{bx}" y="{by + 48}" text-anchor="middle" font-family="{F}" font-size="15" font-weight="bold" fill="#FFFFFF">TD · SARSA · Q-learning</text>
+<text x="{bx}" y="{by + 68}" text-anchor="middle" font-family="{F}" font-size="12" fill="#C8D2E8">🧪 Exp 11 · cliff walking</text></g>
+<path class="march" d="M{bx + 40} {by + 84} C{bx + 50} {by + 120} {TX - 10} {TY - 100} {TX} {TY - 62}" fill="none" stroke="#8FA0C4" stroke-width="2" marker-end="url(#parr)"/>
+"""
+# destination
+body += f"""<g class="in" style="animation-delay:3.8s"><circle cx="{TX}" cy="{TY}" r="72" fill="#2E7D32" fill-opacity=".25"/>
+<circle class="pulse" cx="{TX}" cy="{TY}" r="58" fill="#2E7D32" stroke="#C9A227" stroke-width="3"/>
+<text x="{TX}" y="{TY - 8}" text-anchor="middle" font-size="34">🎓</text>
+<text x="{TX}" y="{TY + 22}" text-anchor="middle" font-family="{F}" font-size="14" font-weight="bold" fill="#FFFFFF">Job-ready</text>
+<text x="{TX}" y="{TY + 38}" text-anchor="middle" font-family="{F}" font-size="12" fill="#F6EBC8">RL skills</text>
+<text x="{TX}" y="{TY + 92}" text-anchor="middle" font-family="{F}" font-size="13" fill="#F6EBC8">+ tested GitHub</text>
+<text x="{TX}" y="{TY + 108}" text-anchor="middle" font-family="{F}" font-size="13" fill="#F6EBC8">portfolio</text></g>
+<g class="in" style="animation-delay:4.2s"><text x="1170" y="590" text-anchor="end" font-family="{F}" font-size="13" fill="#C8D2E8">━ core pathway (45 h) · ┅ optional bridge · 🧪 lab experiments run alongside each unit</text></g>
+"""
+(OUT / "learning_pathway_animated.svg").write_text(panel(1200, 605, "Learning Pathway", "Five units climb from bandits to Monte Carlo · each unit paired with its experiments · optional TD bridge", body))
+
+# ---------------------------------------------------------------- 15-week teaching plan
+X0, WK = 52, 64.0                      # week k spans [X0+(k-1)WK, X0+k*WK]
+wx = lambda k: X0 + (k - 0.5) * WK
+BLOCKS = [("Unit I", "Bandits", ["bandits · ε-greedy", "UCB · gradient", "non-stationary"], "Exp 1–2"),
+          ("Unit II", "MDPs", ["interface · rewards", "returns · Markov", "finite MDPs"], "Exp 3–4"),
+          ("Unit III", "Bellman", ["value functions", "Bellman equations", "optimality"], "Exp 5–6"),
+          ("Unit IV", "Dynamic Prog.", ["policy evaluation", "policy / value iter.", "async DP · GPI"], "Exp 7–8"),
+          ("Unit V", "Monte Carlo", ["MC prediction", "control · ε-soft", "importance sampling"], "Exp 9–10")]
+EVENTS = {3: ["📝", "🧩"], 5: ["🧮", "🧩"], 6: ["📝"], 7: ["🎯"], 9: ["📝", "🧩"], 10: ["🧮"], 11: ["🧩"],
+          12: ["📝"], 13: ["🎯"], 14: ["🧮", "🧩"], 15: ["📝"]}
+LABEL = {7: "CIA-1", 13: "CIA-2", 5: "PS1", 10: "PS2", 14: "PS3"}
+body = ""
+RY = 180
+body += f"""<g class="in" style="animation-delay:.3s"><rect x="{X0}" y="{RY - 9}" width="{15 * WK}" height="18" rx="9" fill="#FFFFFF" fill-opacity=".1"/></g>
+<rect class="grow" style="animation-delay:.6s" x="{X0}" y="{RY - 9}" width="{15 * WK}" height="18" rx="9" fill="url(#pgold)"/>
+<circle r="10" fill="url(#pglow)"><animate attributeName="cx" from="{X0}" to="{X0 + 15 * WK}" dur="8s" begin="4.6s" repeatCount="indefinite"/><set attributeName="cy" to="{RY}"/></circle>"""
+for k in range(1, 16):
+    body += f"""<g class="pop" style="animation-delay:{0.6 + k * 0.22:.2f}s"><circle cx="{wx(k)}" cy="{RY}" r="13" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
+<text x="{wx(k)}" y="{RY + 5}" text-anchor="middle" font-family="{F}" font-size="12.5" font-weight="bold" fill="#FFFFFF">{k}</text></g>"""
+    for j, ic in enumerate(EVENTS.get(k, [])):
+        body += f'<g class="pop" style="animation-delay:{1.2 + k * 0.22 + j * 0.1:.2f}s"><text x="{wx(k)}" y="{RY - 26 - j * 24}" text-anchor="middle" font-size="18">{ic}</text></g>'
+    if k in LABEL:
+        hi = k in (7, 13)
+        body += f"""<g class="pop" style="animation-delay:{1.4 + k * 0.22:.2f}s"><rect x="{wx(k) - 23}" y="{RY + 18}" width="46" height="18" rx="9" fill="{'#B23A48' if hi else '#2E7D32'}"/>
+<text x="{wx(k)}" y="{RY + 31}" text-anchor="middle" font-family="{F}" font-size="11.5" font-weight="bold" fill="#FFFFFF">{LABEL[k]}</text></g>"""
+body += f'<text x="{X0}" y="{RY - 62}" font-family="{F}" font-size="13" fill="#8FA0C4">WEEK</text>'
+for i, (u, name, topics, ex) in enumerate(BLOCKS):
+    x, w, c, y = X0 + i * 3 * WK + 5, 3 * WK - 10, UCOL[i], 236
+    body += f"""<g class="in" style="animation-delay:{1.0 + i * 0.4:.2f}s">
+<path d="M{x + w / 2} {y - 4} l-8 -10 h16 z" fill="{c}"/>
+<rect x="{x}" y="{y}" width="{w}" height="210" rx="12" fill="#0B1F4B" stroke="{c}" stroke-width="2.5"/>
+<rect x="{x}" y="{y}" width="{w}" height="44" rx="12" fill="{c}"/><rect x="{x}" y="{y + 30}" width="{w}" height="14" fill="{c}"/>
+<text x="{x + w / 2}" y="{y + 19}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#FFFFFF">Weeks {3 * i + 1}–{3 * i + 3} · {u}</text>
+<text x="{x + w / 2}" y="{y + 37}" text-anchor="middle" font-family="{F}" font-size="17" font-weight="bold" fill="#FFFFFF">{name}</text>
+{"".join(f'<text x="{x + 14}" y="{y + 70 + j * 22}" font-family="{F}" font-size="13.5" fill="#E6ECF8">▸ {tp}</text>' for j, tp in enumerate(topics))}
+<rect x="{x + 12}" y="{y + 140}" width="{w - 24}" height="24" rx="12" fill="#F6EBC8"/>
+<text x="{x + w / 2}" y="{y + 157}" text-anchor="middle" font-family="{F}" font-size="13" font-weight="bold" fill="#0B1F4B">🧪 {ex}</text>
+<text x="{x + w / 2}" y="{y + 188}" text-anchor="middle" font-family="{F}" font-size="12" fill="#C9A227">📝 Assignment {i + 1} · week {3 * i + 3}</text></g>"""
+ax = X0 + 15 * WK + 14
+body += f"""<g class="in" style="animation-delay:3.2s">
+<rect x="{ax}" y="{RY - 22}" width="{1172 - ax}" height="44" rx="10" fill="#B23A48"/>
+<text x="{(ax + 1172) / 2}" y="{RY + 5}" text-anchor="middle" font-family="{F}" font-size="13" font-weight="bold" fill="#FFFFFF">After week 15</text>
+<rect x="{ax}" y="236" width="{1172 - ax}" height="210" rx="12" fill="#0B1F4B" stroke="#B23A48" stroke-width="2.5"/>
+<text x="{(ax + 1172) / 2}" y="270" text-anchor="middle" font-size="26">🏁</text>
+<text x="{(ax + 1172) / 2}" y="300" text-anchor="middle" font-family="{F}" font-size="14" font-weight="bold" fill="#FFFFFF">End-semester</text>
+<text x="{(ax + 1172) / 2}" y="318" text-anchor="middle" font-family="{F}" font-size="14" font-weight="bold" fill="#FFFFFF">theory exam</text>
+<text x="{(ax + 1172) / 2}" y="338" text-anchor="middle" font-family="{F}" font-size="12" fill="#C8D2E8">60 → 30 marks</text>
+<text x="{(ax + 1172) / 2}" y="378" text-anchor="middle" font-size="22">📋</text>
+<text x="{(ax + 1172) / 2}" y="402" text-anchor="middle" font-family="{F}" font-size="13" fill="#FFFFFF">Course-exit</text>
+<text x="{(ax + 1172) / 2}" y="419" text-anchor="middle" font-family="{F}" font-size="13" fill="#FFFFFF">survey → CO</text></g>"""
+leg = [("📝", "assignment due"), ("🧩", "quiz"), ("🧮", "problem set due"), ("🎯", "CIA exam (25 marks)")]
+body += f'<g class="in" style="animation-delay:3.8s"><rect x="40" y="470" width="1132" height="50" rx="10" fill="#FFFFFF" fill-opacity=".06"/>'
+for i, (ic, lab) in enumerate(leg):
+    body += f'<text x="{70 + i * 200}" y="501" font-size="18">{ic}</text><text x="{98 + i * 200}" y="500" font-family="{F}" font-size="14" fill="#E6ECF8">{lab}</text>'
+body += f'<text x="1158" y="500" text-anchor="end" font-family="{F}" font-size="14" fill="#C9A227">3 lecture hours / week · 45 h + 45 h self-learning</text></g>'
+(OUT / "teaching_plan_animated.svg").write_text(panel(1200, 540, "15-Week Teaching Plan", "Semester at a glance · units, experiments and every assessment on one timeline", body))
+print("wrote pathway and teaching-plan SVGs")
+
+
+# ---------------------------------------------------------------- syllabus mind-map (radial)
+MC = (600, 440)
+HUBS = [  # unit, title, hours/CO, hub centre, leaf side, topics
+ ("I", "RL Primitives", (335, 600), "L", ["The RL problem &amp; its elements", "Limitations and scope", "n-armed bandits", "Non-stationary tracking", "UCB and gradient bandits"]),
+ ("II", "Markov Decision Process", (335, 300), "L", ["Agent–environment interface", "Goals, rewards and returns", "Episodic &amp; continuing tasks", "Markov property", "Incremental action values"]),
+ ("III", "Value Functions &amp; Bellman", (600, 238), "T", ["Policies &amp; value functions", "Bellman equations", "Optimal policies", "Optimal value functions"]),
+ ("IV", "Dynamic Programming", (865, 300), "R", ["Iterative policy evaluation", "Policy improvement &amp; iteration", "Value iteration", "Asynchronous DP &amp; GPI"]),
+ ("V", "Monte Carlo Methods", (865, 600), "R", ["MC prediction &amp; control", "Exploring starts &amp; ε-soft", "Importance sampling", "Off-policy MC control", "Applications of RL"]),
+]
+LW, LH = 200, 30
+body, delay = "", 1.0
+for i, (u, ttl, (hx, hy), side, tops) in enumerate(HUBS):
+    c = UCOL[i]
+    bpath = f"M{MC[0]} {MC[1]} C{(MC[0] + hx) / 2} {MC[1]} {(MC[0] + hx) / 2 if side != 'T' else hx} {hy if side != 'T' else (MC[1] + hy) / 2} {hx} {hy}"
+    body += f'<path class="draw" style="animation-delay:{0.5 + i * 0.2:.2f}s" d="{bpath}" fill="none" stroke="{c}" stroke-width="9" stroke-linecap="round" stroke-opacity=".85"/>\n'
+    body += f'<circle r="5" fill="#FFFFFF" opacity="0"><set attributeName="opacity" to=".9" begin="3s"/><animateMotion dur="{3 + i * 0.4:.1f}s" begin="3s" repeatCount="indefinite" path="{bpath}"/></circle>\n'
+    n = len(tops)
+    for j, tp in enumerate(tops):
+        if side == "T":
+            lx, ly = (485 if j % 2 == 0 else 715), 118 + (j // 2) * 44
+            ax, ay = hx + (-60 if j % 2 == 0 else 60), hy - 22
+            ex, ey = lx + (LW / 2 if j % 2 == 0 else -LW / 2), ly
+        else:
+            sgn = -1 if side == "L" else 1
+            lx = hx + sgn * 215; ly = hy + (j - (n - 1) / 2) * 40
+            ax, ay = hx + sgn * 95, hy
+            ex, ey = lx - sgn * LW / 2, ly
+        d = delay + 1.2 + j * 0.12
+        body += f"""<g class="in" style="animation-delay:{d:.2f}s"><path d="M{ax} {ay} C{(ax + ex) / 2} {ay} {(ax + ex) / 2} {ey} {ex} {ey}" fill="none" stroke="{c}" stroke-width="2.5" stroke-opacity=".8"/>
+<rect x="{lx - LW / 2}" y="{ly - LH / 2}" width="{LW}" height="{LH}" rx="15" fill="#F6EBC8"/>
+<rect x="{lx - LW / 2}" y="{ly - LH / 2}" width="8" height="{LH}" rx="4" fill="{c}"/>
+<text x="{lx + 4}" y="{ly + 5}" text-anchor="middle" font-family="{F}" font-size="13.5" fill="#0B1F4B">{tp}</text></g>
+"""
+    delay += 0.35
+    body += f"""<g class="pop" style="animation-delay:{1.0 + i * 0.25:.2f}s">
+<rect x="{hx - 95}" y="{hy - 31}" width="190" height="62" rx="14" fill="{c}" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="2"/>
+<text x="{hx}" y="{hy - 9}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#FFFFFF" fill-opacity=".9">UNIT {u} · 9 h · CO{i + 1}</text>
+<text x="{hx}" y="{hy + 14}" text-anchor="middle" font-family="{F}" font-size="{15 if len(ttl) < 22 else 14}" font-weight="bold" fill="#FFFFFF">{ttl}</text></g>
+"""
+body += f"""<g class="pop" style="animation-delay:.2s"><circle cx="{MC[0]}" cy="{MC[1]}" r="104" fill="#C9A227" fill-opacity=".15"><animate attributeName="r" values="96;112;96" dur="3s" repeatCount="indefinite"/></circle>
+<circle cx="{MC[0]}" cy="{MC[1]}" r="86" fill="#0B1F4B" stroke="#C9A227" stroke-width="4"/>
+<text x="{MC[0]}" y="{MC[1] - 18}" text-anchor="middle" font-size="28">🤖</text>
+<text x="{MC[0]}" y="{MC[1] + 12}" text-anchor="middle" font-family="{F}" font-size="18" font-weight="bold" fill="#FFFFFF">Reinforcement</text>
+<text x="{MC[0]}" y="{MC[1] + 32}" text-anchor="middle" font-family="{F}" font-size="18" font-weight="bold" fill="#FFFFFF">Learning</text>
+<text x="{MC[0]}" y="{MC[1] + 52}" text-anchor="middle" font-family="{F}" font-size="13" fill="#C9A227">24UADPE315</text></g>
+<g class="in" style="animation-delay:4.2s"><text x="1170" y="745" text-anchor="end" font-family="{F}" font-size="13" fill="#C8D2E8">5 units · 9 hours each · 45 contact hours · one course outcome per unit</text></g>
+"""
+(OUT / "syllabus_mindmap_animated.svg").write_text(panel(1200, 765, "Syllabus Mind-Map", "Every topic of the official syllabus, grouped by unit and course outcome", body))
+print("wrote syllabus mind-map SVG")
+
+
 print("wrote banner, course professor, three-layer and 5 unit diagrams to", OUT)
