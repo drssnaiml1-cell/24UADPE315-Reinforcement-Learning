@@ -2,12 +2,6 @@ MIT License
 
 Copyright (c) 2026 Dr S. Satyanarayana
 
-This licence covers the SOURCE CODE in this repository: the rlcourse/ package,
-tests/, tools/, 06_Notebooks/scripts/, the code cells of the notebooks,
-18_Problem_Sets/ (starter code and autograder), .github/ and docs/index.html.
-The course content (notes, slides, manuals, question banks, papers, figures and
-other documents) is licensed separately under CC BY 4.0 — see LICENSE-CONTENT.md.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
