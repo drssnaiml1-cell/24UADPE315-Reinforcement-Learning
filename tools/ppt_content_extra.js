@@ -143,4 +143,51 @@ module.exports = [
     "Evidence beats claims: reproducible projects, from-scratch implementations, one domain project",
     "Design rewards responsibly; evaluate off-policy before deploying"] },
   ] },
+
+{ out: "17_Three_Tier_Learning_Path/24UADPE315_PPT_Three_Tier_Learning_Path.pptx",
+  heading: "Three-Tier Learning Path", subtitle: "Foundation · Application · Production for every unit of 24UADPE315",
+  slides: [
+  { kind: "table", title: "Three levels for every unit", head: ["", "Foundation", "Application", "Production"], colW: [1.6, 2.5, 2.4, 2.5], fsize: 11,
+    rows: [["Question", "What is it and why is it true?", "How do I use it on a problem?", "How do I build it so others can rely on it?"],
+           ["Bloom's levels", "L1–L2", "L3–L4", "L5–L6"],
+           ["Evidence", "Definitions, derivations, proofs", "Hand calculations, notebooks, MDP models", "Tested code, CI, multi-seed results"],
+           ["Material", "Notes, slides, quizzes", "Lab manual, notebooks, assignments, projects", "rlcourse package, problem-set autograder"]] },
+  { kind: "table", title: "Each outcome and how it is assessed", head: ["CO", "Assessed by"], colW: [1.8, 7.2], fsize: 11,
+    rows: [["COPE315.1", "Quiz 1 · CIA-1 Q1, Q3 · PS1 written Q1–Q4 · PS1 autograder (bandits)"], ["COPE315.2", "Quiz 2 · CIA-1 Q2, Q4 · PS1 Q5–Q6 · PS1 autograder (returns) · Exp. 3–4"],
+           ["COPE315.3", "Quiz 3 · CIA-1 Q5, CIA-2 Q3 · PS2 Q1–Q2, Q4 · Exp. 5–6"], ["COPE315.4", "Quiz 4 · CIA-2 Q1, Q4 · PS2 Q3, Q5–Q6 · PS2 autograder · PBL project"],
+           ["COPE315.5", "Quiz 5 · CIA-2 Q2, Q5 · PS3 written + autograder · PBL project"]] },
+  { kind: "steps", title: "Reproducibility standard", steps: [
+    ["Seeds", "Explicit seeds; ≥ 5 independent runs."], ["Uncertainty", "Mean with 95% bootstrap CI; IQM for many tasks."],
+    ["Baselines & tests", "Compare with random / greedy / DP optimum; unit-test every algorithm."], ["Honest reporting", "Pinned environment, CI from a clean checkout, negative results included."]] },
+  { kind: "cards", title: "Unit I — Bandits at three levels", cards: [
+    ["Foundation", "Incremental mean, recency weights, step-size conditions, UCB, gradient bandit."],
+    ["Application", "Experiments 1–2; hand UCB and gradient steps; news-recommender case."],
+    ["Production", "rlcourse.bandits + tests; log propensities; guardrails; drift monitoring."]] },
+  { kind: "cards", title: "Unit II — MDPs at three levels", cards: [
+    ["Foundation", "Interface, reward hypothesis, returns, Markov property, dynamics."],
+    ["Application", "Experiments 3–4; transition tables; hospital and traffic MDPs."],
+    ["Production", "TabularMDP validates P and γ; environments as tested API contracts."]] },
+  { kind: "cards", title: "Unit III — Bellman equations at three levels", cards: [
+    ["Foundation", "Derive Bellman equations; prove the γ-contraction."],
+    ["Application", "Experiments 5–6; two-state MDP; neighbour checks on the gridworld."],
+    ["Production", "Exact vs iterative solvers; tolerances; deterministic tie-breaking; value tests."]] },
+  { kind: "cards", title: "Unit IV — Dynamic programming at three levels", cards: [
+    ["Foundation", "Policy improvement theorem; termination of policy iteration."],
+    ["Application", "Experiments 7–8; VI by hand; inventory and car-rental projects."],
+    ["Production", "Autograded PS2; vectorised backups; convergence guards; validate by simulation."]] },
+  { kind: "cards", title: "Unit V — Monte Carlo at three levels", cards: [
+    ["Foundation", "Unbiased ordinary IS, consistent weighted IS, per-decision identity."],
+    ["Application", "Experiments 9–10; first/every-visit by hand; treatment-policy case."],
+    ["Production", "rlcourse.mc + tests; effective sample size; coverage checks; review before deployment."]] },
+  { kind: "table", title: "Benchmark against leading-course practice", head: ["Practice", "Status", "Where"], colW: [4.4, 1.2, 3.4], fsize: 10,
+    rows: [["Outcomes mapped to assessments", "Added", "17 (this module)"], ["Written + autograded programming problem sets", "Added", "18_Problem_Sets"],
+           ["Reference code with unit tests and CI", "Added", "rlcourse/, tests/, CI workflow"], ["Executed, reproducible notebooks", "Met", "06_Notebooks (CI re-runs)"],
+           ["Multi-seed reporting with CIs", "Added", "rlcourse.stats"], ["Honour code, AI policy, accommodation", "Added", "docs/COURSE_POLICIES.md"],
+           ["Confidential assessments off the public repo", "Met", "13 + PS solutions git-ignored"], ["Automated quality validation", "Added", "tools/validate.py"]],
+    caption: "A comparison with published practice (e.g. Stanford CS234), not an endorsement by any university." },
+  { kind: "summary", title: "How to use the three levels", points: [
+    "Foundation: read, derive, take the quiz",
+    "Application: solve the examples, run and change the notebooks, do the assignment",
+    "Production: implement it yourself, pass the autograder, report over seeds with CIs, push with tests"] },
+  ] },
 ];

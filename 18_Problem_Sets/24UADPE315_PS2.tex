@@ -1,0 +1,27 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\setdoctype{Problem Set 2}
+\begin{document}
+\rltitlepage{Problem Set 2}{Units III--IV: written and programming assignment}{Units III--IV \textbullet\ written + autograded programming}
+\section*{Problem Set 2 --- Units III--IV}
+\textbf{Course outcomes:} COPE315.3, COPE315.4 \quad \textbf{Due:} end of Week 10 \quad \textbf{Marks:} written 30 + programming 30
+\begin{infobox}[Submission and honour code]
+\begin{itemize}[leftmargin=12pt]
+\item \textbf{Written part:} typeset in \LaTeX\ (template: this file) and submit one PDF. Show every step.
+\item \textbf{Programming part:} complete \texttt{ps2/dp\_agents.py}; run \texttt{python -m pytest 18\_Problem\_Sets/ps2} until every test passes. Use only Python and NumPy --- no RL libraries and no import of \texttt{rlcourse} algorithms. Code that crashes or reads external files is not graded.
+\item \textbf{Collaboration:} you may discuss ideas, but write every answer and every line of code yourself and list the people you discussed with. Do not post solutions publicly (for example in a public Git repository).
+\item \textbf{AI assistants:} allowed for explaining concepts; not allowed for producing answers or code you submit. Disclose any use.
+\end{itemize}\end{infobox}
+\section*{Part A --- Written (Foundation \& Application)}
+\begin{enumerate}[leftmargin=1.2cm]\item[\textbf{Q1}] \textsf{\small\color{navy}[Foundation \textbullet\ 5 pts]}\ Derive the Bellman expectation equation for $q_\pi$ from the definition $q_\pi(s,a)=\E_\pi[G_t\mid S_t=s,A_t=a]$.
+\item[\textbf{Q2}] \textsf{\small\color{navy}[Foundation \textbullet\ 6 pts]}\ Prove that the Bellman operator $T^\pi v=r_\pi+\gamma P_\pi v$ is a $\gamma$-contraction in the max-norm, and conclude that iterative policy evaluation converges for $\gamma<1$.
+\item[\textbf{Q3}] \textsf{\small\color{navy}[Foundation \textbullet\ 6 pts]}\ State and prove the policy improvement theorem.
+\item[\textbf{Q4}] \textsf{\small\color{gold!60!black}[Application \textbullet\ 5 pts]}\ Solve the two-state MDP of the notes (X: reward 2, go to Y; Y: reward 0, go to X or stay with probability 0.5) for $\gamma=0.9$ using the matrix form.
+\item[\textbf{Q5}] \textsf{\small\color{gold!60!black}[Application \textbullet\ 4 pts]}\ Perform two sweeps of in-place value iteration on the 3-state chain (\texttt{go}: right, $-1$; \texttt{stay}: $-2$; $\gamma=1$) and give $\pi_*$.
+\item[\textbf{Q6}] \textsf{\small\color{gold!60!black}[Application \textbullet\ 4 pts]}\ Explain why the optimal slippery-FrozenLake policy moves left from the start state.\end{enumerate}
+\section*{Part B --- Programming (Production)}
+Implement every function in \texttt{18\_Problem\_Sets/ps2/dp\_agents.py}. Each function's docstring is its specification. The autograder \texttt{test\_ps2.py} awards the points shown in each test name; a function that is not implemented yet is reported as \emph{skipped}. Production expectations: clear names, docstrings, no global state, deterministic results for a given random generator, and no modification of input arrays unless specified.
+\begin{lstlisting}[language=bash]
+python -m pytest 18_Problem_Sets/ps2 -v
+\end{lstlisting}
+\end{document}

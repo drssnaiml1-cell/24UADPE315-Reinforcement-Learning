@@ -40,8 +40,14 @@ for d in 03_Question_Bank 04_Projects 05_Lab_Manual 07_Interview_Preparation 08_
 done
 
 echo "[4b] Bridge & career modules (15, 16): TikZ diagrams -> PDF/PNG, then notes"
-for d in 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles; do
+python3 tools/build_problem_sets.py
+for d in 18_Problem_Sets 18_Problem_Sets/solutions; do
+  for f in "$d"/*.tex; do [[ -e "$f" ]] && latex "$d" "$(basename "$f")"; done
+done
+
+for d in 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path; do
   for f in "$d"/src/diagrams/*.tex; do
+    [[ -e "$f" ]] || continue
     (cd "$d/src/diagrams" && xelatex -interaction=nonstopmode -halt-on-error "$(basename "$f")" >/dev/null)
     pdftoppm -r 220 -png -singlefile "${f%.tex}.pdf" "${f%.tex}"
   done
@@ -55,8 +61,12 @@ node tools/build_syllabus.js
 
 echo "[6/6] Presentations (02, 15, 16) PPTX + PDF"
 node tools/build_ppts.js
-for d in 02_Presentations 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles; do
+for d in 02_Presentations 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path; do
   (cd "$d" && for f in *.pptx; do soffice --headless --convert-to pdf "$f" >/dev/null; done)
 done
 
+echo "[7] README animations, tests and validation"
+python3 tools/build_readme_svgs.py
+python3 -m pytest -q
+python3 tools/validate.py || true
 echo "Done. CIA papers in 13_CIA_Papers/ are git-ignored: submit them to the HoD only."

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rlcourse"
+version = "1.0.0"
+description = "Reference implementations for 24UADPE315 Reinforcement Learning (Sanjivani University)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Dr S. Satyanarayana" }]
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "gymnasium>=1.0", "matplotlib>=3.8", "nbformat>=5.10", "nbclient>=0.10", "ipykernel>=6.29"]
+
+[tool.setuptools]
+packages = ["rlcourse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "18_Problem_Sets"]
+addopts = "-q"

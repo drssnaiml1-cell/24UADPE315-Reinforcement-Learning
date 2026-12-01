@@ -6,6 +6,8 @@
 
 **Course Professor:** Dr S. Satyanarayana, Ph.D., PDF (AI), FARSC
 
+[![course-pack-ci](https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/actions/workflows/ci.yml/badge.svg)](https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/actions/workflows/ci.yml)
+
 **Sanjivani University, Kopargaon · Department of Artificial Intelligence & Data Science**
 B.Tech AI & DS (TY) · 24U scheme · Professional Elective · Theory · L–T–P 3–0–0 · 3 credits · 45 contact hours
 
@@ -74,6 +76,8 @@ High (3), Medium (2), Low (1), No mapping (-)
 | 14 | `README.md`, `requirements.txt`, `build.sh`, [`tools/`](tools) | This file, Python environment, one-command build, generators | MD / SH |
 | 15 | [`15_AI_ML_DL_RL_Differences`](15_AI_ML_DL_RL_Differences) | **AI vs ML vs DL vs RL** — 20 differences, 6 diagrams (nested Venn, paradigms, pipelines, decision guide, LLM stack, timeline), worked examples, industry skill set; notes + deck | PDF + LaTeX, PPTX + PDF |
 | 16 | [`16_RL_Job_Roles`](16_RL_Job_Roles) | **RL Job Roles & Industry Skill Sets** — 14 role cards, skills matrix, tool stack, skill pyramid, career ladder, 12-month roadmap, portfolio and interview guide; notes + deck | PDF + LaTeX, PPTX + PDF |
+| 17 | [`17_Three_Tier_Learning_Path`](17_Three_Tier_Learning_Path) | **Foundation · Application · Production** for every unit, each CO mapped to the assessments that measure it, reproducibility and code-quality standards, benchmark against leading-course practice; notes + deck | PDF + LaTeX, PPTX + PDF |
+| 18 | [`18_Problem_Sets`](18_Problem_Sets) | 3 problem sets in the style of leading RL courses: typeset written part (derivations, proofs, modelling) + autograded programming part (`ps*/`, `pytest`). Written solutions are kept private | PDF + LaTeX, PY |
 
 [`docs/`](docs) holds the filled course-pack submission sheet. The Sanjivani University logo ([`common/sanjivani_logo.png`](common/sanjivani_logo.png)) appears on every document, deck and the syllabus. [`common/rlpack.sty`](common/rlpack.sty) is the shared LaTeX house style.
 
@@ -93,6 +97,23 @@ High (3), Medium (2), Low (1), No mapping (-)
 | 10 | [Off-policy MC: importance sampling and control](06_Notebooks/24UADPE315_Exp10_OffPolicy_MC_Importance_Sampling.ipynb) | V | 5 |
 
 Every notebook runs end-to-end with fixed seeds (about 2–3 minutes in total, mostly Experiments 9–10).
+
+## Three levels of learning
+
+| Level | What students do | Where |
+|---|---|---|
+| **Foundation** | Definitions, derivations and proofs | Unit notes, slides, quizzes, problem-set written parts |
+| **Application** | Hand calculations, MDP modelling, experiments | Lab manual, notebooks, assignments, projects |
+| **Production / Development** | Tested, typed, reproducible code; CI; multi-seed results with confidence intervals | [`rlcourse/`](rlcourse) package, [`tests/`](tests), problem-set autograder, [CI workflow](.github/workflows/ci.yml) |
+
+```bash
+pip install -e ".[dev]"
+python -m pytest                                   # reference implementations: 19 tests
+PS_REFERENCE=1 python -m pytest 18_Problem_Sets    # proves the autograder tests are correct
+python tools/validate.py                           # course-pack quality checks -> docs/VALIDATION_REPORT.md
+```
+
+Course policies (honour code, AI-tool use, accommodations): [`docs/COURSE_POLICIES.md`](docs/COURSE_POLICIES.md) · Latest quality check: [`docs/VALIDATION_REPORT.md`](docs/VALIDATION_REPORT.md)
 
 ## Quick start
 

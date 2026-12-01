@@ -1,0 +1,27 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\setdoctype{Problem Set 1}
+\begin{document}
+\rltitlepage{Problem Set 1}{Units I--II: written and programming assignment}{Units I--II \textbullet\ written + autograded programming}
+\section*{Problem Set 1 --- Units I--II}
+\textbf{Course outcomes:} COPE315.1, COPE315.2 \quad \textbf{Due:} end of Week 5 \quad \textbf{Marks:} written 30 + programming 30
+\begin{infobox}[Submission and honour code]
+\begin{itemize}[leftmargin=12pt]
+\item \textbf{Written part:} typeset in \LaTeX\ (template: this file) and submit one PDF. Show every step.
+\item \textbf{Programming part:} complete \texttt{ps1/bandit\_agents.py}; run \texttt{python -m pytest 18\_Problem\_Sets/ps1} until every test passes. Use only Python and NumPy --- no RL libraries and no import of \texttt{rlcourse} algorithms. Code that crashes or reads external files is not graded.
+\item \textbf{Collaboration:} you may discuss ideas, but write every answer and every line of code yourself and list the people you discussed with. Do not post solutions publicly (for example in a public Git repository).
+\item \textbf{AI assistants:} allowed for explaining concepts; not allowed for producing answers or code you submit. Disclose any use.
+\end{itemize}\end{infobox}
+\section*{Part A --- Written (Foundation \& Application)}
+\begin{enumerate}[leftmargin=1.2cm]\item[\textbf{Q1}] \textsf{\small\color{navy}[Foundation \textbullet\ 4 pts]}\ Prove that the sample average $Q_{n+1}=\frac1n\sum_{i=1}^nR_i$ satisfies $Q_{n+1}=Q_n+\frac1n(R_n-Q_n)$.
+\item[\textbf{Q2}] \textsf{\small\color{navy}[Foundation \textbullet\ 6 pts]}\ For constant step size $\alpha\in(0,1]$ show $Q_{n+1}=(1-\alpha)^nQ_1+\sum_{i=1}^n\alpha(1-\alpha)^{n-i}R_i$ and that the weights sum to 1. Which step-size condition fails, and why is that desirable for non-stationary problems?
+\item[\textbf{Q3}] \textsf{\small\color{navy}[Foundation \textbullet\ 4 pts]}\ Show that the baseline $\bar R$ does not change the expected gradient-bandit update, i.e.\ $\sum_a\partial\pi(a)/\partial H(b)=0$.
+\item[\textbf{Q4}] \textsf{\small\color{gold!60!black}[Application \textbullet\ 6 pts]}\ At $t=20$ with $c=1$, arms have $(Q,N)=(0.8,10),(0.5,6),(0.6,4)$. Compute every UCB score and the selected arm. Repeat with $c=0.1$ and explain the difference.
+\item[\textbf{Q5}] \textsf{\small\color{gold!60!black}[Application \textbullet\ 6 pts]}\ Formulate a hospital bed-allocation problem as a finite MDP: give states, actions, reward, $\gamma$, and argue whether your state is Markov.
+\item[\textbf{Q6}] \textsf{\small\color{gold!60!black}[Application \textbullet\ 4 pts]}\ With $\gamma=0.9$ and rewards $1,0,0,5$ then termination, compute $G_0,\dots,G_3$; then compute $G_0$ when $R_1=2$ is followed by an infinite sequence of 7s.\end{enumerate}
+\section*{Part B --- Programming (Production)}
+Implement every function in \texttt{18\_Problem\_Sets/ps1/bandit\_agents.py}. Each function's docstring is its specification. The autograder \texttt{test\_ps1.py} awards the points shown in each test name; a function that is not implemented yet is reported as \emph{skipped}. Production expectations: clear names, docstrings, no global state, deterministic results for a given random generator, and no modification of input arrays unless specified.
+\begin{lstlisting}[language=bash]
+python -m pytest 18_Problem_Sets/ps1 -v
+\end{lstlisting}
+\end{document}

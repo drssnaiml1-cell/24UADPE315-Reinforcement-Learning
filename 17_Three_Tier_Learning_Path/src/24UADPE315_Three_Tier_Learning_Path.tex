@@ -1,0 +1,164 @@
+\documentclass[11pt,oneside]{report}
+\usepackage{rlpack}
+\usepackage{colortbl}
+\setdoctype{Three-Tier Learning Path}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newtcolorbox{foundation}{rlbase,colback=navylight,colframe=navy,boxrule=.6pt,title={\faFound\ FOUNDATION LEVEL --- concepts, definitions, derivations, proofs (BTL L1--L2)},coltitle=white,colbacktitle=navy}
+\newtcolorbox{application}{rlbase,colback=goldlight,colframe=gold!80!black,boxrule=.6pt,title={APPLICATION LEVEL --- problem solving, modelling, experiments (BTL L3--L4)},coltitle=navy,colbacktitle=gold}
+\newtcolorbox{production}{rlbase,colback=crimson!5,colframe=crimson,boxrule=.6pt,title={PRODUCTION / DEVELOPMENT LEVEL --- tested, reproducible, deployable systems (BTL L5--L6)},coltitle=white,colbacktitle=crimson}
+\newcommand{\faFound}{}
+\begin{document}
+\rltitlepage{Three-Tier Learning Path}{Foundation \textbullet\ Application \textbullet\ Production for every unit}{Benchmarked against the public practice of leading RL courses (e.g.\ Stanford CS234) and NBA/NAAC OBE requirements}
+\tableofcontents\clearpage
+
+\chapter{The Framework}
+\section{Why three levels?}
+A graduate who can only recite definitions cannot build systems; one who can only call libraries cannot debug them. Each unit of 24UADPE315 is therefore taught and assessed at three levels:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{2.6cm}YYY}\toprule
+& \textbf{Foundation} & \textbf{Application} & \textbf{Production / Development}\\\midrule
+Question answered & \emph{What is it and why is it true?} & \emph{How do I use it on a problem?} & \emph{How do I build it so others can rely on it?}\\
+Bloom's levels & L1 Remember, L2 Understand & L3 Apply, L4 Analyse & L5 Evaluate, L6 Create\\
+Evidence & Definitions, derivations, proofs (typeset) & Hand calculations, MDP formulations, notebook experiments & Tested code (autograder, CI), multi-seed results with confidence intervals, design documents\\
+Course material & Unit notes (01), slides (02), quizzes (11) & Lab manual (05), notebooks (06), assignments (09), projects (04) & \texttt{rlcourse} package + tests, problem-set programming parts (18), CI workflow\\
+Assessment & Quizzes, CIA Part A, problem-set written part & CIA Part B, lab, capstone assignments & Problem-set autograder, PBL projects, code review\\\bottomrule
+\end{tabularx}\end{center}
+
+\section{Course outcomes and how each is assessed}
+Leading courses state not only \emph{what} students will be able to do but \emph{how} each outcome is assessed. The same is done here:
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.1cm}Y>{\raggedright\arraybackslash}p{5.3cm}}\toprule
+CO & Outcome & Assessed by\\\midrule
+COPE315.1 & Understand the importance of RL primitives & Quiz 1; CIA-1 Q1/Q3; PS1 written Q1--Q4; PS1 autograder (bandit agents)\\
+COPE315.2 & Understand the RL framework and MDPs & Quiz 2; CIA-1 Q2/Q4; PS1 written Q5--Q6; PS1 autograder (returns); Exp.\ 3--4\\
+COPE315.3 & Illustrate value functions for optimal decisions & Quiz 3; CIA-1 Q5, CIA-2 Q3; PS2 written Q1--Q2, Q4; Exp.\ 5--6\\
+COPE315.4 & Implement DP for complex problems & Quiz 4; CIA-2 Q1/Q4; PS2 written Q3, Q5--Q6; PS2 autograder; PBL project\\
+COPE315.5 & Apply Monte Carlo methods to real problems & Quiz 5; CIA-2 Q2/Q5; PS3 written + autograder; PBL project\\\bottomrule
+\end{tabularx}\end{center}
+
+\section{Reproducibility and reporting standard (applies to every experiment and project)}
+\begin{keyidea}[Six rules]
+\begin{enumerate}[leftmargin=14pt]
+\item \textbf{Seeds:} every stochastic program takes an explicit seed; results are reported over \emph{at least five} independent seeds.
+\item \textbf{Uncertainty:} report the mean with a 95\% bootstrap confidence interval (\texttt{rlcourse.stats.mean\_ci}); for many tasks also the interquartile mean (\texttt{interquartile\_mean}).
+\item \textbf{Baselines:} compare with a simple baseline (random, greedy, or a DP optimum when the model is known).
+\item \textbf{Tests:} every algorithm is unit-tested against a value that can be checked by hand or from the textbook.
+\item \textbf{Environment:} pin dependencies (\texttt{requirements.txt}, \texttt{pyproject.toml}); code runs end-to-end from a clean checkout (\texttt{build.sh}, CI).
+\item \textbf{Honest reporting:} include failures and negative results (e.g.\ off-policy MC on the slippery lake in Experiment 10).
+\end{enumerate}
+\end{keyidea}
+
+\section{Code quality standard (production level)}
+Type hints and docstrings on every public function; no global mutable state; inputs not modified unless documented; deterministic for a given seed; vectorised NumPy where it matters; validation of inputs (e.g.\ transition rows sum to 1, coverage in importance sampling); unit tests run by \texttt{python -m pytest}; continuous integration on every push (\texttt{.github/workflows/ci.yml}).
+
+\chapter{Unit I --- Reinforcement Learning Primitives}
+\begin{foundation}
+\textbf{Must know.} RL problem; evaluative vs instructive feedback; policy, reward, value, model; $q_*(a)=\E[R|A=a]$; $\varepsilon$-greedy; incremental update $Q\leftarrow Q+\alpha(R-Q)$; step-size conditions $\sum\alpha=\infty,\ \sum\alpha^2<\infty$; UCB rule; soft-max preferences.\par
+\textbf{Must derive.} Incremental mean from the batch mean; exponential recency weights for constant $\alpha$; gradient-bandit update and why the baseline leaves its expectation unchanged.\par
+\textbf{Self-check.} Why must the greedy agent fail on some testbed problems? What does $c$ control in UCB?
+\end{foundation}
+\begin{application}
+\textbf{Case study.} News recommender: which article to show to each visitor (a contextual bandit).\par
+\textbf{Do.} Experiments 1--2; hand-compute UCB scores and one gradient-bandit step; Project P1 or P2.\par
+\textbf{Analyse.} Read the learning curves: when does $\varepsilon=0.01$ overtake $\varepsilon=0.1$? Why does sample averaging fail on drifting values?
+\end{application}
+\begin{production}
+\textbf{Build.} \texttt{rlcourse.bandits} (\texttt{ucb\_scores}, \texttt{gradient\_update}, \texttt{run\_testbed}); PS1 programming part.\par
+\textbf{Engineering practice.} Log the \emph{propensity} (probability of the shown action) with every decision so policies can be evaluated off-policy later (Unit V); random tie-breaking; guardrails (business rules) around the learned policy; monitor reward drift and reset or use constant $\alpha$.\par
+\textbf{Test.} UCB worked example (scores 2.44, 2.65, 3.43); untried arm is chosen first; $\varepsilon$-greedy beats greedy on the testbed (\texttt{tests/test\_rlcourse.py}).
+\end{production}
+
+\chapter{Unit II --- Markov Decision Process}
+\begin{foundation}
+\textbf{Must know.} Agent--environment interface; reward hypothesis; return $G_t=R_{t+1}+\gamma G_{t+1}$; episodic vs continuing; absorbing state; Markov property; dynamics $p(s',r|s,a)$; $q_\pi(s,a)$.\par
+\textbf{Must derive.} The recursive return; the bound $|G_t|\le R_{\max}/(1-\gamma)$; $p(s'|s,a)$ and $r(s,a)$ from $p(s',r|s,a)$.\par
+\textbf{Self-check.} Is a single Atari frame a Markov state? Where is the agent--environment boundary for a robot?
+\end{foundation}
+\begin{application}
+\textbf{Case study.} Recycling robot; traffic-signal control; hospital bed allocation (PS1 Q5).\par
+\textbf{Do.} Experiments 3--4; compute returns backwards; write a transition table and check it.\par
+\textbf{Analyse.} How does $\gamma$ change what the agent prefers? When is a reward design open to reward hacking?
+\end{application}
+\begin{production}
+\textbf{Build.} \texttt{rlcourse.mdp.TabularMDP} (validates shapes, row sums and $\gamma$); \texttt{returns}; environment builders \texttt{gridworld\_4x4}, \texttt{gridworld\_5x5}, \texttt{recycling\_robot}.\par
+\textbf{Engineering practice.} Treat the environment as an API contract (Gymnasium \texttt{reset}/\texttt{step}); version environments; write unit tests for dynamics before training any agent; document the reward and every assumption.\par
+\textbf{Test.} Returns example $[2,6,8,4,2]$; invalid MDPs are rejected.
+\end{production}
+
+\chapter{Unit III --- Value Functions \& Bellman Equations}
+\begin{foundation}
+\textbf{Must know.} Policies; $v_\pi$, $q_\pi$ and their relations; Bellman expectation and optimality equations; policy ordering; existence of a deterministic optimal policy.\par
+\textbf{Must derive / prove.} Bellman equations from the definitions; matrix solution $(I-\gamma P_\pi)^{-1}r_\pi$; $\gamma$-contraction of the Bellman operator (PS2 Q2).\par
+\textbf{Self-check.} Why is greedy w.r.t.\ $v_*$ optimal with only a one-step look-ahead?
+\end{foundation}
+\begin{application}
+\textbf{Do.} Experiments 5--6; solve a two-state MDP by hand; verify a gridworld value from its neighbours.\par
+\textbf{Analyse.} Why is $v_\pi(\text{A})<10$ but $v_*(\text{A})=24.4$? How does $\gamma$ change the optimal policy?
+\end{application}
+\begin{production}
+\textbf{Build.} \texttt{rlcourse.dp.evaluate\_exact}, \texttt{evaluate\_iterative}, \texttt{q\_from\_v}, \texttt{greedy}.\par
+\textbf{Engineering practice.} Prefer iterative solvers over matrix inversion beyond a few thousand states; set explicit tolerances; handle terminal states explicitly; break ties deterministically so results are reproducible.\par
+\textbf{Test.} Random-policy gridworld values $3.3, 8.8, 4.4, 5.3, 1.5$; exact and iterative solutions agree; recycling-robot action values.
+\end{production}
+
+\chapter{Unit IV --- Dynamic Programming}
+\begin{foundation}
+\textbf{Must know.} Prediction vs control; iterative policy evaluation; policy improvement theorem; policy iteration; value iteration; asynchronous DP; GPI; complexity of DP.\par
+\textbf{Must prove.} Policy improvement theorem (PS2 Q3); finite termination of policy iteration.\par
+\textbf{Self-check.} Why does the greedy policy often become optimal long before the values converge?
+\end{foundation}
+\begin{application}
+\textbf{Do.} Experiments 7--8; value-iteration sweeps by hand; Projects P5--P6 (inventory, car rental).\par
+\textbf{Analyse.} Compare synchronous, in-place and asynchronous sweeps by number of backups; explain the spiky gambler policy.
+\end{application}
+\begin{production}
+\textbf{Build.} \texttt{rlcourse.dp.policy\_iteration}, \texttt{value\_iteration}; PS2 programming part (autograded).\par
+\textbf{Engineering practice.} Vectorise backups; profile before optimising; add convergence guards (\texttt{max\_sweeps}) and raise clear errors; validate the learned policy by simulation in the real environment (Experiment 7 found the 100-step time limit this way).\par
+\textbf{Test.} 4$\times$4 gridworld values $-14,-20,-22$; policy and value iteration agree; gambler $v_*(25,50,75)=0.16,0.40,0.64$.
+\end{production}
+
+\chapter{Unit V --- Monte Carlo Methods}
+\begin{foundation}
+\textbf{Must know.} First-visit and every-visit MC; MC control with exploring starts; $\varepsilon$-soft on-policy control; target and behaviour policies; coverage; ordinary and weighted IS; incremental implementation; discounting-aware and per-decision IS.\par
+\textbf{Must prove.} Unbiasedness of ordinary IS; consistency of weighted IS; the per-decision identity (PS3 Q1--Q3).\par
+\textbf{Self-check.} Why do the dynamics cancel in the importance ratio?
+\end{foundation}
+\begin{application}
+\textbf{Do.} Experiments 9--10; first/every-visit estimates by hand; Project P7 or P8.\par
+\textbf{Analyse.} Why does off-policy MC control learn slowly on the slippery lake? When would you trust an off-policy estimate?
+\end{application}
+\begin{production}
+\textbf{Build.} \texttt{rlcourse.mc} (\texttt{first\_visit\_mc}, \texttt{importance\_ratio}, \texttt{weighted\_is}, \texttt{IncrementalWIS}); PS3 programming part.\par
+\textbf{Engineering practice.} Off-policy evaluation before deployment; log behaviour probabilities; report effective sample size $(\sum w)^2/\sum w^2$ and confidence intervals; check coverage and fail loudly when violated; prefer weighted or doubly-robust estimators; human review for high-stakes decisions.\par
+\textbf{Test.} Worked examples (first-visit $V(A)=1$, $V(B)=-2.5$; $\rho=8$, ordinary 4, weighted 1); incremental and batch weighted IS agree; coverage violation raises.
+\end{production}
+
+\chapter{Benchmark Against Leading-Course Practice}
+The table compares this course pack with practices that leading RL courses publish on their course pages (for example Stanford CS234: learning outcomes tied to how they are assessed, assignments with a typeset written part and an autograded programming part, an honour code forbidding public posting of solutions, an accommodation statement, and projects that may reproduce published results). It also lists the department's OBE requirements.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{2.0cm}Y}\toprule
+Practice & Status & Where in this pack\\\midrule
+COs with Bloom's levels and CO--PO/PSO mapping & Met & Syllabus (00), README\\
+Outcomes mapped to the assessments that measure them & Added & This document, Chapter 1\\
+Lecture notes with derivations and worked examples & Met & Unit notes (01)\\
+Slides per unit & Met & Presentations (02)\\
+Problem sets with written + programming parts & Added & Problem sets (18)\\
+Autograded programming with public tests & Added & \texttt{18\_Problem\_Sets/ps*/test\_*.py}\\
+Reference implementations with unit tests and CI & Added & \texttt{rlcourse/}, \texttt{tests/}, \texttt{.github/workflows/ci.yml}\\
+Reproducible, executed notebooks & Met & Notebooks (06), CI re-executes them\\
+Multi-seed reporting with confidence intervals & Added & Chapter 1 standard; \texttt{rlcourse.stats}\\
+Projects incl.\ reproduction of published results & Met & Projects (04), Research ideas (08)\\
+Honour code, AI-tool policy, accommodation statement & Added & \texttt{docs/COURSE\_POLICIES.md}\\
+Confidential assessments kept out of the public repo & Met & CIA papers (13) git-ignored; PS solutions git-ignored\\
+Automated quality validation & Added & \texttt{tools/validate.py}, \texttt{docs/VALIDATION\_REPORT.md}\\\bottomrule
+\end{tabularx}\end{center}
+\textit{This is a comparison with published course practices, not an endorsement or certification by any university.}
+
+\begin{summarybox}[Using the three levels]
+\begin{itemize}[leftmargin=12pt]
+\item Start every unit at \textbf{Foundation}: read the notes, derive the key results, take the quiz.
+\item Move to \textbf{Application}: solve the worked examples, run and modify the notebooks, do the assignment.
+\item Finish at \textbf{Production}: implement the algorithm yourself, make the autograder pass, report results over seeds with confidence intervals, and push to GitHub with tests.
+\end{itemize}
+\end{summarybox}
+\end{document}

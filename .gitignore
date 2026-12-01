@@ -16,3 +16,7 @@ node_modules/
 # Confidential assessment material — submit to HoD / Examination Cell only
 13_CIA_Papers/*
 !13_CIA_Papers/README.md
+# Problem-set written solutions — course professor only
+18_Problem_Sets/solutions/
+.pytest_cache/
+*.egg-info/

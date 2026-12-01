@@ -42,7 +42,7 @@ module.exports = {
   { kind: "figure", title: "Constant α tracks a moving target", img: "exp02_nonstationary.png",
     points: ["True values take random walks", "Sample averages stop adapting (≈43% optimal)", "α = 0.1 keeps up (≈76% optimal)", "Experiment 2"] },
   { kind: "formula", title: "Upper-Confidence-Bound action selection", formula: "Aₜ = argmaxₐ [ Qₜ(a) + c √( ln t / Nₜ(a) ) ]",
-    points: ["Bonus is large for rarely tried actions and shrinks each time an action is chosen", "Untried actions (N = 0) are selected first", "Example t = 10, c = 2: arms (1.2, N=6), (0.9, N=3), (0.4, N=1) score 2.44, 2.65, 3.44 → pick arm 3"] },
+    points: ["Bonus is large for rarely tried actions and shrinks each time an action is chosen", "Untried actions (N = 0) are selected first", "Example t = 10, c = 2: arms (1.2, N=6), (0.9, N=3), (0.4, N=1) score 2.44, 2.65, 3.43 → pick arm 3"] },
   { kind: "formula", title: "Gradient bandit algorithms", formula: "πₜ(a) = exp Hₜ(a) / Σ_b exp Hₜ(b)\nHₜ₊₁(a) = Hₜ(a) + α (Rₜ − R̄ₜ)(𝟙[a = Aₜ] − πₜ(a))",
     fsize: 20,
     points: ["Learn preferences, not values; act by soft-max", "Stochastic gradient ascent on expected reward", "Baseline R̄ₜ leaves the expected update unchanged but cuts variance", "Without it, offset rewards slow learning sharply (86% vs 49% optimal)"] },

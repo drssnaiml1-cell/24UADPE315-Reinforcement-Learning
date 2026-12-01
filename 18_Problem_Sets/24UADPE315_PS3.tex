@@ -1,0 +1,26 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\setdoctype{Problem Set 3}
+\begin{document}
+\rltitlepage{Problem Set 3}{Unit V: written and programming assignment}{Unit V \textbullet\ written + autograded programming}
+\section*{Problem Set 3 --- Unit V}
+\textbf{Course outcomes:} COPE315.5 \quad \textbf{Due:} end of Week 14 \quad \textbf{Marks:} written 30 + programming 30
+\begin{infobox}[Submission and honour code]
+\begin{itemize}[leftmargin=12pt]
+\item \textbf{Written part:} typeset in \LaTeX\ (template: this file) and submit one PDF. Show every step.
+\item \textbf{Programming part:} complete \texttt{ps3/mc\_agents.py}; run \texttt{python -m pytest 18\_Problem\_Sets/ps3} until every test passes. Use only Python and NumPy --- no RL libraries and no import of \texttt{rlcourse} algorithms. Code that crashes or reads external files is not graded.
+\item \textbf{Collaboration:} you may discuss ideas, but write every answer and every line of code yourself and list the people you discussed with. Do not post solutions publicly (for example in a public Git repository).
+\item \textbf{AI assistants:} allowed for explaining concepts; not allowed for producing answers or code you submit. Disclose any use.
+\end{itemize}\end{infobox}
+\section*{Part A --- Written (Foundation \& Application)}
+\begin{enumerate}[leftmargin=1.2cm]\item[\textbf{Q1}] \textsf{\small\color{navy}[Foundation \textbullet\ 6 pts]}\ Show that the first-visit ordinary importance-sampling estimator is unbiased for $v_\pi(s)$, assuming coverage.
+\item[\textbf{Q2}] \textsf{\small\color{navy}[Foundation \textbullet\ 5 pts]}\ Show that the weighted IS estimate after a single return equals that return, and explain why the estimator is biased yet consistent.
+\item[\textbf{Q3}] \textsf{\small\color{navy}[Foundation \textbullet\ 5 pts]}\ Show that $\E_b[\rho_{t:T-1}R_{t+k+1}]=\E_b[\rho_{t:t+k}R_{t+k+1}]$ and use it to justify per-decision importance sampling.
+\item[\textbf{Q4}] \textsf{\small\color{gold!60!black}[Application \textbullet\ 6 pts]}\ For the two episodes $A\xrightarrow{2}B\xrightarrow{-1}A\xrightarrow{3}$T and $B\xrightarrow{1}B\xrightarrow{2}A\xrightarrow{0}$T ($\gamma=1$), compute first-visit and every-visit estimates of $V(A)$ and $V(B)$.
+\item[\textbf{Q5}] \textsf{\small\color{gold!60!black}[Application \textbullet\ 8 pts]}\ A hospital wants to evaluate a new dosing policy from historical records without deploying it. Propose an off-policy evaluation plan, the data you need, and two risks.\end{enumerate}
+\section*{Part B --- Programming (Production)}
+Implement every function in \texttt{18\_Problem\_Sets/ps3/mc\_agents.py}. Each function's docstring is its specification. The autograder \texttt{test\_ps3.py} awards the points shown in each test name; a function that is not implemented yet is reported as \emph{skipped}. Production expectations: clear names, docstrings, no global state, deterministic results for a given random generator, and no modification of input arrays unless specified.
+\begin{lstlisting}[language=bash]
+python -m pytest 18_Problem_Sets/ps3 -v
+\end{lstlisting}
+\end{document}
