@@ -53,7 +53,7 @@ REQUIRED = {
     "Interactive demos": ["docs/index.html", "docs/assets/sanjivani_logo.png"],
     "GitHub Classroom": [".github/classroom/autograding.json", "docs/GITHUB_CLASSROOM.md"],
     "README graphics": ["docs/assets/stats_animated.svg", "docs/assets/skill_outcome_animated.svg", "docs/assets/student_journey_animated.svg",
-                        "docs/assets/syllabus_mindmap_animated.svg", "docs/assets/learning_pathway_animated.svg", "docs/assets/teaching_plan_animated.svg", "docs/assets/assessment_scheme_animated.svg"]
+                        "docs/assets/syllabus_mindmap_animated.svg", "docs/assets/learning_pathway_animated.svg", "docs/assets/teaching_plan_animated.svg", "docs/assets/assessment_scheme_animated.svg", "docs/assets/ai_ml_dl_rl_animated.svg"]
                        + [f"docs/assets/animations/{g}.gif" for g in ("exp01_eps_greedy_curves", "exp02_ucb_bars", "exp05_policy_evaluation",
                                                                       "exp06_value_iteration_grid", "exp08_gambler_sweeps", "exp09_mc_prediction", "exp11_qlearning_cliff")],
     "Production code": ["rlcourse/__init__.py", "tests/test_rlcourse.py", ".github/workflows/ci.yml"],

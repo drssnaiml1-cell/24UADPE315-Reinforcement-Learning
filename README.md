@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="#-syllabus"><img src="https://img.shields.io/badge/📘_Syllabus-0B1F4B?style=flat-square" alt="Syllabus"></a>
+  <a href="#-ai-vs-ml-vs-dl-vs-rl"><img src="https://img.shields.io/badge/🧠_AI_vs_ML_vs_DL_vs_RL-6B46C1?style=flat-square" alt="AI vs ML vs DL vs RL"></a>
   <a href="#-three-layer-learning"><img src="https://img.shields.io/badge/🏛️_Three_Layers-1F3A7A?style=flat-square" alt="Three layers"></a>
   <a href="#-learning-pathway"><img src="https://img.shields.io/badge/🧭_Pathway-0E7C86?style=flat-square" alt="Pathway"></a>
   <a href="#-laboratory"><img src="https://img.shields.io/badge/🧪_Laboratory-2E7D32?style=flat-square" alt="Laboratory"></a>
@@ -167,6 +168,23 @@
 Attainment is computed in the [CO attainment workbook](21_CO_Attainment/24UADPE315_CO_Attainment.xlsx) (direct 80 % + course-exit survey 20 %).
 
 </details>
+
+---
+
+## 🧠 AI vs ML vs DL vs RL
+
+<p align="center">
+  <img src="docs/assets/ai_ml_dl_rl_animated.svg" alt="Animated diagram: AI contains ML, which contains deep learning and reinforcement learning, overlapping as deep RL; and one example, whether a self-driving car should brake, solved by rules, supervised ML, deep learning and RL" width="100%">
+</p>
+
+| | Where the knowledge comes from | Example: “should the car brake?” |
+|---|---|---|
+| **AI (rule-based)** | Engineers write the rules | `IF red AND distance < 20 m THEN brake` |
+| **Machine Learning** | Labelled examples (features → answer) | Decision tree trained on 10,000 labelled situations |
+| **Deep Learning** | Labelled raw data; the network learns its own features | CNN maps camera pixels to brake / steer |
+| **Reinforcement Learning** | Reward from interacting with the world — no answers given | Agent drives in a simulator, +1 progress, −100 crash, learns when to brake |
+
+📄 Full comparison with 20 differences and 6 diagrams: [notes (PDF)](15_AI_ML_DL_RL_Differences/24UADPE315_AI_ML_DL_RL_Differences.pdf) · [deck](15_AI_ML_DL_RL_Differences/24UADPE315_PPT_AI_ML_DL_RL.pptx)
 
 ---
 

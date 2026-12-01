@@ -623,4 +623,97 @@ body += f"""<g class="pop" style="animation-delay:.3s"><circle cx="{DX}" cy="{DY
 print("wrote assessment SVG")
 
 
+# ---------------------------------------------------------------- AI vs ML vs DL vs RL (nested map + one example four ways)
+CA, CM, CD, CR, CX = "#3C5A96", "#0E7C86", "#6B46C1", "#C9A227", "#B23A48"
+body = f"""
+<g class="pop" style="animation-delay:.2s"><rect x="30" y="112" width="440" height="596" rx="26" fill="{CA}" fill-opacity=".22" stroke="{CA}" stroke-width="3"/>
+<text x="250" y="142" text-anchor="middle" font-family="{F}" font-size="21" font-weight="bold" fill="#FFFFFF">Artificial Intelligence</text>
+<text x="250" y="161" text-anchor="middle" font-family="{F}" font-size="13" fill="#C8D2E8">machines that act intelligently — rules or learning</text></g>
+<g class="pop" style="animation-delay:.6s"><ellipse cx="250" cy="420" rx="205" ry="232" fill="{CM}" fill-opacity=".22" stroke="{CM}" stroke-width="3"/>
+<text x="250" y="222" text-anchor="middle" font-family="{F}" font-size="20" font-weight="bold" fill="#FFFFFF">Machine Learning</text>
+<text x="250" y="241" text-anchor="middle" font-family="{F}" font-size="13" fill="#C8D2E8">learns patterns from data</text>
+<rect x="160" y="252" width="180" height="22" rx="11" fill="#FFFFFF" fill-opacity=".9"/><text x="250" y="267" text-anchor="middle" font-family="{F}" font-size="12" fill="#0B1F4B">spam filter · credit scoring</text></g>
+<g class="pop" style="animation-delay:1.0s"><circle cx="182" cy="448" r="112" fill="{CD}" fill-opacity=".35" stroke="{CD}" stroke-width="3"/>
+<text x="140" y="398" text-anchor="middle" font-family="{F}" font-size="18" font-weight="bold" fill="#FFFFFF">Deep</text>
+<text x="140" y="418" text-anchor="middle" font-family="{F}" font-size="18" font-weight="bold" fill="#FFFFFF">Learning</text>
+<text x="132" y="440" text-anchor="middle" font-family="{F}" font-size="12" fill="#E6ECF8">neural nets learn</text>
+<text x="132" y="455" text-anchor="middle" font-family="{F}" font-size="12" fill="#E6ECF8">their own features</text>
+<text x="128" y="488" text-anchor="middle" font-family="{F}" font-size="11.5" fill="#F6EBC8">face ID · LLMs</text></g>
+<g class="pop" style="animation-delay:1.4s"><circle cx="318" cy="448" r="112" fill="{CR}" fill-opacity=".35" stroke="{CR}" stroke-width="3"/>
+<text x="362" y="398" text-anchor="middle" font-family="{F}" font-size="18" font-weight="bold" fill="#FFFFFF">Reinforcement</text>
+<text x="362" y="418" text-anchor="middle" font-family="{F}" font-size="18" font-weight="bold" fill="#FFFFFF">Learning</text>
+<text x="368" y="440" text-anchor="middle" font-family="{F}" font-size="12" fill="#E6ECF8">learns by trial and</text>
+<text x="368" y="455" text-anchor="middle" font-family="{F}" font-size="12" fill="#E6ECF8">error from reward</text>
+<text x="372" y="488" text-anchor="middle" font-family="{F}" font-size="11.5" fill="#F6EBC8">robots · ad bidding</text></g>
+<g class="pop" style="animation-delay:1.9s"><rect x="205" y="508" width="90" height="48" rx="10" fill="#0B1F4B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="250" y="527" text-anchor="middle" font-family="{F}" font-size="14" font-weight="bold" fill="#FFFFFF">Deep RL</text>
+<text x="250" y="545" text-anchor="middle" font-family="{F}" font-size="11.5" fill="#F6EBC8">AlphaGo · DQN</text></g>
+<g class="in" style="animation-delay:2.2s"><rect x="105" y="672" width="290" height="24" rx="12" fill="#FFFFFF" fill-opacity=".9"/>
+<text x="250" y="689" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#0B1F4B">rule-based AI: expert systems · chess rules · A* search</text></g>
+<g class="in" style="animation-delay:2.2s"><text x="250" y="600" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#C8D2E8">this course: the RL circle</text>
+<text x="250" y="616" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#C8D2E8">(tabular methods, Units I–V)</text></g>
+<text x="835" y="128" text-anchor="middle" font-family="{F}" font-size="17" font-weight="bold" fill="#C9A227">One task, four ways: “should the self-driving car brake?”</text>
+"""
+ROWS = [("AI", "rules", CA, "Knowledge is written by engineers",
+         ("🚦 Input", "traffic light = red", "distance = 12 m"), ("📜 Hand-written rule", "IF red AND distance &lt; 20 m", "THEN brake"), ("🛑 Output", "brake", "no learning")),
+        ("ML", "supervised", CM, "Learns from 10,000 labelled examples",
+         ("📊 Features", "speed · distance · light", "label: brake / go"), ("🌳 Trained model", "decision tree /", "logistic regression"), ("✅ Output", "brake: yes", "confidence 0.94")),
+        ("DL", "deep", CD, "Learns its own features from raw pixels",
+         ("📷 Raw camera", "1280 × 720 pixels", "+ labelled drives"), ("🧠 CNN layers", "edges → lights → cars", "millions of weights"), ("🎯 Output", "brake 0.97", "steer −4°")),
+        ("RL", "reinforcement", CR, "No answers given — learns from consequences", None, None, None)]
+for k, (tag, sub, col, line, a, b, c) in enumerate(ROWS):
+    y = 142 + k * 141
+    d = 0.8 + k * 0.6
+    body += f"""<g class="in" style="animation-delay:{d:.1f}s">
+<rect x="496" y="{y}" width="678" height="130" rx="14" fill="#FFFFFF" fill-opacity=".05" stroke="{col}" stroke-width="2"/>
+<rect x="508" y="{y + 10}" width="66" height="26" rx="13" fill="{col}"/>
+<text x="541" y="{y + 28}" text-anchor="middle" font-family="{F}" font-size="15" font-weight="bold" fill="{'#0B1F4B' if col == CR else '#FFFFFF'}">{tag}</text>
+<text x="584" y="{y + 28}" font-family="{F}" font-size="15" fill="#FFFFFF"><tspan font-weight="bold">{line}</tspan> <tspan fill="#C8D2E8" font-size="12.5">· {sub}</tspan></text></g>
+"""
+    if a:
+        boxes = [(510, 190, a), (744, 210, b), (998, 164, c)]
+        for j, (bx, bw, (h, l1, l2)) in enumerate(boxes):
+            body += f"""<g class="pop" style="animation-delay:{d + .3 + j * .25:.2f}s">
+<rect x="{bx}" y="{y + 46}" width="{bw}" height="72" rx="10" fill="#0B1F4B" stroke="{col}" stroke-width="1.8"/>
+<text x="{bx + bw / 2}" y="{y + 67}" text-anchor="middle" font-family="{F}" font-size="14" font-weight="bold" fill="{col if col != CA else '#8FB1EA'}">{h}</text>
+<text x="{bx + bw / 2}" y="{y + 87}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#E6ECF8">{l1}</text>
+<text x="{bx + bw / 2}" y="{y + 104}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#C8D2E8">{l2}</text></g>
+"""
+        for x1, x2 in ((700, 744), (954, 998)):
+            body += f"""<line x1="{x1}" y1="{y + 82}" x2="{x2 - 4}" y2="{y + 82}" stroke="{col}" stroke-width="2.5" marker-end="url(#parr)"/>
+<circle r="4" fill="#FFFFFF"><animateMotion dur="1.6s" begin="{d + 1:.1f}s" repeatCount="indefinite" path="M{x1} {y + 82} L{x2 - 6} {y + 82}"/></circle>
+"""
+    else:   # RL loop: agent <-> environment
+        ax0, ex0 = 512, 812
+        body += f"""<g class="pop" style="animation-delay:{d + .3:.1f}s">
+<rect x="{ax0}" y="{y + 50}" width="150" height="66" rx="12" fill="#0B1F4B" stroke="{col}" stroke-width="2"/>
+<text x="{ax0 + 75}" y="{y + 74}" text-anchor="middle" font-family="{F}" font-size="15" font-weight="bold" fill="{col}">🚗 Agent</text>
+<text x="{ax0 + 75}" y="{y + 94}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#E6ECF8">policy π(a | s)</text>
+<text x="{ax0 + 75}" y="{y + 109}" text-anchor="middle" font-family="{F}" font-size="11.5" fill="#C8D2E8">values Q(s, a)</text></g>
+<g class="pop" style="animation-delay:{d + .55:.1f}s">
+<rect x="{ex0}" y="{y + 50}" width="150" height="66" rx="12" fill="#0B1F4B" stroke="{col}" stroke-width="2"/>
+<text x="{ex0 + 75}" y="{y + 74}" text-anchor="middle" font-family="{F}" font-size="15" font-weight="bold" fill="{col}">🛣️ Environment</text>
+<text x="{ex0 + 75}" y="{y + 94}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#E6ECF8">driving simulator</text>
+<text x="{ex0 + 75}" y="{y + 109}" text-anchor="middle" font-family="{F}" font-size="11.5" fill="#C8D2E8">road · cars · lights</text></g>
+"""
+        top = f"M{ax0 + 150} {y + 64} C{ax0 + 200} {y + 58} {ex0 - 50} {y + 58} {ex0} {y + 64}"
+        bot = f"M{ex0} {y + 104} C{ex0 - 50} {y + 128} {ax0 + 200} {y + 128} {ax0 + 150} {y + 104}"
+        body += f"""<path d="{top}" fill="none" stroke="{col}" stroke-width="2.5" marker-end="url(#parr)"/>
+<path d="{bot}" fill="none" stroke="#F06A7A" stroke-width="2.5" marker-end="url(#parr)"/>
+<text x="{(ax0 + ex0 + 150) / 2}" y="{y + 54}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#F6EBC8">action aₜ: brake / steer / go</text>
+<text x="{(ax0 + ex0 + 150) / 2}" y="{y + 88}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#FFFFFF">state sₜ₊₁ · reward rₜ₊₁</text>
+<text x="{(ax0 + ex0 + 150) / 2}" y="{y + 104}" text-anchor="middle" font-family="{F}" font-size="11.5" fill="#F06A7A">+1 progress · −100 crash</text>
+<circle r="5" fill="#F6EBC8"><animateMotion dur="2.4s" begin="{d + 1:.1f}s" repeatCount="indefinite" path="{top} L{ex0} {y + 104} {bot[bot.index('C'):]} L{ax0 + 150} {y + 64}"/></circle>
+<g class="pop" style="animation-delay:{d + .9:.1f}s"><rect x="985" y="{y + 50}" width="177" height="66" rx="12" fill="{col}"/>
+<text x="1073" y="{y + 72}" text-anchor="middle" font-family="{F}" font-size="13.5" font-weight="bold" fill="#0B1F4B">after many episodes</text>
+<text x="1073" y="{y + 90}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#0B1F4B">learns when to brake</text>
+<text x="1073" y="{y + 107}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#0B1F4B">to maximise Σ reward</text></g>
+"""
+body += f"""<g class="in" style="animation-delay:3.6s"><rect x="496" y="708" width="678" height="0"/>
+<text x="1174" y="728" text-anchor="end" font-family="{F}" font-size="13" fill="#C8D2E8">AI ⊃ ML ⊃ {{DL, RL}} · Deep RL = deep networks inside an RL agent · rules → examples → raw data → reward</text></g>"""
+(OUT / "ai_ml_dl_rl_animated.svg").write_text(panel(1200, 745, "AI vs ML vs DL vs RL",
+    "How the four fields nest — and one driving decision solved by each of them", body))
+print("wrote AI/ML/DL/RL SVG")
+
+
 print("wrote banner, course professor, three-layer and 5 unit diagrams to", OUT)
