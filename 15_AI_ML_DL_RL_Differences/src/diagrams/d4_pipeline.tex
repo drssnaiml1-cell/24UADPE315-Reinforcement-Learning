@@ -1,0 +1,24 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm]
+\node[font=\bfseries,text=gold!50!black,anchor=west] at (-0.2,1.1) {Classical ML pipeline};
+\node[box] (a1) at (0.9,0) {Raw\\data};
+\node[gbox,right=of a1] (a2) {Feature\\engineering\\(human expert)};
+\node[box,right=of a2] (a3) {Shallow model\\(SVM, trees, \\logistic reg.)};
+\node[box,right=of a3] (a4) {Output};
+\foreach \i/\j in {a1/a2,a2/a3,a3/a4} \draw[->,thick,navy] (\i) -- (\j);
+\node[font=\bfseries,text=navy2,anchor=west] at (-0.2,-1.55) {Deep learning pipeline};
+\node[box] (b1) at (0.9,-2.65) {Raw\\data};
+\node[dbox,right=of b1,minimum width=5.25cm] (b2) {Deep network: layers learn\\edges $\to$ shapes $\to$ objects $\to$ task};
+\node[box,right=of b2] (b4) {Output};
+\foreach \i/\j in {b1/b2,b2/b4} \draw[->,thick,navy] (\i) -- (\j);
+\node[font=\bfseries,text=crimson,anchor=west] at (-0.2,-4.2) {Reinforcement learning pipeline};
+\node[box,draw=crimson] (c1) at (1.1,-5.35) {Environment /\\simulator};
+\node[box,draw=crimson,right=of c1] (c2) {Experience\\$(s,a,r,s')$};
+\node[box,draw=crimson,right=of c2] (c3) {Value / policy\\update};
+\node[gbox,right=of c3] (c4) {Better\\policy $\pi$};
+\foreach \i/\j in {c1/c2,c2/c3,c3/c4} \draw[->,thick,crimson] (\i) -- (\j);
+\draw[->,thick,crimson,dashed] (c4.south) -- ++(0,-0.45) -| node[pos=.25,below,lab]{act again --- the agent creates its own data} (c1.south);
+\end{tikzpicture}
+\end{document}

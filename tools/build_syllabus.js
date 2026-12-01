@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType,
-  ShadingType, BorderStyle, Header, Footer, PageNumber, TabStopType, LevelFormat, VerticalAlign,
+  ShadingType, BorderStyle, Header, Footer, PageNumber, TabStopType, LevelFormat, VerticalAlign, ImageRun,
 } = require("docx");
 
 const NAVY = "0B1F4B", GOLD = "C9A227", LIGHT = "E8ECF5", FONT = "Arial";
@@ -205,7 +205,7 @@ const doc = new Document({
   numbering: { config: [{ reference: "b", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 400, hanging: 260 } } } }] }] },
   sections: [{
     properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1000, bottom: 1000, left: 1134, right: 1134 } } },
-    headers: { default: new Header({ children: [new Paragraph({ children: [r("SANJIVANI UNIVERSITY", { bold: true, size: 16, color: NAVY }), r("\tREGULATION 2024", { bold: true, size: 16, color: NAVY })], tabStops: [{ type: TabStopType.RIGHT, position: W }], border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: GOLD, space: 2 } } })] }) },
+    headers: { default: new Header({ children: [new Paragraph({ children: [new ImageRun({ type: "png", data: fs.readFileSync(path.join(__dirname, "..", "common", "sanjivani_logo.png")), transformation: { width: 156, height: 38 }, altText: { title: "Sanjivani University", description: "Sanjivani University logo", name: "logo" } }), r("\tREGULATION 2024", { bold: true, size: 16, color: NAVY })], tabStops: [{ type: TabStopType.RIGHT, position: W }], border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: GOLD, space: 2 } } })] }) },
     footers: { default: new Footer({ children: [new Paragraph({ children: [r("SCHOOL OF ENGINEERING AND TECHNOLOGY", { size: 14 }), new TextRun({ children: ["\t24UADPE315 · Page ", PageNumber.CURRENT, " of ", PageNumber.TOTAL_PAGES], font: FONT, size: 14 }), r("\tDEPARTMENT OF AIDS", { size: 14 })], tabStops: [{ type: TabStopType.CENTER, position: W / 2 }, { type: TabStopType.RIGHT, position: W }] })] }) },
     children,
   }],

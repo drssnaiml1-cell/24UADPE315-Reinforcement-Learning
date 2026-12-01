@@ -56,7 +56,7 @@ High (3), Medium (2), Low (1), No mapping (-)
 | 02 | [`02_Presentations`](02_Presentations) | One deck per unit (12–18 slides), aligned to syllabus topics and COs | PPTX + PDF |
 | 03 | [`03_Question_Bank`](03_Question_Bank) | 100 questions, 20 per unit, tagged by CO, Bloom's level L1–L6 and marks; coverage table | PDF + LaTeX + JSON |
 | 04 | [`04_Projects`](04_Projects) | 8 mini/course projects: problem statement, dataset, expected outcome, CO mapping, rubric | PDF |
-| 05 | [`05_Lab_Manual`](05_Lab_Manual) | 10 experiments: aim, theory, algorithm, program, output, conclusion, viva questions | PDF + LaTeX |
+| 05 | [`05_Lab_Manual`](05_Lab_Manual) | Department-format manual (Times New Roman): cover with student details, course information, list of experiments, then for each of 10 experiments — aim, description, diagram, worked example, mathematics, algorithm, numbered code, input, output, result, viva | PDF + LaTeX |
 | 06 | [`06_Notebooks`](06_Notebooks) | 10 executed notebooks + plain Python scripts; figures in `figures/` | IPYNB / PY |
 | 07 | [`07_Interview_Preparation`](07_Interview_Preparation) | 25 concept Q&A + 8 coding problems | PDF |
 | 08 | [`08_Research_Ideas`](08_Research_Ideas) | 12 research directions with starting references | PDF |
@@ -66,8 +66,10 @@ High (3), Medium (2), Low (1), No mapping (-)
 | 12 | [`12_Lesson_Plan`](12_Lesson_Plan) | 15-week, 45-lecture plan with methods, self-learning and assessment calendar | PDF |
 | 13 | [`13_CIA_Papers`](13_CIA_Papers) | **Confidential** — generated locally and submitted to the HoD only; not in this repository | — |
 | 14 | `README.md`, `requirements.txt`, `build.sh`, [`tools/`](tools) | This file, Python environment, one-command build, generators | MD / SH |
+| 15 | [`15_AI_ML_DL_RL_Differences`](15_AI_ML_DL_RL_Differences) | **AI vs ML vs DL vs RL** — 20 differences, 6 diagrams (nested Venn, paradigms, pipelines, decision guide, LLM stack, timeline), worked examples, industry skill set; notes + deck | PDF + LaTeX, PPTX + PDF |
+| 16 | [`16_RL_Job_Roles`](16_RL_Job_Roles) | **RL Job Roles & Industry Skill Sets** — 14 role cards, skills matrix, tool stack, skill pyramid, career ladder, 12-month roadmap, portfolio and interview guide; notes + deck | PDF + LaTeX, PPTX + PDF |
 
-[`docs/`](docs) holds the filled course-pack submission sheet. [`common/rlpack.sty`](common/rlpack.sty) is the shared LaTeX house style.
+[`docs/`](docs) holds the filled course-pack submission sheet. The Sanjivani University logo ([`common/sanjivani_logo.png`](common/sanjivani_logo.png)) appears on every document, deck and the syllabus. [`common/rlpack.sty`](common/rlpack.sty) is the shared LaTeX house style.
 
 ## Laboratory experiments
 

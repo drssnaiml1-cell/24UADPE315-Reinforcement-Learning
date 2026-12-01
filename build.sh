@@ -39,12 +39,24 @@ for d in 03_Question_Bank 04_Projects 05_Lab_Manual 07_Interview_Preparation 08_
   for f in "$d"/*.tex; do [[ -e "$f" ]] && latex "$d" "$(basename "$f")"; done
 done
 
+echo "[4b] Bridge & career modules (15, 16): TikZ diagrams -> PDF/PNG, then notes"
+for d in 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles; do
+  for f in "$d"/src/diagrams/*.tex; do
+    (cd "$d/src/diagrams" && xelatex -interaction=nonstopmode -halt-on-error "$(basename "$f")" >/dev/null)
+    pdftoppm -r 220 -png -singlefile "${f%.tex}.pdf" "${f%.tex}"
+  done
+  for f in "$d"/src/24UADPE315_*.tex; do latex "$d/src" "$(basename "$f")"; done
+  mv -f "$d"/src/*.pdf "$d"/
+done
+
 echo "[5/6] Syllabus (00) DOCX + PDF"
 node tools/build_syllabus.js
 (cd 00_Syllabus && soffice --headless --convert-to pdf 24UADPE315_Syllabus.docx >/dev/null)
 
-echo "[6/6] Presentations (02) PPTX + PDF"
+echo "[6/6] Presentations (02, 15, 16) PPTX + PDF"
 node tools/build_ppts.js
-(cd 02_Presentations && for f in *.pptx; do soffice --headless --convert-to pdf "$f" >/dev/null; done)
+for d in 02_Presentations 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles; do
+  (cd "$d" && for f in *.pptx; do soffice --headless --convert-to pdf "$f" >/dev/null; done)
+done
 
 echo "Done. CIA papers in 13_CIA_Papers/ are git-ignored: submit them to the HoD only."

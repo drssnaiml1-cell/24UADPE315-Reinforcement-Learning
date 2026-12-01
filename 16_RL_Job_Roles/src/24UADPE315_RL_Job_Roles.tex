@@ -1,0 +1,317 @@
+\documentclass[11pt,oneside]{report}
+\usepackage{rlpack}
+\usepackage{colortbl,pifont}
+\setdoctype{RL Job Roles \& Industry Skill Sets}
+\graphicspath{{diagrams/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\hi}{\textcolor{navy}{\ding{108}}}      % core
+\newcommand{\md}{\textcolor{gold!80!black}{\ding{109}}}  % useful
+\newcommand{\lo}{\textcolor{black!25}{--}}
+% \role{title}{tag}{mission}{day-to-day} \rolefacts{skills}{tools}{industry}{background}{portfolio}{interview}{course link}
+\newcommand{\role}[4]{%
+\section{#1}
+\begin{tcolorbox}[rlbase,colback=navylight!55,colframe=navy,boxrule=.6pt,title={#1 \hfill \normalfont\small #2},coltitle=white,colbacktitle=navy]
+\textbf{\color{navy}Mission.} #3\par\smallskip
+\textbf{\color{navy}Day-to-day work.} #4\par\smallskip}
+\newcommand{\rolefacts}[7]{%
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{3.0cm}Y@{}}
+Core technical skills & #1\\
+Tools \& frameworks & #2\\
+Industry skill set & #3\\
+Typical background & #4\\
+Portfolio proof & #5\\
+Interview focus & #6\\
+From this course & #7\\
+\end{tabularx}
+\end{tcolorbox}}
+
+\begin{document}
+\rltitlepage{RL Job Roles}{Industry skill sets, career paths and a 12-month roadmap}{Career module for 24UADPE315 \textbullet\ 14 roles \textbullet\ skills matrix \textbullet\ portfolio and interview guide}
+\tableofcontents\clearpage
+
+\chapter{Reinforcement Learning in Industry}
+\section{Why RL skills are in demand}
+Reinforcement learning moved from games into production in three waves: \textbf{recommendation and advertising} (contextual bandits that choose what to show), \textbf{control and operations} (robotics, data-centre cooling, logistics, energy) and, since 2022, \textbf{large language models}, where reinforcement learning from human feedback (RLHF) and RL with verifiable rewards are standard steps in training assistants and reasoning models. Wherever a system must make \emph{sequences of decisions} and can be scored by a reward, RL engineers are needed --- often in teams that also employ ML, data and software engineers.
+
+\begin{figure}[h]\centering
+\includegraphics[width=.88\textwidth]{j1_landscape.pdf}
+\caption{Where RL is used and which roles do the work.}\end{figure}
+
+\section{What employers actually look for}
+\begin{keyidea}[Four signals recruiters check]
+\begin{enumerate}[leftmargin=14pt]
+\item \textbf{Fundamentals} --- can you explain MDPs, Bellman equations, exploration, on- vs off-policy learning and why training is unstable?
+\item \textbf{Implementation} --- have you implemented algorithms yourself (not only called a library) and debugged them?
+\item \textbf{Engineering} --- clean Python, version control, tests, experiment tracking, reproducible results with several seeds.
+\item \textbf{Problem framing} --- can you turn a business problem into states, actions and rewards, and see when RL is the wrong tool?
+\end{enumerate}
+\end{keyidea}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.8\textwidth]{j2_pyramid.pdf}
+\caption{The RL skill pyramid: every role needs the lower layers; roles differ mainly in the top two.}\end{figure}
+
+\chapter{Fourteen RL Job Roles}
+Each role below lists what the job is for, what you would do in a week, the technical and industry skills expected, the tools in daily use, the usual background, the portfolio evidence that gets interviews, and what interviews test. Titles vary between companies; read the description, not just the title.
+
+\role{RL Research Scientist}{research track}
+{Invent and publish new RL algorithms and theory that push the state of the art.}
+{Read papers, form hypotheses, design experiments across many seeds and environments, analyse results, write papers and present at NeurIPS/ICML/ICLR.}
+\rolefacts{Deep RL theory (policy gradients, actor--critic, off-policy correction, exploration, offline RL); probability and optimisation; statistics for comparing algorithms.}
+{PyTorch or JAX, Gymnasium, MuJoCo, DeepMind Control Suite, Weights \& Biases, cluster schedulers (Slurm).}
+{Scientific writing, critical reading, experiment design, collaboration with engineers.}
+{M.Tech/Ph.D.\ in CS, AI or applied maths; publications.}
+{A first-author paper or a careful reproduction of a published result with ablations.}
+{Derivations (policy-gradient theorem, Bellman contraction), paper discussion, research proposal.}
+{All units; Units III--V most directly; Research Ideas (folder 08).}
+
+\role{Applied RL Scientist}{industry science}
+{Apply RL and bandit methods to a product metric --- engagement, revenue, cost, latency.}
+{Frame the problem, build simulators or offline datasets, train and evaluate policies, run A/B tests, explain results to product teams.}
+\rolefacts{Bandits, MDP formulation, off-policy evaluation, causal inference basics, experimentation.}
+{Python, PyTorch, Vowpal Wabbit, Ray RLlib, SQL, Spark, A/B testing platforms.}
+{Business framing, metric design, stakeholder communication, responsible deployment.}
+{M.Tech/Ph.D.\ or strong B.Tech with industry projects.}
+{A bandit or RL project on a realistic public dataset with an honest offline evaluation.}
+{Case study: ``design a system to choose which offer to show''; bandits; metrics.}
+{Units I (bandits), II (MDP framing), V (importance sampling, off-policy evaluation).}
+
+\role{RL / ML Engineer}{engineering track}
+{Build, train and ship RL systems reliably and at scale.}
+{Implement and tune algorithms, write training pipelines, profile and speed up rollouts, maintain code and experiment tracking, deploy policies.}
+\rolefacts{Solid ML/DL; RL algorithms (DQN, PPO, SAC); software design; debugging training instability.}
+{PyTorch, Stable-Baselines3, CleanRL, RLlib, TorchRL, Docker, Git, CI, MLflow / W\&B.}
+{Code quality, reproducibility, documentation, working in agile teams.}
+{B.Tech/M.Tech in CS/AI with strong projects.}
+{From-scratch implementations of DQN and PPO with tests, plots and a README.}
+{Coding round (Python/NumPy), ML system design, RL debugging scenarios.}
+{Lab Experiments 1--10; Interview Preparation (folder 07).}
+
+\role{LLM Post-training Engineer (RLHF / RLVR)}{generative AI}
+{Align and improve large language models with reinforcement learning from human feedback and from verifiable rewards.}
+{Prepare preference and prompt datasets, train reward models, run PPO/GRPO/DPO-style training, evaluate helpfulness, safety and reasoning, scale rollouts on GPU clusters.}
+\rolefacts{Transformers, policy gradients and PPO, KL-regularised objectives, reward modelling, evaluation design, distributed training.}
+{PyTorch, Hugging Face Transformers and TRL, DeepSpeed/FSDP, vLLM, verl or OpenRLHF, Ray.}
+{Careful evaluation, data quality judgement, safety awareness, cross-team communication.}
+{M.Tech/Ph.D.\ or strong engineers with deep-learning experience.}
+{Fine-tune a small open model with DPO or PPO on a public preference dataset and report before/after evaluations.}
+{RLHF pipeline design, reward hacking, KL penalty, evaluation pitfalls.}
+{Unit I (gradient bandits $\to$ policy gradients), Unit V (off-policy, importance sampling); AI vs ML vs DL vs RL module.}
+
+\role{Reward Modelling \& Evaluation Engineer}{generative AI}
+{Make sure the reward signal measures what humans actually want --- and catch when it does not.}
+{Design rubrics and graders, train reward models, build automatic checkers (unit tests, maths verifiers), red-team for reward hacking, track evaluation dashboards.}
+\rolefacts{Statistics, preference learning (Bradley--Terry), classifier training, evaluation methodology.}
+{Python, PyTorch, Hugging Face, data-labelling tools, dashboards.}
+{Attention to detail, domain expertise, writing clear guidelines, ethics.}
+{B.Tech/M.Tech; domain experts (maths, coding, medicine) also hired.}
+{A reward model plus an analysis of where it disagrees with humans.}
+{``How would you detect reward hacking?''; metrics and bias.}
+{Unit II (goals and rewards, reward hypothesis); Unit V (evaluation).}
+
+\role{Robotics RL Engineer}{robotics}
+{Teach robots to walk, grasp and manipulate using RL, mostly in simulation, then transfer to hardware.}
+{Build simulated tasks, design rewards and curricula, train with domain randomisation, test sim-to-real transfer, work with controls and hardware teams.}
+\rolefacts{Continuous-control RL (PPO, SAC), dynamics and kinematics, control theory basics, sim-to-real.}
+{MuJoCo, NVIDIA Isaac Lab/Isaac Sim, PyBullet, ROS 2, PyTorch, C++.}
+{Hardware safety, systematic testing, cross-disciplinary teamwork.}
+{B.Tech/M.Tech in CS, ECE, mechanical or mechatronics with robotics projects.}
+{A simulated manipulation or locomotion task trained with PPO, with a video and ablations.}
+{Reward design, observation design, sim-to-real gaps.}
+{Units II--IV (MDPs, value functions, DP intuition); Experiments 3, 6, 7.}
+
+\role{Simulation \& Environment Engineer}{infrastructure}
+{Build the environments that RL agents learn in --- fast, faithful and measurable.}
+{Write simulators and Gymnasium-compatible wrappers, model physics or business processes, validate against real data, optimise throughput.}
+\rolefacts{Software engineering, numerical methods, probability modelling, MDP design.}
+{Gymnasium/PettingZoo APIs, Unity ML-Agents, SUMO (traffic), CARLA (driving), SimPy, C++/Python.}
+{Domain modelling, validation discipline, performance engineering.}
+{B.Tech in CS/ECE/mechanical; strong programmers.}
+{A custom Gymnasium environment with documentation, tests and baseline agents.}
+{Design an environment for a given process; correctness and speed.}
+{Unit II (agent--environment interface, Markov property); Experiments 3--4.}
+
+\role{Autonomous Driving Planning \& Decision Engineer}{autonomy}
+{Make driving decisions --- lane changes, merges, negotiation --- safe and natural.}
+{Train imitation and RL policies in simulation, evaluate on scenario libraries, combine learned policies with rule-based safety layers.}
+\rolefacts{Motion planning, imitation learning, RL, probabilistic prediction, safety cases.}
+{CARLA, scenario simulators, PyTorch, C++, ROS 2.}
+{Safety mindset, scenario-based testing, compliance awareness.}
+{M.Tech/Ph.D.\ or B.Tech with robotics/autonomy experience.}
+{A highway-merge agent in a simulator with safety metrics.}
+{Planning algorithms, evaluation of rare events, safety constraints.}
+{Units III--IV (optimal policies, DP); Unit V (off-policy evaluation).}
+
+\role{Recommender \& Bandits Scientist}{personalisation}
+{Decide what to show each user --- products, news, ads, notifications --- to maximise long-term value.}
+{Build contextual bandits and slate recommenders, analyse logged data, run online experiments, guard against feedback loops.}
+\rolefacts{Contextual bandits (LinUCB, Thompson sampling), ranking models, off-policy evaluation, A/B testing.}
+{Vowpal Wabbit, PyTorch, TensorFlow Recommenders, Spark, SQL, experimentation platforms.}
+{Product sense, metric design, fairness and filter-bubble awareness.}
+{B.Tech/M.Tech with ML and statistics.}
+{A bandit recommender on the Open Bandit Dataset or MIND with offline evaluation.}
+{Exploration strategies, metric trade-offs, cold start.}
+{Unit I (bandits, UCB, gradient bandits); Unit V (importance sampling); Projects P1--P2.}
+
+\role{Quantitative Researcher (RL)}{finance}
+{Use RL for trade execution, market making, hedging or portfolio allocation.}
+{Model market microstructure, build backtesting simulators, train and stress-test policies, control risk.}
+\rolefacts{Probability, stochastic processes, time series, RL, risk management.}
+{Python, NumPy/pandas, PyTorch, backtesting frameworks, C++ for low latency.}
+{Risk discipline, regulatory awareness, rigorous out-of-sample testing.}
+{B.Tech/M.Tech/Ph.D.\ in maths, statistics, CS or finance engineering.}
+{An optimal-execution agent with transaction costs and a robustness study.}
+{Probability puzzles, overfitting in backtests, risk.}
+{Units II--V; the gambler's problem (Experiment 8) as a first risk model.}
+
+\role{Operations Research / Decision Intelligence Scientist}{operations}
+{Optimise inventory, routing, scheduling, energy and supply chains with DP and RL.}
+{Formulate MDPs, compare RL with mathematical programming and heuristics, deploy decision tools.}
+\rolefacts{Dynamic programming, stochastic optimisation, linear/integer programming, simulation.}
+{OR-Tools, Gurobi/CPLEX, SimPy, Python, RLlib.}
+{Business process understanding, cost modelling, explaining decisions to managers.}
+{B.Tech/M.Tech in industrial engineering, CS or maths.}
+{Inventory control with DP and RL compared against an (s, S) policy (Project P5).}
+{Formulation case studies; DP vs RL trade-offs.}
+{Unit IV (policy and value iteration, efficiency of DP); Projects P3, P5, P6.}
+
+\role{Game AI \& Agents Engineer}{games \& simulation}
+{Build agents that play, test or populate games and virtual worlds.}
+{Train bots for play-testing and balancing, build non-player characters, integrate agents with game engines.}
+\rolefacts{RL, imitation learning, multi-agent RL, search (MCTS).}
+{Unity ML-Agents, Unreal Engine, PettingZoo, PyTorch, C\#/C++.}
+{Player-experience focus, iteration speed, collaboration with designers.}
+{B.Tech in CS/game development.}
+{An agent for a Kaggle simulation competition or a Unity ML-Agents environment.}
+{Agent design, reward shaping, performance in real time.}
+{Units I--V; Monte Carlo methods (Unit V) and Blackjack (Experiment 9).}
+
+\role{AI Safety \& Alignment Researcher}{research track}
+{Make AI systems --- especially RL-trained ones --- reliable, honest and safe.}
+{Study reward hacking and specification gaming, design oversight and evaluation methods, red-team models, publish findings.}
+\rolefacts{RL theory, interpretability, evaluation, robustness, preference learning.}
+{PyTorch/JAX, Hugging Face, evaluation harnesses.}
+{Careful reasoning, ethics, clear writing, policy awareness.}
+{M.Tech/Ph.D.\ or exceptional research engineers.}
+{A study showing a reward-hacking failure and a mitigation.}
+{Research discussion, threat models, experiment design.}
+{Unit II (reward design), Unit V (off-policy evaluation); Limitations and Scope (Unit I).}
+
+\role{RL Infrastructure / MLOps Engineer}{platform}
+{Run RL training and serving at scale: thousands of environments, GPUs and experiments.}
+{Build distributed rollout and training systems, optimise throughput, manage clusters, monitor jobs, package and serve policies.}
+\rolefacts{Distributed systems, GPU programming basics, networking, containerisation, observability.}
+{Ray, Kubernetes, Docker, Slurm, vLLM, Prometheus/Grafana, cloud platforms.}
+{Reliability engineering, cost awareness, on-call discipline.}
+{B.Tech in CS with systems experience.}
+{A parallel rollout system that speeds up a Gymnasium agent, with benchmarks.}
+{System design (``scale PPO to 10\,000 environments''), Linux, debugging.}
+{Unit IV (efficiency, asynchronous DP $\to$ asynchronous RL); Experiment 8.}
+
+\chapter{Skills Matrix}
+\hi\ core requirement \quad \md\ useful \quad \lo\ rarely needed
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}l*{12}{c}@{}}\toprule
+\rowcolor{navy}\color{white}\textbf{Role} & \color{white}\textbf{S1} & \color{white}\textbf{S2} & \color{white}\textbf{S3} & \color{white}\textbf{S4} & \color{white}\textbf{S5} & \color{white}\textbf{S6} & \color{white}\textbf{S7} & \color{white}\textbf{S8} & \color{white}\textbf{S9} & \color{white}\textbf{S10} & \color{white}\textbf{S11} & \color{white}\textbf{S12}\\\midrule
+RL research scientist & \hi&\hi&\md&\hi&\md&\hi&\hi&\hi&\md&\md&\lo&\hi\\
+Applied RL scientist & \hi&\md&\hi&\md&\hi&\hi&\md&\hi&\md&\lo&\hi&\md\\
+RL / ML engineer & \md&\md&\hi&\hi&\md&\hi&\hi&\md&\md&\md&\md&\lo\\
+LLM post-training engineer & \hi&\hi&\hi&\hi&\md&\md&\hi&\md&\lo&\hi&\md&\md\\
+Reward \& evaluation engineer & \hi&\md&\hi&\md&\lo&\md&\md&\hi&\lo&\lo&\hi&\md\\
+Robotics RL engineer & \md&\hi&\hi&\hi&\lo&\hi&\hi&\md&\hi&\md&\hi&\lo\\
+Simulation engineer & \hi&\md&\hi&\lo&\lo&\hi&\md&\lo&\hi&\md&\hi&\lo\\
+Autonomous-driving planner & \hi&\hi&\hi&\hi&\lo&\hi&\hi&\hi&\hi&\md&\hi&\lo\\
+Recommender \& bandits scientist & \hi&\md&\hi&\md&\hi&\md&\md&\hi&\lo&\md&\hi&\md\\
+Quantitative researcher & \hi&\hi&\hi&\md&\md&\hi&\hi&\hi&\hi&\lo&\hi&\md\\
+OR / decision scientist & \hi&\hi&\hi&\lo&\md&\hi&\md&\md&\hi&\lo&\hi&\md\\
+Game AI engineer & \md&\md&\hi&\hi&\lo&\hi&\hi&\lo&\hi&\md&\md&\lo\\
+Safety \& alignment researcher & \hi&\hi&\md&\hi&\md&\hi&\hi&\hi&\md&\lo&\md&\hi\\
+RL infrastructure engineer & \md&\lo&\hi&\md&\lo&\md&\md&\lo&\hi&\hi&\lo&\lo\\\bottomrule
+\end{tabular}\par\smallskip{\footnotesize \textbf{S1} Probability \& stats; \textbf{S2} Linear algebra; \textbf{S3} Python \& SWE; \textbf{S4} Deep learning; \textbf{S5} Bandits; \textbf{S6} MDP / DP; \textbf{S7} MC / TD / PG; \textbf{S8} Off-policy eval.; \textbf{S9} Simulation; \textbf{S10} Distributed systems; \textbf{S11} Domain knowledge; \textbf{S12} Research writing.}\end{center}
+
+\section{Industry tool stack at a glance}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{3.4cm}Y}\toprule
+Environments & Gymnasium, PettingZoo (multi-agent), MuJoCo, NVIDIA Isaac Lab, Unity ML-Agents, CARLA, SUMO\\
+RL libraries & Stable-Baselines3, CleanRL, Ray RLlib, TorchRL, Tianshou\\
+LLM RL & Hugging Face TRL, verl, OpenRLHF, DeepSpeed, vLLM\\
+Bandits / recsys & Vowpal Wabbit, Open Bandit Pipeline, TensorFlow Recommenders\\
+Deep learning & PyTorch, JAX, TensorFlow\\
+MLOps & Git, Docker, Kubernetes, Ray, MLflow, Weights \& Biases\\
+Optimisation & OR-Tools, Gurobi, CPLEX, SciPy\\\bottomrule
+\end{tabularx}\end{center}
+
+\chapter{Career Paths and Roadmap}
+\section{Career ladder}
+\begin{figure}[h]\centering
+\includegraphics[width=.92\textwidth]{j3_ladder.pdf}
+\caption{Engineering and research tracks. Movement between them is common at the mid level.}\end{figure}
+
+\section{A 12-month roadmap for B.Tech students}
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{j4_roadmap.pdf}
+\caption{From this course to a job-ready RL portfolio in a year.}\end{figure}
+
+\section{Mapping this course to job skills}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{3.6cm}YY}\toprule
+Course unit & Industry skill it builds & Roles that use it most\\\midrule
+I. RL primitives \& bandits & Exploration strategies, online experimentation, regret & Recommender scientist, applied scientist, LLM engineer\\
+II. Markov decision process & Problem framing, state and reward design & All roles --- the first step of every project\\
+III. Value functions \& Bellman & Value estimation, policy evaluation, reasoning about long-term effects & Research scientist, quant, robotics\\
+IV. Dynamic programming & Planning with models, optimisation, computational cost & OR scientist, autonomy planner, infrastructure\\
+V. Monte Carlo \& off-policy & Learning from logged data, off-policy evaluation & Applied scientist, reward engineer, safety researcher\\\bottomrule
+\end{tabularx}\end{center}
+
+\chapter{Getting Hired}
+\section{Portfolio checklist}
+\begin{itemize}
+\item[\ding{113}] Three or more projects on GitHub, each with a README, results plots over several seeds, and instructions to reproduce.
+\item[\ding{113}] At least one algorithm implemented from scratch (e.g.\ tabular Q-learning, DQN or PPO) and compared with a library version.
+\item[\ding{113}] One project in your target domain (LLM, robotics, recommendation, operations, finance or games).
+\item[\ding{113}] A short write-up or blog post explaining a result, including what did \emph{not} work.
+\item[\ding{113}] One external signal: competition rank, open-source pull request, internship or paper.
+\item[\ding{113}] MOOC certificate (Coursera RL Specialization, Hugging Face Deep RL, NPTEL RL).
+\end{itemize}
+
+\section{Resume tips}
+\begin{itemize}
+\item Lead with outcomes: ``Implemented policy iteration for slippery FrozenLake; policy reaches the goal with probability 0.82 (optimal)'' beats ``Worked on RL''.
+\item List tools you have actually used in projects; link every project.
+\item Keep it to one page for B.Tech applications; put the strongest RL project first.
+\end{itemize}
+
+\section{Interview preparation}
+\begin{enumerate}
+\item \textbf{Concepts:} MDP, Bellman equations, policy vs value methods, on- vs off-policy, exploration, bias--variance of MC vs TD, importance sampling.
+\item \textbf{Coding:} implement $\varepsilon$-greedy, returns, value iteration or a small Q-learning agent in NumPy within 30 minutes.
+\item \textbf{Debugging:} ``Your PPO reward curve collapses after 1M steps --- what do you check?''
+\item \textbf{Framing:} ``Should this pricing problem use RL, a bandit, or supervised learning?''
+\item \textbf{Behavioural:} a project you owned, a failure and what you learned.
+\end{enumerate}
+Use folder \texttt{07\_Interview\_Preparation} for 25 model answers and 8 coding problems.
+
+\section{Where to find roles}
+Company career pages of AI labs, technology, automotive, robotics, e-commerce, fintech and consulting firms; LinkedIn, Naukri, Wellfound and Instahyre; university placement cells; research internships at IITs, IISc, IIITs and international labs; and open-source communities (Hugging Face, Farama Foundation) where contributors are often recruited.
+
+\section{Responsible practice}
+RL systems act in the world. Professionals are expected to design rewards that reflect real goals, test for unsafe exploration and reward hacking, evaluate off-policy before deployment, protect user data, and document limitations honestly.
+
+\begin{summarybox}
+\begin{itemize}[leftmargin=12pt]
+\item RL jobs span research, engineering, applied science, LLM post-training, robotics, autonomy, recommendation, finance, operations, games, safety and infrastructure.
+\item Every role rests on the same pyramid: maths, programming, ML/DL, RL core; roles differ in systems and domain skills.
+\item Evidence beats claims: reproducible GitHub projects, from-scratch implementations, and one domain project.
+\item This course covers the RL core; pair it with deep learning and one specialisation over the next year.
+\end{itemize}
+\end{summarybox}
+
+\section*{Review and reflection}
+\begin{enumerate}[label=\arabic*.]
+\item Choose two roles and compare their core skills and tools. \btl{L2}
+\item Which course experiments would you put in your portfolio for a recommender-scientist role? Justify. \btl{L3}
+\item Analyse the skills matrix: which three skills appear as core in the most roles? \btl{L4}
+\item Evaluate your own skills against one role and list three gaps. \btl{L5}
+\item Create a personal 12-month plan, with milestones and projects, for a role of your choice. \btl{L6}
+\end{enumerate}
+\end{document}

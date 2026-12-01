@@ -1,0 +1,25 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}[x=1.15cm]
+\draw[navy,line width=2.2pt,-{Stealth[length=4mm]}] (0,0) -- (15.6,0);
+\foreach \x/\yr/\txt/\c/\up/\anc in {
+ 0.3/1956/{Dartmouth workshop:\\``Artificial Intelligence''}/navy/1/south,
+ 1.6/1959/{Samuel's checkers:\\``Machine Learning''}/gold!70!black/-1/north,
+ 3.0/1986/{Backpropagation\\popularised}/navy2/1/south,
+ 4.3/1989/{Q-learning\\(Watkins)}/crimson/-1/north,
+ 5.6/1992/{TD-Gammon}/crimson/1/south,
+ 6.9/1997/{Deep Blue beats\\Kasparov (search)}/navy/-1/north,
+ 8.2/2012/{AlexNet: deep\\learning takes off}/navy2/1/south,
+ 9.5/2015/{DQN plays Atari\\(Deep RL)}/plum/-1/north,
+ 10.8/2016/{AlphaGo beats\\Lee Sedol}/plum/1/south,
+ 12.1/2017/{Transformer\\architecture}/navy2/-1/north,
+ 13.4/2022/{RLHF-tuned chat\\assistants}/plum/1/south,
+ 14.7/2025/{RL-trained\\reasoning models}/plum/-1/north}{
+  \fill[\c] (\x,0) circle (5pt);
+  \draw[\c,thick] (\x,0.15*\up) -- (\x,0.7*\up);
+  \node[font=\scriptsize,align=center,anchor=\anc] at (\x,0.75*\up) {\textbf{\color{\c}\small\yr}\\\txt};
+}
+\node[font=\scriptsize,anchor=west] at (0,-2.25) {\textcolor{navy}{\rule{8pt}{8pt}} AI \quad \textcolor{gold!70!black}{\rule{8pt}{8pt}} ML \quad \textcolor{navy2}{\rule{8pt}{8pt}} DL \quad \textcolor{crimson}{\rule{8pt}{8pt}} RL \quad \textcolor{plum}{\rule{8pt}{8pt}} Deep RL};
+\end{tikzpicture}
+\end{document}

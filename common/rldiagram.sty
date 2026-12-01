@@ -1,0 +1,15 @@
+% Shared preamble for standalone TikZ diagrams (navy & gold)
+\ProvidesPackage{rldiagram}
+\RequirePackage{fontspec}\setmainfont{TeX Gyre Heros}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{xcolor}
+\definecolor{navy}{HTML}{0B1F4B}\definecolor{navy2}{HTML}{1D3A75}\definecolor{gold}{HTML}{C9A227}
+\definecolor{goldlight}{HTML}{F6EED3}\definecolor{navylight}{HTML}{E8ECF5}\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{crimson}{HTML}{B23A48}\definecolor{plum}{HTML}{6C5B7B}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds,shadows}
+\tikzset{>={Stealth[length=2.6mm]},
+  box/.style={draw=navy,fill=navylight,rounded corners=3pt,thick,align=center,font=\small,inner sep=5pt},
+  gbox/.style={draw=gold!80!black,fill=goldlight,rounded corners=3pt,thick,align=center,font=\small,inner sep=5pt},
+  dbox/.style={draw=navy,fill=navy,text=white,rounded corners=3pt,thick,align=center,font=\small\bfseries,inner sep=5pt},
+  lab/.style={font=\scriptsize,align=center}}

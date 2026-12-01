@@ -1,0 +1,34 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm]
+% panel 1: classical AI
+\node[dbox,minimum width=3.6cm] (h1) at (0,0) {Classical AI};
+\node[box,below=of h1,minimum width=3.4cm] (k) {Human-written rules\\ \& knowledge};
+\node[box,below=of k,minimum width=3.4cm] (inf) {Inference / search\\engine};
+\node[gbox,below=of inf,minimum width=3.4cm] (o1) {Decision};
+\draw[->,thick,navy] (k) -- (inf); \draw[->,thick,navy] (inf) -- (o1);
+\node[lab,below=2mm of o1] {Knowledge is \emph{programmed}};
+% panel 2: ML
+\node[dbox,minimum width=3.6cm] (h2) at (4.4,0) {Machine Learning};
+\node[box,below=of h2,minimum width=3.4cm] (d) {Data $(x,y)$ +\\hand-crafted features};
+\node[box,below=of d,minimum width=3.4cm] (m) {Fit model $f_\theta$\\(minimise loss)};
+\node[gbox,below=of m,minimum width=3.4cm] (o2) {Prediction $\hat y$};
+\draw[->,thick,navy] (d) -- (m); \draw[->,thick,navy] (m) -- (o2);
+\node[lab,below=2mm of o2] {Knowledge is \emph{learned from examples}};
+% panel 3: DL
+\node[dbox,minimum width=3.6cm] (h3) at (8.8,0) {Deep Learning};
+\node[box,below=of h3,minimum width=3.4cm] (raw) {Raw data\\(pixels, text, audio)};
+\node[box,below=of raw,minimum width=3.4cm] (nn) {Deep neural network\\learns features + task};
+\node[gbox,below=of nn,minimum width=3.4cm] (o3) {Prediction / generation};
+\draw[->,thick,navy] (raw) -- (nn); \draw[->,thick,navy] (nn) -- (o3);
+\node[lab,below=2mm of o3] {Features are \emph{learned end-to-end}};
+% panel 4: RL
+\node[dbox,fill=crimson,draw=crimson,minimum width=3.6cm] (h4) at (14.0,0) {Reinforcement Learning};
+\node[box,below=of h4,minimum width=3.0cm,draw=crimson] (ag) {Agent (policy $\pi$)};
+\node[gbox,below=1.6cm of ag,minimum width=3.0cm] (env) {Environment};
+\draw[->,thick,crimson] (ag.east) -- ++(0.55,0) |- node[pos=.25,right,lab]{action\\$A_t$} (env.east);
+\draw[->,thick,gold!70!black] (env.west) -- ++(-0.55,0) |- node[pos=.25,left,lab]{state $S_{t+1}$\\reward $R_{t+1}$} (ag.west);
+\node[lab,below=2mm of env] {Knowledge is learned\\by \emph{trial, error \& reward}};
+\end{tikzpicture}
+\end{document}

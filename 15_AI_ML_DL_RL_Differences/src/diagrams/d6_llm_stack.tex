@@ -1,0 +1,14 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}[node distance=4mm]
+\node[box,minimum width=4cm,minimum height=1.25cm] (p) {\textbf{1. Pre-training}\\next-token prediction\\on web-scale text};
+\node[gbox,right=12mm of p,minimum width=4cm,minimum height=1.25cm] (s) {\textbf{2. Supervised fine-tuning}\\human-written\\demonstrations};
+\node[box,draw=crimson,fill=crimson!12,right=12mm of s,minimum width=4cm,minimum height=1.25cm] (r) {\textbf{3. Reinforcement learning}\\RLHF / verifiable rewards\\(PPO, GRPO, \dots)};
+\draw[->,thick,navy] (p) -- (s); \draw[->,thick,navy] (s) -- (r);
+\node[lab,below=of p,text=navy2] {Deep Learning\\(self-supervised)};
+\node[lab,below=of s,text=gold!50!black] {Machine Learning\\(supervised)};
+\node[lab,below=of r,text=crimson] {Reinforcement Learning\\(reward-driven)};
+\node[dbox,above=6mm of s,minimum width=13.4cm] {One modern AI system --- a large language model --- uses all of AI, ML, DL and RL};
+\end{tikzpicture}
+\end{document}

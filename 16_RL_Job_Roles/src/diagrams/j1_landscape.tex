@@ -1,0 +1,20 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}
+\node[dbox,circle,minimum size=3.1cm,font=\bfseries\large] (c) {RL in\\Industry};
+\foreach \a/\t/\r/\col in {
+ 90/{\textbf{LLMs \& GenAI}\\RLHF, reasoning,\\agents}/{Post-training engineer\\reward-model engineer}/crimson,
+ 45/{\textbf{Robotics}\\manipulation,\\locomotion, drones}/{Robotics RL engineer\\simulation engineer}/navy2,
+ 0/{\textbf{Autonomous vehicles}\\planning, negotiation}/{Decision \& planning\\engineer}/navy2,
+ -45/{\textbf{Finance}\\execution, market\\making, portfolios}/{Quantitative\\researcher}/gold!60!black,
+ -90/{\textbf{Operations \& energy}\\supply chain, grid,\\data-centre cooling}/{Decision-intelligence\\/ OR scientist}/gold!60!black,
+ -135/{\textbf{Recommendation \& ads}\\bandits, ranking}/{Applied scientist\\(personalisation)}/teal,
+ 180/{\textbf{Games \& simulation}\\game AI, testing bots}/{Game-AI / agents\\engineer}/teal,
+ 135/{\textbf{Research \& safety}\\new algorithms,\\alignment}/{Research scientist\\safety researcher}/crimson}{
+  \node[box,draw=\col,minimum width=3.4cm,font=\scriptsize] (n\a) at (\a:5.2cm) {\t};
+  \draw[very thick,\col] (c) -- (n\a);
+  \node[font=\tiny,text=\col,align=center,fill=white,inner sep=1pt] at (\a:2.65cm) {\r};
+}
+\end{tikzpicture}
+\end{document}

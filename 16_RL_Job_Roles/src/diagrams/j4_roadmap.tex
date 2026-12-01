@@ -1,0 +1,16 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}
+\draw[navy,line width=3pt,-{Stealth[length=5mm]}] (0,0) -- (16.4,0);
+\foreach \x/\h/\b/\col in {
+ 2/{Months 0--3\\Foundations}/{Python, NumPy, Git\\probability, linear algebra\\this course: Units I--III\\Experiments 1--6}/navy,
+ 6/{Months 3--6\\Core RL}/{DP, Monte Carlo, TD\\Q-learning, SARSA\\Experiments 7--10\\Coursera RL Specialization}/crimson,
+ 10/{Months 6--9\\Deep RL}/{PyTorch, DQN, PPO, SAC\\Stable-Baselines3, CleanRL\\HF Deep RL course\\one Gymnasium project}/plum,
+ 14/{Months 9--12\\Specialise \& show}/{pick a track: LLM / robotics\\/ recsys / ops / finance\\open-source contribution\\internship, paper, competition}/gold!70!black}{
+  \fill[\col] (\x,0) circle (7pt);
+  \node[dbox,fill=\col,draw=\col,minimum width=3.4cm,font=\scriptsize\bfseries] at (\x,1.05) {\h};
+  \node[box,draw=\col,minimum width=3.4cm,font=\scriptsize,anchor=north] at (\x,-0.4) {\b};
+}
+\end{tikzpicture}
+\end{document}

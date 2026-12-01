@@ -1,0 +1,231 @@
+\documentclass[11pt,oneside]{report}
+\usepackage{rlpack}
+\usepackage{colortbl}
+\setdoctype{AI vs ML vs DL vs RL}
+\graphicspath{{diagrams/}{../../06_Notebooks/figures/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\rltitlepage{AI vs ML vs DL vs RL}{Twenty differences, diagrams and industry perspective}{Bridge module for Unit I (COPE315.1) \textbullet\ Self-learning and seminar material}
+\tableofcontents\clearpage
+
+\chapter{Foundations}
+\section{Why compare AI, ML, DL and RL?}
+\begin{infobox}[Learning outcomes of this module]
+After studying this module the student can (i) define Artificial Intelligence, Machine Learning, Deep Learning and Reinforcement Learning precisely; (ii) draw their relationship as a nested diagram and place Deep RL correctly; (iii) state twenty differences across data, learning signal, algorithms, compute, evaluation and industry use; (iv) choose an approach for a given business problem; (v) explain how one modern system --- a large language model --- uses all four.
+\end{infobox}
+
+The four terms are used loosely in news and job advertisements, often as if they were competing technologies. They are not. They are \textbf{nested fields and techniques}: AI is the broad goal, ML is the dominant way of achieving it today, DL is a family of ML models, and RL is a family of ML \emph{problems} defined by how feedback arrives. Getting these relationships right is the first step to reading research papers, choosing tools, and describing your own skills to employers.
+
+\begin{figure}[h]\centering
+\includegraphics[width=.86\textwidth]{d1_nested.pdf}
+\caption{AI contains ML; ML contains both DL and RL. Their intersection, \textbf{Deep RL}, uses deep networks to represent the value function or policy of an RL agent.}\label{fig:nested}
+\end{figure}
+
+\begin{keyidea}[The one-line definitions]
+\begin{itemize}[leftmargin=12pt]
+\item \textbf{AI} --- building machines that perform tasks we associate with intelligence: reasoning, planning, perception, language, decision making.
+\item \textbf{ML} --- AI systems that \emph{improve with data}: performance on a task gets better with experience instead of being fully programmed.
+\item \textbf{DL} --- ML with \emph{many-layered neural networks} that learn their own features from raw data.
+\item \textbf{RL} --- ML in which an \emph{agent learns to act} by trial and error so as to maximise a cumulative \emph{reward} signal.
+\end{itemize}
+\end{keyidea}
+
+\section{Artificial Intelligence}
+\subsection{Definition and scope}
+Artificial Intelligence is the field of computer science concerned with making machines act rationally: perceiving their environment, reasoning about it and taking actions that achieve goals. The term was coined for the 1956 Dartmouth workshop. AI includes approaches that involve \emph{no learning at all}:
+\begin{itemize}
+\item \textbf{Search and planning} --- A$^*$, minimax with alpha--beta pruning (Deep Blue, 1997), route planning.
+\item \textbf{Knowledge representation and reasoning} --- logic, ontologies, knowledge graphs, expert systems (e.g.\ medical diagnosis rule bases).
+\item \textbf{Constraint satisfaction and optimisation} --- timetabling, scheduling, SAT solvers.
+\item \textbf{Learning-based AI} --- everything in the rest of this module.
+\end{itemize}
+\begin{example}[Rule-based AI]
+A bank's early fraud system: \emph{IF transaction amount $>$ Rs.~2 lakh AND location $\neq$ home city AND time between 00:00 and 05:00 THEN flag}. It is transparent and needs no data, but it cannot adapt to new fraud patterns and the rules become unmanageable as they multiply.
+\end{example}
+
+\subsection{Strengths and limits}
+Classical AI is precise, explainable and data-free; it fails when the rules are unknown, too many, or change over time --- exactly where learning approaches take over.
+
+\section{Machine Learning}
+\subsection{Definition}
+\begin{definition}[Machine learning (T.~Mitchell, 1997)]
+A computer program is said to learn from experience $E$ with respect to some class of tasks $T$ and performance measure $P$ if its performance at tasks in $T$, as measured by $P$, improves with experience $E$.
+\end{definition}
+\subsection{The three classical paradigms}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{2.6cm}YYY}\toprule
+& \textbf{Supervised} & \textbf{Unsupervised} & \textbf{Reinforcement}\\\midrule
+Data & Inputs with correct labels $(x,y)$ & Inputs only $x$ & Interaction: $(s,a,r,s')$\\
+Feedback & Instructive: the right answer & None & Evaluative: a score for the chosen action\\
+Goal & Predict $y$ for new $x$ & Discover structure & Maximise cumulative reward\\
+Examples & Spam filter, house price & Customer segments, anomaly detection & Game playing, pricing, robot control\\\bottomrule
+\end{tabularx}\end{center}
+Modern practice adds \textbf{self-supervised learning} (labels created from the data itself, e.g.\ predicting the next word), which powers large language models.
+
+\subsection{The classical ML pipeline}
+Data collection $\rightarrow$ cleaning $\rightarrow$ \textbf{feature engineering} by a domain expert $\rightarrow$ model training (linear models, decision trees, random forests, gradient boosting, SVM, $k$-NN, $k$-means) $\rightarrow$ validation $\rightarrow$ deployment and monitoring. On \emph{tabular} business data, gradient-boosted trees remain among the strongest and cheapest methods.
+
+\begin{figure}[h]\centering
+\includegraphics[width=.92\textwidth]{d4_pipeline.pdf}
+\caption{How the pipeline changes: humans design features in classical ML; the network learns them in DL; in RL the agent generates its own data by acting.}\end{figure}
+
+\section{Deep Learning}
+\subsection{Definition}
+Deep learning uses artificial neural networks with many layers. Each layer transforms its input into a slightly more abstract representation; with enough data and compute the network learns \emph{features and task together} (end-to-end). Training uses gradient descent with back-propagation on GPUs or TPUs.
+\subsection{Main architectures}
+\begin{itemize}
+\item \textbf{Multilayer perceptrons} --- tabular data and building blocks of larger models.
+\item \textbf{Convolutional networks (CNNs)} --- images and video; AlexNet's 2012 ImageNet result started the deep-learning era.
+\item \textbf{Recurrent networks (RNN, LSTM, GRU)} --- sequences, now largely replaced by
+\item \textbf{Transformers} (2017) --- attention-based models behind LLMs, vision transformers and speech models.
+\item \textbf{Generative models} --- VAEs, GANs and diffusion models for images, audio and video.
+\end{itemize}
+\begin{example}[Why depth helps]
+In a face recogniser, early layers detect edges, middle layers detect eyes and noses, and late layers detect identities. No human wrote those detectors; they emerged from millions of labelled images.
+\end{example}
+\begin{warnbox}[Deep learning is not always the answer]
+DL needs large data, expensive compute and careful tuning, and its decisions are hard to explain. On a few thousand rows of tabular data a gradient-boosted tree is usually faster, cheaper and more accurate.
+\end{warnbox}
+
+\section{Reinforcement Learning}
+\subsection{Definition}
+RL studies an \textbf{agent} that interacts with an \textbf{environment} over time. At each step it observes a state, takes an action, and receives a reward and a new state; its goal is a policy that maximises the expected cumulative (discounted) reward. RL is a branch of ML, but its data is \emph{not given in advance}: the agent's own actions determine which experience it collects. This creates the exploration--exploitation dilemma and the credit-assignment problem studied throughout this course.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{d2_paradigms.pdf}
+\caption{Where the knowledge comes from: programmed (AI), learned from examples (ML), learned end-to-end from raw data (DL), learned from trial, error and reward (RL).}\end{figure}
+
+\subsection{Deep reinforcement learning}
+When the state space is huge (an Atari screen, a Go board, the text so far in a conversation), tables of values are impossible. Deep RL represents $Q(s,a)$, $v(s)$ or $\pi(a\mid s)$ with a deep network. Landmarks: DQN on Atari (2015), AlphaGo (2016), AlphaZero (2017), and reinforcement learning from human feedback (RLHF) for language models (2022 onwards).
+
+\chapter{Twenty Differences}
+Table~\ref{tab:twenty} compares the four along twenty dimensions. Because the fields are nested, ``AI'' here means the broad field \emph{including} non-learning approaches, ``ML'' means classical (mostly supervised and unsupervised) ML, ``DL'' means deep neural-network learning, and ``RL'' means reinforcement learning in general.
+
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.3}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{longtable}{@{}>{\columncolor{navylight}\bfseries\leavevmode\color{navy}}R{0.35cm}>{\bfseries\leavevmode\color{navy}}R{2.15cm}R{3.25cm}R{3.25cm}R{3.25cm}R{3.25cm}@{}}
+\caption{Twenty differences between AI, ML, DL and RL}\label{tab:twenty}\\
+\toprule\rowcolor{navy}\color{white}\# & \color{white}Aspect & \color{white}\textbf{AI} & \color{white}\textbf{ML} & \color{white}\textbf{DL} & \color{white}\textbf{RL}\\\midrule\endfirsthead
+\toprule\rowcolor{navy}\color{white}\# & \color{white}Aspect & \color{white}\textbf{AI} & \color{white}\textbf{ML} & \color{white}\textbf{DL} & \color{white}\textbf{RL}\\\midrule\endhead
+\bottomrule\endfoot
+1 & Definition & Machines performing tasks that need intelligence & Systems that improve at a task from data & ML with many-layered neural networks & Agent learns to act by trial and error to maximise reward\\
+2 & Scope / relation & Broadest field; umbrella for all & Subset of AI & Subset of ML (a model family) & Subset of ML (a problem setting); overlaps DL as Deep RL\\
+3 & Core goal & Rational behaviour & Generalise from examples & Learn representations + task end-to-end & Find a policy that maximises long-run return\\
+4 & Learning signal & May have none (rules, search) & Labels (supervised) or none (unsupervised) & Loss on labels or self-generated targets & Scalar reward, often delayed\\
+5 & Data source & Expert knowledge & Fixed, historical dataset & Very large fixed dataset & Generated by the agent's own interaction\\
+6 & Data assumption & --- & Samples i.i.d. & Samples i.i.d. (mini-batches) & Sequential, correlated, policy-dependent\\
+7 & Human role & Writes rules and knowledge & Labels data, engineers features & Labels data, designs architecture & Designs environment and reward\\
+8 & Feature engineering & Hand-coded & Manual, domain-driven & Automatic (learned) & Hand-made state (tabular) or learned (Deep RL)\\
+9 & Typical methods & Search, logic, expert systems, planning & Regression, trees, SVM, boosting, $k$-means & CNN, RNN, Transformer, diffusion & Bandits, DP, Monte Carlo, TD, Q-learning, PPO\\
+10 & Knowledge form & Rules, graphs, plans & Model parameters $\theta$ of a shallow model & Millions--billions of weights & Value function $V/Q$ or policy $\pi$\\
+11 & Training mode & Usually none & Offline, one-shot fit & Offline, iterative gradient descent & Online or offline, interleaving acting and learning\\
+12 & Time / sequence & Optional (planning) & Usually single-step predictions & Can model sequences, still predictive & Inherently sequential decisions; actions change future states\\
+13 & Exploration & Not applicable & Not needed & Not needed & Essential: exploration--exploitation trade-off\\
+14 & Compute & Low to moderate & Low (CPU) & High (GPU/TPU clusters) & Low (tabular) to extreme (Deep RL simulation)\\
+15 & Data volume & None to small & Hundreds to millions of rows & Millions to trillions of tokens/images & Thousands to billions of interaction steps\\
+16 & Interpretability & High (explicit rules) & Medium to high & Low (black box) & Medium (tabular) to low (Deep RL)\\
+17 & Output & A decision or plan & A prediction or cluster & A prediction, embedding or generated content & An action (and a learned policy)\\
+18 & Evaluation & Correctness, optimality, speed & Accuracy, F1, RMSE, AUC on test set & Same + perplexity, BLEU, FID & Return, regret, success rate, sample efficiency\\
+19 & Tools & Prolog, PDDL planners, OR-Tools & scikit-learn, XGBoost, LightGBM & PyTorch, TensorFlow, JAX & Gymnasium, Stable-Baselines3, RLlib, TRL, Isaac Lab\\
+20 & Key risk / challenge & Brittle, hard to scale rules & Bias in data, feature quality & Data hunger, cost, opacity, hallucination & Reward hacking, unsafe exploration, sample inefficiency\\
+\end{longtable}}
+
+\section{Reading the table}
+\begin{itemize}
+\item Rows 2, 5, 6 and 13 capture the \emph{essence} of RL: it is ML in which the learner creates its own non-i.i.d.\ data through actions, so it must explore.
+\item Rows 8, 14 and 15 capture the essence of DL: features are learned, which demands much more data and compute.
+\item Rows 4 and 11 separate learning from non-learning AI: a rule system or a planner has no training phase.
+\end{itemize}
+
+\chapter{Applying the Distinctions}
+\section{One Problem, Four Lenses}
+\begin{example}[E-commerce platform]
+\begin{itemize}[leftmargin=12pt]
+\item \textbf{AI (rules):} ``Show free-shipping banner if cart value $>$ Rs.~499.''
+\item \textbf{ML:} gradient-boosted model predicts each customer's probability of purchase from tabular features (visits, cart value, past orders).
+\item \textbf{DL:} a vision transformer tags product images; a language model writes product descriptions and powers search.
+\item \textbf{RL:} a contextual bandit chooses which offer to show to maximise long-run revenue, learning from clicks; a deep RL agent sets dynamic prices.
+\end{itemize}
+\end{example}
+\begin{example}[Autonomous vehicle]
+AI route planner (A$^*$ over the road graph) $\cdot$ ML model predicting travel time $\cdot$ DL perception (CNN/Transformer detects pedestrians, lanes, signs) $\cdot$ RL or imitation-plus-RL for decision making in merges and negotiations with other drivers, trained mainly in simulation.
+\end{example}
+\begin{example}[Healthcare]
+Clinical guideline rules (AI) $\cdot$ risk scores from patient records (ML) $\cdot$ tumour segmentation in CT scans (DL) $\cdot$ dynamic treatment regimes evaluated off-policy from historical data (RL, Unit V).
+\end{example}
+
+\section{How a Modern AI System Uses All Four}
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{d6_llm_stack.pdf}
+\caption{The training stack of a large language model: deep self-supervised pre-training, supervised fine-tuning, then reinforcement learning from human feedback or from verifiable rewards.}\end{figure}
+A chat assistant is \emph{AI} (it reasons and converses), built with \emph{ML} (it learns from data), implemented as \emph{DL} (a Transformer with billions of parameters), and aligned and sharpened with \emph{RL}: a reward model trained on human preference comparisons scores the model's answers, and a policy-gradient method such as PPO updates the model to earn higher reward while staying close to its supervised starting point. Recent reasoning models also use RL with automatically checkable rewards (correct maths answers, passing unit tests).
+
+\section{Choosing an Approach}
+\begin{figure}[h]\centering
+\includegraphics[width=.95\textwidth]{d5_decision.pdf}
+\caption{A first decision guide. Real systems often combine several branches.}\end{figure}
+\begin{keyidea}[Rules of thumb]
+\begin{enumerate}[leftmargin=14pt]
+\item Start with the simplest thing that could work: rules or a classical ML baseline.
+\item Use DL when the input is unstructured and data is plentiful.
+\item Use RL only when the problem is truly sequential --- actions change what happens next and feedback is delayed --- and you can simulate or safely experiment.
+\item Combine: DL for perception, RL for decisions, rules for safety constraints.
+\end{enumerate}
+\end{keyidea}
+
+\section{A Short History}
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{d3_timeline.pdf}
+\caption{Milestones of AI, ML, DL and RL.}\end{figure}
+
+\section{Common Misconceptions}
+\begin{enumerate}
+\item \textbf{``RL is separate from ML.''} --- RL is one of the three classical ML paradigms.
+\item \textbf{``DL and RL are alternatives.''} --- DL is a way to represent functions; RL is a way to define a learning problem. Deep RL uses both.
+\item \textbf{``AI means deep learning.''} --- Search, planning and logic are AI with no neural network.
+\item \textbf{``More data always means DL.''} --- Tabular data of any size is often better served by boosted trees.
+\item \textbf{``RL needs no data.''} --- It needs \emph{experience}, often far more than supervised learning needs labels; that is why simulators matter.
+\item \textbf{``The reward is the goal the user wants.''} --- The reward is only a proxy; mis-specification leads to reward hacking.
+\end{enumerate}
+
+\section{Industry Skill Set by Field}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{1.4cm}YYY}\toprule
+& \textbf{Core knowledge} & \textbf{Tools industry expects} & \textbf{Typical roles}\\\midrule
+AI & Search, logic, planning, knowledge graphs, optimisation & Python, OR-Tools, Neo4j, PDDL planners & AI engineer, knowledge engineer, OR analyst\\
+ML & Statistics, feature engineering, validation, bias--variance & scikit-learn, XGBoost/LightGBM, pandas, SQL, MLflow & Data scientist, ML engineer, analytics engineer\\
+DL & Linear algebra, optimisation, architectures, GPU training & PyTorch, JAX, Hugging Face, CUDA basics, Docker & DL engineer, CV/NLP engineer, LLM engineer\\
+RL & MDPs, Bellman equations, DP/MC/TD, policy gradients, exploration & Gymnasium, Stable-Baselines3, RLlib, TRL, MuJoCo/Isaac Lab & RL engineer, applied/research scientist, robotics engineer, LLM post-training engineer\\\bottomrule
+\end{tabularx}\end{center}
+See the companion module \emph{RL Job Roles \& Industry Skill Sets} (folder \texttt{16\_RL\_Job\_Roles}) for a detailed role-by-role guide.
+
+\begin{summarybox}
+\begin{itemize}[leftmargin=12pt]
+\item AI $\supset$ ML $\supset$ \{DL, RL\}; DL $\cap$ RL = Deep RL.
+\item AI may use no learning; ML learns from data; DL learns features end-to-end; RL learns to act from rewards it earns by acting.
+\item The twenty differences cluster around three ideas: \emph{where knowledge comes from}, \emph{how much data and compute are needed}, and \emph{whether decisions are sequential}.
+\item Modern systems (LLMs, autonomous vehicles, recommenders) combine all four.
+\end{itemize}
+\end{summarybox}
+
+\section*{Review questions}
+\begin{enumerate}[label=\arabic*.]
+\item Draw the nested diagram of AI, ML, DL and RL and locate DQN, $k$-means, A$^*$ search and a CNN on it. \btl{L2}
+\item List any ten differences between ML and RL. \btl{L1}
+\item Why must an RL agent explore while a supervised learner need not? \btl{L2}
+\item For a food-delivery platform, propose one AI, one ML, one DL and one RL component. \btl{L3}
+\item Analyse why deep RL needs far more compute than tabular RL. \btl{L4}
+\item Evaluate the claim ``ChatGPT is just deep learning.'' \btl{L5}
+\item Design a decision guide for choosing between ML, DL and RL in a manufacturing plant. \btl{L6}
+\end{enumerate}
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]}]
+\item S.~Russell and P.~Norvig, \emph{Artificial Intelligence: A Modern Approach}, 4th ed., Pearson, 2021.
+\item T.~M.~Mitchell, \emph{Machine Learning}, McGraw-Hill, 1997.
+\item I.~Goodfellow, Y.~Bengio and A.~Courville, \emph{Deep Learning}, MIT Press, 2016.
+\item R.~S.~Sutton and A.~G.~Barto, \emph{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018.
+\item V.~Mnih \emph{et al.}, ``Human-level control through deep reinforcement learning,'' \emph{Nature} 518, 2015.
+\item L.~Ouyang \emph{et al.}, ``Training language models to follow instructions with human feedback,'' NeurIPS 2022.
+\end{enumerate}
+\end{document}

@@ -1,0 +1,18 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}
+\foreach \i/\w/\t/\s/\col in {
+ 0/12/{Mathematical foundations}/{linear algebra \textbullet\ probability \& statistics \textbullet\ calculus \textbullet\ optimisation}/navy,
+ 1/11.0/{Programming \& software engineering}/{Python \textbullet\ NumPy \textbullet\ Git \textbullet\ testing \textbullet\ Linux \textbullet\ Docker}/navy2,
+ 2/10.0/{Machine \& deep learning}/{supervised learning \textbullet\ PyTorch / JAX \textbullet\ training at scale}/teal,
+ 3/9.0/{Reinforcement learning core}/{MDPs \textbullet\ DP \textbullet\ MC \textbullet\ TD \textbullet\ PPO / SAC / DQN}/crimson,
+ 4/8.0/{Systems \& scale}/{simulators \textbullet\ distributed RL \textbullet\ MLOps}/plum,
+ 5/7.0/{Domain \& communication}/{problem framing \textbullet\ reward design \textbullet\ ethics}/gold!70!black}{
+  \fill[\col] (-\w/2,\i*1.15) -- (\w/2,\i*1.15) -- ({\w/2-0.7},\i*1.15+1.05) -- ({-\w/2+0.7},\i*1.15+1.05) -- cycle;
+  \node[white,font=\bfseries\small] at (0,\i*1.15+0.72) {\t};
+  \node[white,font=\scriptsize] at (0,\i*1.15+0.3) {\s};
+}
+\draw[->,thick,navy] (6.6,0) -- node[right,font=\scriptsize,align=left]{build\\upwards:\\each layer\\rests on the\\one below} (6.6,6.9);
+\end{tikzpicture}
+\end{document}

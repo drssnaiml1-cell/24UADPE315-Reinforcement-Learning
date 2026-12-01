@@ -1,0 +1,87 @@
+% =====================================================================
+%  labmanual.sty — laboratory-manual style (navy & gold, Times New Roman)
+%  Department of AI & Data Science, Sanjivani University · XeLaTeX
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{labmanual}[2026/12/01 Sanjivani lab manual style]
+\RequirePackage[a4paper,top=2.3cm,bottom=2.2cm,left=2cm,right=2cm,headheight=26pt,headsep=12pt]{geometry}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{mathptmx}                       % Times-style mathematics
+\RequirePackage[no-math]{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}  % metric-identical Times
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.78]
+\RequirePackage{xcolor}
+\definecolor{navy}{HTML}{0B1F4B}\definecolor{navy2}{HTML}{1D3A75}\definecolor{gold}{HTML}{C9A227}
+\definecolor{goldlight}{HTML}{F6EED3}\definecolor{navylight}{HTML}{E8ECF5}
+\definecolor{cAim}{HTML}{0B1F4B}\definecolor{cDesc}{HTML}{1F7A8C}\definecolor{cDiag}{HTML}{D9822B}
+\definecolor{cEx}{HTML}{3C8D2F}\definecolor{cMath}{HTML}{7B3F9E}\definecolor{cAlg}{HTML}{3F4A5A}
+\definecolor{cCode}{HTML}{0B1F4B}\definecolor{cIn}{HTML}{D9822B}\definecolor{cOut}{HTML}{B8901A}
+\definecolor{cRes}{HTML}{1F7A8C}\definecolor{cViva}{HTML}{B23A48}
+\RequirePackage{graphicx,booktabs,tabularx,array,longtable,enumitem,multirow,colortbl}
+\RequirePackage{tikz}\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fancyhdr,lastpage,listings}
+\RequirePackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.22}
+
+% ---- running header / footer -------------------------------------------------
+\newcommand{\manualtag}{RL Laboratory Manual\ \textbar\ 24UADPE315\ \textbar\ TY -- AI \& DS}
+\newcommand{\currentexp}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\raisebox{-0.3\height}{\includegraphics[height=0.55cm]{sanjivani_logo.png}}\hspace{6pt}\sffamily\scriptsize\color{navy}\textbf{RL Laboratory Manual}\ \textbar\ 24UADPE315\ \textbar\ TY -- AI \& DS}
+\fancyhead[R]{\sffamily\scriptsize\color{navy!70}\currentexp}
+\fancyfoot[L]{\sffamily\scriptsize\color{navy!80}Dr.\ S.\ Satyanarayana\ \textbar\ Department of AI \& DS, Sanjivani University}
+\fancyfoot[R]{\sffamily\small\bfseries\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.8pt}\renewcommand{\headrule}{{\color{gold}\hrule height .8pt}}
+\renewcommand{\footrulewidth}{0.4pt}\renewcommand{\footrule}{{\color{navy!35}\hrule height .4pt}}
+\fancypagestyle{plain}{\pagestyle{fancy}}
+
+% ---- section boxes ---------------------------------------------------------------
+\tcbset{labbox/.style={enhanced,breakable,colback=white,boxrule=.7pt,arc=1.5pt,left=7pt,right=7pt,top=4pt,bottom=4pt,
+   fonttitle=\sffamily\bfseries\footnotesize,coltitle=white,before skip=6pt,after skip=6pt,toptitle=1pt,bottomtitle=1pt}}
+\newtcolorbox{AIM}{labbox,colframe=cAim,colbacktitle=cAim,colback=cAim!4,title={AIM}}
+\newtcolorbox{DESC}{labbox,colframe=cDesc,colbacktitle=cDesc,colback=cDesc!4,title={DESCRIPTION}}
+\newtcolorbox{DIAG}[1]{labbox,colframe=cDiag,colbacktitle=cDiag,colback=cDiag!3,title={DIAGRAM: #1}}
+\newtcolorbox{EXAMPLE}{labbox,colframe=cEx,colbacktitle=cEx,colback=cEx!4,title={EXAMPLE (WORKED BY HAND)}}
+\newtcolorbox{MATHS}{labbox,colframe=cMath,colbacktitle=cMath,colback=cMath!4,title={MATHEMATICS BEHIND THE EXPERIMENT}}
+\newtcolorbox{ALGO}{labbox,colframe=cAlg,colbacktitle=cAlg,colback=cAlg!4,title={ALGORITHM}}
+\newtcolorbox{INPUT}{labbox,colframe=cIn,colbacktitle=cIn,colback=cIn!5,title={INPUT}}
+\newtcolorbox{OUTPUT}{labbox,colframe=cOut,colbacktitle=cOut,colback=cOut!6,title={OUTPUT\hfill\normalfont\itshape actual output of the program above}}
+\newtcolorbox{RESULT}{labbox,colframe=cRes,colbacktitle=cRes,colback=cRes!4,title={RESULT}}
+\newtcolorbox{VIVA}{labbox,colframe=cViva,colbacktitle=cViva,colback=cViva!4,title={VIVA QUESTIONS}}
+\newtcolorbox{CODE}[1]{labbox,colframe=cCode,colbacktitle=cCode,colback=navylight!35,left=2pt,title={COMPLETE PYTHON CODE\hfill\normalfont\ttfamily #1}}
+
+% ---- experiment banner ------------------------------------------------------------
+\newcommand{\experiment}[4]{% #1 no, #2 title, #3 CO, #4 short title (header)
+  \clearpage\renewcommand{\currentexp}{Experiment #1: #4}\phantomsection\label{exp:#1}
+  \begin{tcolorbox}[enhanced,colback=navy,colframe=navy,arc=3pt,left=4pt,right=8pt,top=8pt,bottom=8pt,before skip=0pt,after skip=10pt]
+  \begin{tabularx}{\linewidth}{@{}m{1.6cm}X@{}}
+  \tikz\node[circle,fill=gold,text=navy,font=\sffamily\bfseries\LARGE,minimum size=1.35cm]{#1}; &
+  {\sffamily\footnotesize\color{gold}\bfseries EXPERIMENT #1\hfill\colorbox{gold}{\color{navy}#3}}\par\smallskip
+  {\sffamily\large\bfseries\color{white}#2}
+  \end{tabularx}
+  \end{tcolorbox}}
+
+% ---- code listings ---------------------------------------------------------------
+\lstdefinestyle{lab}{language=Python,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{navy}\bfseries,
+  commentstyle=\color{cDesc}\itshape,stringstyle=\color{cViva},numbers=left,numberstyle=\tiny\color{black!45},
+  numbersep=6pt,breaklines=true,showstringspaces=false,columns=fullflexible,keepspaces=true,xleftmargin=16pt,
+  literate={ε}{{$\varepsilon$}}1 {γ}{{$\gamma$}}1 {α}{{$\alpha$}}1 {π}{{$\pi$}}1 {ρ}{{$\rho$}}1 {θ}{{$\theta$}}1
+           {→}{{$\to$}}1 {←}{{$\leftarrow$}}1 {↑}{{$\uparrow$}}1 {↓}{{$\downarrow$}}1 {×}{{$\times$}}1
+           {−}{{-}}1 {—}{{---}}1 {–}{{--}}1 {≥}{{$\ge$}}1 {≤}{{$\le$}}1 {≈}{{$\approx$}}1 {·}{{$\cdot$}}1
+           {✓}{{$\checkmark$}}1 {Σ}{{$\Sigma$}}1 {½}{{$\frac12$}}1 {∈}{{$\in$}}1 {“}{{``}}1 {”}{{''}}1 {’}{{'}}1 {…}{{...}}1
+           {ₜ}{{$_t$}}1 {₁}{{$_1$}}1 {₊}{{$_+$}}1 {∞}{{$\infty$}}1 {′}{{'}}1 {σ}{{$\sigma$}}1 {Δ}{{$\Delta$}}1}
+\lstdefinestyle{out}{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,
+  literate={ε}{{$\varepsilon$}}1 {γ}{{$\gamma$}}1 {α}{{$\alpha$}}1 {π}{{$\pi$}}1 {→}{{$\to$}}1 {←}{{$\leftarrow$}}1
+           {↑}{{$\uparrow$}}1 {↓}{{$\downarrow$}}1 {−}{{-}}1 {—}{{---}}1 {–}{{--}}1 {≈}{{$\approx$}}1 {✓}{{$\checkmark$}}1 {·}{{$\cdot$}}1 {×}{{$\times$}}1}
+\newcommand{\E}{\mathbb{E}}
+\providecommand{\argmax}{\operatorname*{arg\,max}}
+\tikzset{>={Stealth[length=2.4mm]},
+  st/.style={circle,draw=navy,fill=navylight,thick,minimum size=8mm,font=\scriptsize},
+  bx/.style={draw=navy,fill=navylight,rounded corners=2pt,thick,align=center,font=\footnotesize,inner sep=4pt},
+  gx/.style={draw=gold!80!black,fill=goldlight,rounded corners=2pt,thick,align=center,font=\footnotesize,inner sep=4pt},
+  lb/.style={font=\scriptsize,align=center}}
+\endinput

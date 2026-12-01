@@ -1,0 +1,19 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}[st/.style={box,minimum width=3.3cm,minimum height=0.95cm,font=\scriptsize}]
+\node[font=\bfseries,text=navy] at (0,5.9) {Engineering track};
+\node[font=\bfseries,text=crimson] at (5,5.9) {Research track};
+\foreach \k/\y/\e/\r in {0/0/{Intern / trainee\\(B.Tech, projects)}/{Research intern\\(M.Tech / Ph.D.)},
+                      1/1.2/{RL / ML engineer}/{Research engineer},
+                      2/2.4/{Senior RL engineer}/{Research scientist},
+                      3/3.6/{Staff / lead engineer}/{Senior research scientist},
+                      4/4.8/{Principal engineer\\/ architect}/{Principal scientist\\/ research lead}}{
+  \node[st] (e\k) at (0,\y) {\e}; \node[st,draw=crimson,fill=crimson!8] (r\k) at (5,\y) {\r};
+}
+\foreach \a/\b in {0/1,1/2,2/3,3/4} {\draw[->,thick,navy] (e\a) -- (e\b); \draw[->,thick,crimson] (r\a) -- (r\b);}
+\draw[<->,dashed,gold!70!black,thick] (e2) -- node[above,font=\tiny]{switch with}node[below,font=\tiny]{publications} (r2);
+\node[gbox,font=\scriptsize,text width=3.6cm] at (9.4,4.2) {\textbf{Moves you up}\\scope of problems owned\\impact on product / papers\\mentoring others};
+\node[gbox,font=\scriptsize,text width=3.6cm] at (9.4,1.4) {\textbf{Entry evidence}\\GitHub projects\\competition results\\internship / paper};
+\end{tikzpicture}
+\end{document}

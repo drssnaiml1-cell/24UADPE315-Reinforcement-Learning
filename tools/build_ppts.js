@@ -6,16 +6,18 @@ const pptxgen = require("pptxgenjs");
 let applyTheme = async () => {};
 try { if (process.env.PPTX_SKILL_DIR) ({ applyTheme } = require(path.join(process.env.PPTX_SKILL_DIR, "scripts/apply_theme.js"))); } catch (e) { /* optional */ }
 const DECKS = require("./ppt_content.js");
+const EXTRA = require("./ppt_content_extra.js");
 
 const ROOT = path.join(__dirname, "..");
 const FIG = path.join(ROOT, "06_Notebooks", "figures");
+const LOGO = path.join(ROOT, "common", "sanjivani_logo.png");   // 390 x 95 px
 const THEME = {
   name: "RL Navy Gold", headFontFace: "Cambria", bodyFontFace: "Calibri",
   colors: { dk1: "1A1A1A", lt1: "FFFFFF", dk2: "0B1F4B", lt2: "F3F5FA", accent1: "0B1F4B", accent2: "C9A227",
             accent3: "2A9D8F", accent4: "B23A48", accent5: "1D3A75", accent6: "8A6D12", hlink: "1D3A75", folHlink: "8A6D12" },
 };
 
-async function build(unit, deck) {
+async function build(unit, deck, outFile) {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_16x9";
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
@@ -24,16 +26,20 @@ async function build(unit, deck) {
   const K = THEME.colors;   // explicit hex colours, so the deck renders identically with or without the theme step
   const C = { text1: K.dk1, text2: K.dk2, background1: K.lt1, background2: K.lt2, accent2: K.accent2, accent5: K.accent5, accent6: K.accent6 };
 
+  const logoCard = (x, y) => [{ rect: { x, y, w: 2.3, h: 0.72, fill: { color: "FFFFFF" }, rectRadius: 0.06 } },
+                                { image: { path: LOGO, x: x + 0.1, y: y + 0.08, w: 2.1, h: 2.1 * 95 / 390 } }];
   pres.defineSlideMaster({ title: "DARK", background: { color: THEME.colors.dk2 },
-    objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.6, y: 1.6, w: 8.8, h: 1.3, fontSize: 38, bold: true, color: C.background1, fontFace: THEME.headFontFace, valign: "bottom" }, text: "" } },
+    objects: [...logoCard(7.2, 0.35),{ placeholder: { options: { name: "title", type: "title", x: 0.6, y: 1.6, w: 8.8, h: 1.3, fontSize: 38, bold: true, color: C.background1, fontFace: THEME.headFontFace, valign: "bottom" }, text: "" } },
               { placeholder: { options: { name: "body", type: "body", x: 0.6, y: 3.0, w: 8.8, h: 1.4, fontSize: 18, color: C.accent2, fontFace: THEME.bodyFontFace, valign: "top" }, text: "" } },
               { text: { text: "24UADPE315 Reinforcement Learning  ·  Dept. of AI & DS, Sanjivani University", options: { x: 0.6, y: 5.05, w: 8.8, h: 0.3, fontSize: 10, color: "BFC6D9", fontFace: THEME.bodyFontFace } } }] });
   pres.defineSlideMaster({ title: "CONTENT", background: { color: "FFFFFF" },
-    objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.25, w: 9.0, h: 0.75, fontSize: 28, bold: true, color: C.text2, fontFace: THEME.headFontFace, valign: "middle" }, text: "" } },
+    objects: [{ image: { path: LOGO, x: 7.95, y: 0.36, w: 1.6, h: 1.6 * 95 / 390 } },
+              { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.25, w: 7.3, align: "left", h: 0.75, fontSize: 28, bold: true, color: C.text2, fontFace: THEME.headFontFace, valign: "middle" }, text: "" } },
               { text: { text: "24UADPE315 · Reinforcement Learning", options: { x: 0.5, y: 5.2, w: 6, h: 0.3, fontSize: 9, color: "8A93A8", fontFace: THEME.bodyFontFace } } }],
     slideNumber: { x: 9.0, y: 5.2, w: 0.5, h: 0.3, fontSize: 9, color: "8A93A8" } });
   pres.defineSlideMaster({ title: "DARKCONTENT", background: { color: THEME.colors.dk2 },
-    objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.25, w: 9.0, h: 0.75, fontSize: 28, bold: true, color: C.accent2, fontFace: THEME.headFontFace, valign: "middle" }, text: "" } },
+    objects: [...logoCard(7.2, 0.27),
+              { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.25, w: 6.5, align: "left", h: 0.75, fontSize: 28, bold: true, color: C.accent2, fontFace: THEME.headFontFace, valign: "middle" }, text: "" } },
               { text: { text: "24UADPE315 · Reinforcement Learning", options: { x: 0.5, y: 5.2, w: 6, h: 0.3, fontSize: 9, color: "BFC6D9", fontFace: THEME.bodyFontFace } } }],
     slideNumber: { x: 9.0, y: 5.2, w: 0.5, h: 0.3, fontSize: 9, color: "BFC6D9" } });
 
@@ -42,8 +48,8 @@ async function build(unit, deck) {
   sec(section);
   // ---- title slide
   let s = pres.addSlide({ masterName: "DARK", sectionTitle: section });
-  s.addText(`Unit ${deck.roman}: ${deck.title}`, { placeholder: "title" });
-  s.addText(`Course Outcome COPE315.${unit} · ${deck.hours} · BTL ${deck.btl}`, { placeholder: "body" });
+  s.addText(deck.heading || `Unit ${deck.roman}: ${deck.title}`, { placeholder: "title" });
+  s.addText(deck.subtitle || `Course Outcome COPE315.${unit} · ${deck.hours} · BTL ${deck.btl}`, { placeholder: "body" });
   s.addNotes(deck.notes || `Introduce Unit ${deck.roman}.`);
 
   for (const sl of deck.slides) {
@@ -76,7 +82,7 @@ async function build(unit, deck) {
       s.addText(sl.points.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < sl.points.length - 1 } })),
         { x: 0.6, y: 2.8, w: 8.8, h: 2.25, fontSize: 15, color: C.text1, valign: "top", paraSpaceAfter: 6, isTextBox: true, fit: "shrink" });
     } else if (sl.kind === "figure") {
-      s.addImage({ path: path.join(FIG, sl.img), x: 0.5, y: 1.1, w: 5.6, h: 3.95, sizing: { type: "contain", w: 5.6, h: 3.95 }, altText: sl.alt || sl.title });
+      s.addImage({ path: sl.imgPath ? path.join(ROOT, sl.imgPath) : path.join(FIG, sl.img), x: 0.5, y: 1.1, w: 5.6, h: 3.95, sizing: { type: "contain", w: 5.6, h: 3.95 }, altText: sl.alt || sl.title });
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 6.35, y: 1.1, w: 3.15, h: 3.95, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: "none" } });
       s.addText("What to notice", { x: 6.55, y: 1.25, w: 2.8, h: 0.4, fontSize: 14, bold: true, color: C.accent6, margin: 0, isTextBox: true });
       s.addText(sl.points.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < sl.points.length - 1 } })),
@@ -103,15 +109,22 @@ async function build(unit, deck) {
         s.addText(head, { x: x + 0.1, y: 2.15, w: w - 0.2, h: 0.55, fontSize: 14, bold: true, color: C.text2, align: "center", isTextBox: true, fit: "shrink" });
         s.addText(body, { x: x + 0.15, y: 2.75, w: w - 0.3, h: 2.05, fontSize: 12, color: C.text1, valign: "top", isTextBox: true, fit: "shrink" });
       });
+    } else if (sl.kind === "diagram") {
+      const capH = sl.caption ? 0.45 : 0;
+      s.addImage({ path: path.join(ROOT, sl.imgPath), x: 0.5, y: 1.1, w: 9.0, h: 3.95 - capH, sizing: { type: "contain", w: 9.0, h: 3.95 - capH }, altText: sl.alt || sl.title });
+      if (sl.caption) s.addText(sl.caption, { x: 0.5, y: 4.65, w: 9.0, h: 0.4, fontSize: 12, italic: true, color: C.accent5, align: "center", isTextBox: true });
     } else if (sl.kind === "summary") {
       s.addText(sl.points.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < sl.points.length - 1 } })),
         { x: 0.6, y: 1.15, w: 8.8, h: 3.8, fontSize: 16, color: C.background1, valign: "top", paraSpaceAfter: 8, isTextBox: true, fit: "shrink" });
     }
   }
-  const out = path.join(ROOT, "02_Presentations", `24UADPE315_PPT_Unit${unit}.pptx`);
+  const out = outFile || path.join(ROOT, "02_Presentations", `24UADPE315_PPT_Unit${unit}.pptx`);
   await pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
   console.log("wrote", out);
 }
 
-(async () => { for (const [u, d] of Object.entries(DECKS)) await build(u, d); })();
+(async () => {
+  for (const [u, d] of Object.entries(DECKS)) await build(u, d);
+  for (const d of EXTRA) await build(null, d, path.join(ROOT, d.out));
+})();

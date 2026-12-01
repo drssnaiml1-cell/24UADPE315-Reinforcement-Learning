@@ -10,7 +10,7 @@
 \textbf{Dynamic programming (DP)} is a collection of algorithms that compute optimal policies given a \emph{perfect model} of the environment as an MDP. Classical DP is of limited practical use because of that assumption and its cost, but it is the theoretical foundation of everything that follows: all RL methods can be viewed as attempts to achieve the same effect as DP with less computation and without a perfect model. The key idea is to use value functions to organise the search for good policies, turning Bellman equations into \emph{update rules}.
 
 \section{Policy Evaluation vs.\ Control}
-\begin{center}\small\begin{tabularx}{\textwidth}{>{\bfseries\color{navy}}p{2.6cm}XX}\toprule
+\begin{center}\small\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{2.6cm}XX}\toprule
 & \textbf{Prediction (policy evaluation)} & \textbf{Control}\\\midrule
 Input & MDP and a policy $\pi$ & MDP\\
 Output & $v_\pi$ (or $q_\pi$) & $v_*$ and an optimal policy $\pi_*$\\

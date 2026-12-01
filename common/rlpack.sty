@@ -5,7 +5,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{rlpack}[2026/12/01 24UADPE315 course-pack style]
 
-\RequirePackage[a4paper,margin=2.2cm,headheight=28pt]{geometry}
+\RequirePackage[a4paper,margin=2.2cm,headheight=30pt,headsep=14pt]{geometry}
 \RequirePackage{amsmath,amssymb}
 \RequirePackage[sc]{mathpazo}
 \RequirePackage[no-math]{fontspec}
@@ -55,14 +55,14 @@
 
 % ---- header / footer ------------------------------------------------
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{navy}\textbf{\coursecode}\ \ \coursetitle}
+\fancyhead[L]{\raisebox{-0.35\height}{\includegraphics[height=0.62cm]{sanjivani_logo.png}}\hspace{8pt}{\sffamily\footnotesize\color{navy}\textbf{\coursecode}\ \ \coursetitle}}
 \fancyhead[R]{\sffamily\footnotesize\color{navy}\doctype}
 \fancyfoot[L]{\sffamily\scriptsize\color{navy!70}\univ\ \textbullet\ \dept}
 \fancyfoot[R]{\sffamily\footnotesize\color{navy}\thepage\,/\,\pageref*{LastPage}}
 \renewcommand{\headrule}{{\color{gold}\hrule height 1pt}}
 \renewcommand{\footrule}{{\color{navy!40}\hrule height .4pt}}
 \renewcommand{\headrulewidth}{1pt}\renewcommand{\footrulewidth}{.4pt}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\sffamily\footnotesize\color{navy}\thepage\,/\,\pageref*{LastPage}}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\pagestyle{fancy}}  % chapter-opening pages keep the logo header
 
 % ---- boxes ------------------------------------------------------------
 \tcbset{rlbase/.style={enhanced,breakable,boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
@@ -100,6 +100,7 @@
   \fill[navy] (current page.north west) rectangle ([yshift=-9.5cm]current page.north east);
   \fill[gold] ([yshift=-9.5cm]current page.north west) rectangle ([yshift=-9.8cm]current page.north east);
   \fill[navy] (current page.south west) rectangle ([yshift=1.6cm]current page.south east);
+  \node[anchor=north east,fill=white,rounded corners=3pt,inner sep=6pt] at ([xshift=-1.6cm,yshift=-1.3cm]current page.north east) {\includegraphics[height=1.35cm]{sanjivani_logo.png}};
   \node[anchor=north west,text=gold,font=\sffamily\bfseries\large] at ([xshift=2.2cm,yshift=-1.8cm]current page.north west) {\MakeUppercase{\univ}};
   \node[anchor=north west,text=white,font=\sffamily] at ([xshift=2.2cm,yshift=-2.55cm]current page.north west) {\dept};
   \node[anchor=north west,text=gold,font=\sffamily\bfseries\fontsize{42}{46}\selectfont] at ([xshift=2.2cm,yshift=-4.0cm]current page.north west) {\coursecode};

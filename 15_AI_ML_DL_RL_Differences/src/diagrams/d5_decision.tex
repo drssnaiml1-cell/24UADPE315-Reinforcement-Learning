@@ -1,0 +1,23 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{rldiagram}
+\begin{document}
+\begin{tikzpicture}[q/.style={diamond,aspect=2.4,draw=navy,fill=navylight,thick,align=center,font=\scriptsize,inner sep=1pt},
+ ans/.style={gbox,font=\scriptsize\bfseries,minimum width=2.9cm}, node distance=7mm and 9mm]
+\node[q] (q1) {Can experts write\\the rules exactly?};
+\node[ans,right=of q1] (r1) {Rule-based AI\\(no learning needed)};
+\node[q,below=of q1] (q2) {Must the system make\\\emph{sequential decisions}\\with delayed feedback?};
+\node[ans,right=of q2,fill=crimson!14,draw=crimson] (r2) {Reinforcement Learning};
+\node[q,below=of q2] (q3) {Is the data unstructured\\(images, text, audio)\\and plentiful?};
+\node[ans,right=of q3,fill=navy2!18,draw=navy2] (r3) {Deep Learning};
+\node[ans,below=of q3] (r4) {Classical ML\\(tabular, smaller data)};
+\node[q,right=of r2,xshift=2mm] (q4) {Large / raw\\state space?};
+\node[ans,right=of q4,fill=plum!25,draw=plum] (r5) {Deep RL};
+\draw[->,thick] (q1) -- node[above,lab]{yes} (r1);
+\draw[->,thick] (q1) -- node[left,lab]{no} (q2);
+\draw[->,thick] (q2) -- node[above,lab]{yes} (r2);
+\draw[->,thick] (q2) -- node[left,lab]{no} (q3);
+\draw[->,thick] (q3) -- node[above,lab]{yes} (r3);
+\draw[->,thick] (q3) -- node[left,lab]{no} (r4);
+\draw[->,thick] (r2) -- (q4); \draw[->,thick] (q4) -- node[above,lab]{yes} (r5);
+\end{tikzpicture}
+\end{document}

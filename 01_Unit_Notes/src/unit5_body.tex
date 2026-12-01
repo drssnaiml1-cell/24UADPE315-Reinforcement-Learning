@@ -119,7 +119,7 @@ Then $\E_b[\rho_{t:T-1}G_t\mid S_t=s]=v_\pi(s)$. Let $\mathcal T(s)$ be the time
 \[ V_{\text{ord}}(s)\doteq\frac{\sum_{t\in\mathcal T(s)}\rho_{t:T(t)-1}G_t}{|\mathcal T(s)|},\qquad V_{\text{wtd}}(s)\doteq\frac{\sum_{t\in\mathcal T(s)}\rho_{t:T(t)-1}G_t}{\sum_{t\in\mathcal T(s)}\rho_{t:T(t)-1}}. \]
 \end{definition}
 
-\begin{center}\small\begin{tabularx}{\textwidth}{>{\bfseries\color{navy}}p{2.4cm}XX}\toprule
+\begin{center}\small\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{2.4cm}XX}\toprule
 & Ordinary IS & Weighted IS\\\midrule
 Bias & Unbiased (first-visit) & Biased, but bias $\to0$ asymptotically\\
 Variance & Can be unbounded (ratios can be huge) & Bounded: any single return has weight $\le1$\\
@@ -196,7 +196,7 @@ $\tilde G_t=\rho_{t:t}R_{t+1}+\gamma\rho_{t:t+1}R_{t+2}+\gamma^2\rho_{t:t+2}R_{t
 which has the same expectation and lower variance.
 
 \section{Applications of Reinforcement Learning}
-\begin{center}\small\begin{tabularx}{\textwidth}{>{\bfseries\color{navy}}p{3.1cm}X>{\raggedright\arraybackslash}p{3.6cm}}\toprule
+\begin{center}\small\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{3.1cm}X>{\raggedright\arraybackslash}p{3.6cm}}\toprule
 Domain & Problem as an MDP / bandit & Typical method\\\midrule
 Games & Backgammon, Atari, Go, chess, StarCraft; states are positions, reward is win/loss & TD-Gammon; DQN; AlphaZero (MCTS + self-play)\\
 Robotics & Locomotion and manipulation; continuous states/actions & PPO, SAC; sim-to-real transfer\\

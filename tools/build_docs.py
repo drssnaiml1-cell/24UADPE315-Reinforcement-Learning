@@ -353,6 +353,7 @@ def career():
            r"\section{Conferences}\begin{tabular}{p{7cm}p{8.5cm}}\toprule Conference & Note\\\midrule NeurIPS, ICML, ICLR & Premier ML venues with major RL tracks\\ AAAI, IJCAI & Broad AI venues; student abstract tracks\\ AAMAS & Autonomous agents and multi-agent systems\\ RLC (Reinforcement Learning Conference) & Dedicated RL conference\\ CoRL, ICRA, IROS & RL for robotics\\ CODS-COMAD, IEEE INDICON, ICACDS & Indian venues suitable for student papers\\\bottomrule\end{tabular}",
            r"\section{Journals}\begin{tabular}{p{8cm}p{7.5cm}}\toprule Journal & Indexing / note\\\midrule Journal of Machine Learning Research (JMLR) & Open access; top theory venue\\ Machine Learning (Springer) & SCI\\ IEEE Transactions on Neural Networks and Learning Systems & SCI, Q1\\ IEEE Transactions on Pattern Analysis and Machine Intelligence & SCI, Q1\\ Artificial Intelligence (Elsevier) & SCI\\ Transactions on Machine Learning Research (TMLR) & Open review\\ Neural Computing and Applications (Springer) & SCI\\\bottomrule\end{tabular}",
            r"\section{Career roles that use RL}\begin{itemize}\item Reinforcement Learning / Applied Scientist (recommendation, ads, pricing, supply chain).\item Robotics and autonomous-systems engineer.\item ML engineer for LLM post-training (RLHF, reward modelling, evaluation).\item Quantitative researcher (execution, market making).\item Operations-research / decision-science engineer.\end{itemize}",
+           r"\section{Detailed role guide}For fourteen RL job roles with responsibilities, industry skill sets, tools, portfolio evidence and interview focus, see \texttt{16\_RL\_Job\_Roles} (notes and slides). For how AI, ML, DL and RL differ, see \texttt{15\_AI\_ML\_DL\_RL\_Differences}.",
            r"\section{Build your portfolio}\begin{enumerate}\item Fork this course repository; re-implement every experiment yourself.\item Publish one project (folder 04) with a clean README and results.\item Complete one MOOC certificate and one competition entry per semester.\item Write a short technical blog post explaining one algorithm.\item Present a poster or paper at a student conference.\end{enumerate}"]
     doc("10_Career_Launchpad", "CareerLaunchpad", "Career Launchpad", "Career Launchpad", "Certifications, hackathons, conferences and journals", r"Pathways from this course to industry and research", "\n".join(out))
 
@@ -465,5 +466,6 @@ def lab_manual():
 
 
 if __name__ == "__main__":
-    n = question_bank(); quizzes(); assignments(); lesson_plan(); projects(); interview(); research(); career(); cia(); lab_manual()
+    n = question_bank(); quizzes(); assignments(); lesson_plan(); projects(); interview(); research(); career(); cia()
+    import build_labmanual; build_labmanual.build()   # department lab-manual format (Times New Roman)
     print(f"Generated LaTeX sources (question bank: {n} questions).")
