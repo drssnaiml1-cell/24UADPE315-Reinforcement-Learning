@@ -284,4 +284,89 @@ bars = "".join(f"""<g class="in" style="animation-delay:{2.4 + i * 0.25:.2f}s">
 print("wrote stats and skill-outcome SVGs")
 
 
+# ---------------------------------------------------------------- student journey (animated)
+PHASES = [("Foundations", "Units I–II", "#3C5A96", 0, 2), ("Planning", "Units III–IV", "#C9A227", 2, 4),
+          ("Learning from experience", "Unit V + bridge", "#B23A48", 4, 7)]
+STEPS = [("Explore with bandits", "Exp 1–2 · ε-greedy, UCB", 4, "Student", "🎰"),
+         ("Model problems as MDPs", "Exp 3–4 · returns, γ", 4, "Student", "🧩"),
+         ("Derive Bellman equations", "Exp 5–6 · v_π, v*", 3, "Student", "📐"),
+         ("Policy &amp; value iteration", "Exp 7–8 · FrozenLake", 5, "Student", "🗺️"),
+         ("Monte Carlo control", "Exp 9 · Blackjack", 4, "Student", "🃏"),
+         ("Off-policy evaluation", "Exp 10 · IS · ESS", 3, "Student", "⚖️"),
+         ("Ship tested RL code", "PS1–3 · CI · portfolio", 5, "Student + Team", "🚀")]
+FACE = {5: "😄", 4: "🙂", 3: "😐"}
+x0, step = 105, 165
+px = [x0 + i * step for i in range(len(STEPS))]
+cy = lambda s: 470 - (s - 1) * 38          # score 1..5 -> y
+band = ""
+for i, (name, sub, col, a, b) in enumerate(PHASES):
+    xa, xb = px[a] - 72, px[b - 1] + 72
+    band += f"""<g class="in" style="animation-delay:{0.2 + i * 0.25:.2f}s">
+<rect x="{xa}" y="112" width="{xb - xa}" height="40" rx="9" fill="{col}" fill-opacity=".9"/>
+<text x="{(xa + xb) / 2}" y="138" text-anchor="middle" font-family="{F}" font-size="19" font-weight="bold" fill="{'#0B1F4B' if col == '#C9A227' else '#FFFFFF'}">{name} <tspan font-size="14" font-weight="normal">· {sub}</tspan></text></g>"""
+cards = ""
+for i, (x, (ttl, sub, sc, who, ic)) in enumerate(zip(px, STEPS)):
+    col = next(c for _, _, c, a, b in PHASES if a <= i < b)
+    words = ttl.split(); half = (len(words) + 1) // 2
+    l1, l2 = " ".join(words[:half]), " ".join(words[half:])
+    team = who != "Student"
+    cards += f"""<g class="in" style="animation-delay:{0.9 + i * 0.18:.2f}s">
+<rect x="{x - 74}" y="166" width="148" height="112" rx="10" fill="#FFFFFF" fill-opacity=".08" stroke="{col}" stroke-width="2"/>
+<circle cx="{x - 52}" cy="188" r="15" fill="{col}"/><text x="{x - 52}" y="194" text-anchor="middle" font-family="{F}" font-size="16" font-weight="bold" fill="#FFFFFF">{i + 1}</text>
+<text x="{x + 46}" y="197" text-anchor="middle" font-size="22">{ic}</text>
+<text x="{x}" y="222" text-anchor="middle" font-family="{F}" font-size="15.5" font-weight="bold" fill="#FFFFFF">{l1}</text>
+<text x="{x}" y="240" text-anchor="middle" font-family="{F}" font-size="15.5" font-weight="bold" fill="#FFFFFF">{l2}</text>
+<text x="{x}" y="258" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#C8D2E8">{sub}</text>
+<rect x="{x - (38 if team else 26)}" y="263" width="{76 if team else 52}" height="16" rx="8" fill="{'#2E7D32' if team else '#1F3A7A'}"/>
+<text x="{x}" y="275" text-anchor="middle" font-family="{F}" font-size="11.5" fill="#FFFFFF">{who}</text>
+<line x1="{x}" y1="281" x2="{x}" y2="{cy(sc) - 20}" stroke="#C9A227" stroke-opacity=".35" stroke-dasharray="3 4"/></g>"""
+pts = [(x, cy(s[2])) for x, s in zip(px, STEPS)]
+curve = f"M{pts[0][0]} {pts[0][1]} " + " ".join(
+    f"C{(a[0] + b[0]) / 2} {a[1]} {(a[0] + b[0]) / 2} {b[1]} {b[0]} {b[1]}" for a, b in zip(pts, pts[1:]))
+area = curve + f" L{pts[-1][0]} 490 L{pts[0][0]} 490 Z"
+grid = "".join(f"""<line x1="60" y1="{cy(s)}" x2="1170" y2="{cy(s)}" stroke="#FFFFFF" stroke-opacity=".08"/>
+<text x="52" y="{cy(s) + 5}" text-anchor="end" font-family="{F}" font-size="13" fill="#8FA0C4">{s}</text>""" for s in (1, 2, 3, 4, 5))
+faces = "".join(f"""<g class="pop" style="animation-delay:{2.6 + i * 0.22:.2f}s"><circle cx="{x}" cy="{y}" r="17" fill="#0B1F4B" stroke="#C9A227" stroke-width="2.5"/>
+<text x="{x}" y="{y + 7}" text-anchor="middle" font-size="19">{FACE[s[2]]}</text></g>""" for i, ((x, y), s) in enumerate(zip(pts, STEPS)))
+tips = "".join(f"""<g class="in" style="animation-delay:{3.8 + j * 0.2:.2f}s"><rect x="{px[i] - 78}" y="{cy(3) + 26}" width="156" height="34" rx="8" fill="#B23A48" fill-opacity=".9"/>
+<text x="{px[i]}" y="{cy(3) + 41}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#FFFFFF">hardest step · support:</text>
+<text x="{px[i]}" y="{cy(3) + 55}" text-anchor="middle" font-family="{F}" font-size="12.5" fill="#FFFFFF">{tip}</text></g>"""
+    for j, (i, tip) in enumerate(((2, "worked examples + PS2"), (5, "hand calc + ESS check"))))
+(OUT / "student_journey_animated.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="560" viewBox="0 0 1200 560">
+<defs>
+ <linearGradient id="jbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset="1" stop-color="#1F3A7A"/></linearGradient>
+ <linearGradient id="jarea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A227" stop-opacity=".45"/><stop offset="1" stop-color="#C9A227" stop-opacity="0"/></linearGradient>
+ <linearGradient id="jline" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7FA3E0"/><stop offset=".45" stop-color="#C9A227"/><stop offset="1" stop-color="#F06A7A"/></linearGradient>
+ <radialGradient id="jglow"><stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#C9A227" stop-opacity="0"/></radialGradient>
+</defs>
+<style>
+ .in {{ animation: in .8s ease-out backwards; }}
+ @keyframes in {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: none; }} }}
+ .pop {{ transform-box: fill-box; transform-origin: center; animation: pop .6s cubic-bezier(.2,.9,.3,1.4) backwards; }}
+ @keyframes pop {{ from {{ opacity: 0; transform: scale(.2); }} to {{ opacity: 1; transform: scale(1); }} }}
+ .draw {{ stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: draw 2.4s 1.8s ease-out forwards; }}
+ @keyframes draw {{ to {{ stroke-dashoffset: 0; }} }}
+ .fade {{ opacity: 0; animation: fade 1.5s 2.8s ease-out forwards; }}
+ @keyframes fade {{ to {{ opacity: 1; }} }}
+</style>
+<rect width="1200" height="560" rx="18" fill="url(#jbg)"/>
+<g class="in"><rect x="30" y="22" width="200" height="62" rx="9" fill="#FFFFFF" stroke="#C9A227" stroke-width="2.5"/>
+<image x="38" y="29" width="184" height="48" xlink:href="data:image/png;base64,{LOGO}"/>
+<text x="252" y="50" font-family="{F}" font-size="29" font-weight="bold" fill="#FFFFFF">Student Journey through 24UADPE315</text>
+<text x="252" y="78" font-family="{F}" font-size="16" fill="#C9A227">Seven milestones · expected confidence at each step (1–5) · where we add extra support</text></g>
+{band}
+{cards}
+{grid}
+<text x="22" y="{cy(3)}" transform="rotate(-90 22 {cy(3)})" text-anchor="middle" font-family="{F}" font-size="13" fill="#8FA0C4">confidence</text>
+<path class="fade" d="{area}" fill="url(#jarea)"/>
+<path class="draw" d="{curve}" fill="none" stroke="url(#jline)" stroke-width="4" stroke-linecap="round"/>
+<circle r="11" fill="url(#jglow)"><animateMotion dur="7s" begin="4.2s" repeatCount="indefinite" path="{curve}"/></circle>
+<circle r="4" fill="#FFFFFF" opacity="0"><set attributeName="opacity" to="1" begin="4.2s"/><animateMotion dur="7s" begin="4.2s" repeatCount="indefinite" path="{curve}"/></circle>
+{faces}
+{tips}
+<g class="in" style="animation-delay:4.4s"><text x="1170" y="540" text-anchor="end" font-family="{F}" font-size="13" fill="#C8D2E8">😄 confident · 🙂 comfortable · 😐 challenging — dips are planned for with worked examples, problem sets and office hours</text></g>
+</svg>""")
+print("wrote student journey SVG")
+
+
 print("wrote banner, course professor, three-layer and 5 unit diagrams to", OUT)

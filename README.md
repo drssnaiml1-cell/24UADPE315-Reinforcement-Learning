@@ -478,20 +478,11 @@ Five unit assignments make up the Capstone component; three problem sets give St
 | **Research starter** | One research idea with a literature survey and baseline |
 | **Interview readiness** | 25 concept questions and 8 coding problems practised |
 
-```mermaid
-journey
-    title Student journey through 24UADPE315
-    section Foundations
-      Explore with bandits: 4: Student
-      Model problems as MDPs: 4: Student
-    section Planning
-      Derive Bellman equations: 3: Student
-      Solve with policy and value iteration: 5: Student
-    section Learning from experience
-      Monte Carlo control: 4: Student
-      Off-policy evaluation: 3: Student
-      Ship tested RL code: 5: Student, Team
-```
+### 🧭 Student journey
+
+<p align="center">
+  <img src="docs/assets/student_journey_animated.svg" alt="Animated student journey: seven milestones from bandits to shipping tested RL code, with expected confidence at each step and the support added at the two hardest steps" width="100%">
+</p>
 
 ---
 
