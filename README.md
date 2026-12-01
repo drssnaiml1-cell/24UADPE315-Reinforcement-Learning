@@ -257,13 +257,9 @@ Play with the algorithms in the browser — no installation: **[drssnaiml1-cell.
 
 ## 📊 Assessment
 
-```mermaid
-pie showData
-    title Assessment scheme (100 marks)
-    "Progressive Theory — CIA Exam" : 50
-    "Progressive Theory — Capstone" : 20
-    "End Theory Assessment (ETA)" : 30
-```
+<p align="center">
+  <img src="docs/assets/assessment_scheme_animated.svg" alt="Animated assessment scheme: CIA exam 50, Capstone 20 and end theory assessment 30 marks, out of 100" width="100%">
+</p>
 
 <details>
 <summary><b>Teaching, learning and assessment (TLA) scheme</b></summary>

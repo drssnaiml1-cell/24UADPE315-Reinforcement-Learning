@@ -574,4 +574,53 @@ body += f"""<g class="pop" style="animation-delay:.2s"><circle cx="{MC[0]}" cy="
 print("wrote syllabus mind-map SVG")
 
 
+# ---------------------------------------------------------------- assessment scheme (animated donut)
+import math
+SEG = [("CIA Exam", "Progressive theory", 50, "#3C5A96", "🎯",
+        ["CIA-1 (wk 7) 25 + CIA-2 (wk 13) 25", "R&amp;U 16 · Apply–Create 34 marks", "Units I–V, one CO per unit"]),
+       ("Capstone", "Progressive theory", 20, "#C9A227", "🛠️",
+        ["Model 1: assignments, Units I–III", "Model 2: presentation / PBL, Units IV–V", "5 × 20 = 100, scaled to 20"]),
+       ("End Theory Assessment", "End semester · 2.5 h", 30, "#B23A48", "🏁",
+        ["5 questions × 12 marks = 60", "one question per unit", "scaled to 30"])]
+DX, DY, R = 300, 318, 150
+C = 2 * math.pi * R
+body = f'<circle cx="{DX}" cy="{DY}" r="{R}" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="58"/>\n'
+start = 0.0
+for i, (nm, sub, m, col, ic, lines) in enumerate(SEG):
+    L = C * m / 100 - 4
+    b = 0.6 + i * 0.7
+    body += f"""<circle cx="{DX}" cy="{DY}" r="{R}" fill="none" stroke="{col}" stroke-width="58" transform="rotate({-90 + start * 3.6} {DX} {DY})" stroke-dasharray="0 {C:.1f}">
+<animate attributeName="stroke-dasharray" from="0 {C:.1f}" to="{L:.1f} {C:.1f}" dur=".8s" begin="{b:.1f}s" fill="freeze"/></circle>\n"""
+    mid = math.radians(-90 + (start + m / 2) * 3.6)
+    lx, ly = DX + (R + 58) * math.cos(mid), DY + (R + 58) * math.sin(mid)
+    body += f"""<g class="pop" style="animation-delay:{b + .7:.1f}s"><circle cx="{lx:.0f}" cy="{ly:.0f}" r="27" fill="#0B1F4B" stroke="{col}" stroke-width="3"/>
+<text x="{lx:.0f}" y="{ly + 6:.0f}" text-anchor="middle" font-family="{F}" font-size="17" font-weight="bold" fill="#FFFFFF">{m}%</text></g>\n"""
+    y, num = 122 + i * 124, ("#8FB1EA" if i == 0 else col)
+    body += f"""<g class="in" style="animation-delay:{b + .4:.1f}s">
+<rect x="560" y="{y}" width="610" height="114" rx="14" fill="#FFFFFF" fill-opacity=".06" stroke="{col}" stroke-width="2"/>
+<rect x="560" y="{y}" width="10" height="114" rx="5" fill="{col}"/>
+<text x="600" y="{y + 40}" text-anchor="middle" font-size="26">{ic}</text>
+<text x="630" y="{y + 30}" font-family="{F}" font-size="21" font-weight="bold" fill="#FFFFFF">{nm}</text>
+<text x="630" y="{y + 50}" font-family="{F}" font-size="14" fill="#C9A227">{sub}</text>
+{"".join(f'<text x="630" y="{y + 70 + j * 18}" font-family="{F}" font-size="14" fill="#E6ECF8">▸ {ln}</text>' for j, ln in enumerate(lines))}
+<text x="1110" y="{y + 66}" text-anchor="middle" font-family="{F}" font-size="50" font-weight="bold" fill="{num}">{m}</text>
+<text x="1110" y="{y + 90}" text-anchor="middle" font-family="{F}" font-size="14" fill="#C8D2E8">marks</text></g>\n"""
+    start += m
+body += f"""<g class="pop" style="animation-delay:.3s"><circle cx="{DX}" cy="{DY}" r="104" fill="#0B1F4B" stroke="#C9A227" stroke-width="2" stroke-opacity=".6"/>
+<text x="{DX}" y="{DY - 10}" text-anchor="middle" font-family="{F}" font-size="58" font-weight="bold" fill="#C9A227">100</text>
+<text x="{DX}" y="{DY + 22}" text-anchor="middle" font-family="{F}" font-size="18" fill="#FFFFFF">total marks</text>
+<text x="{DX}" y="{DY + 46}" text-anchor="middle" font-family="{F}" font-size="13" fill="#C8D2E8">3 credits · theory</text></g>
+<g class="in" style="animation-delay:3s">
+<rect x="560" y="502" width="610" height="34" rx="17" fill="#FFFFFF" fill-opacity=".06"/>
+<rect class="grow" style="animation-delay:3.2s" x="564" y="506" width="{602 * .7:.0f}" height="26" rx="13" fill="#3C5A96"/>
+<rect class="grow" style="animation-delay:3.6s" x="{564 + 602 * .7:.0f}" y="506" width="{602 * .3:.0f}" height="26" rx="13" fill="#B23A48"/>
+<text x="{564 + 301 * .7:.0f}" y="524" text-anchor="middle" font-family="{F}" font-size="14" font-weight="bold" fill="#FFFFFF">Progressive (continuous) 70</text>
+<text x="{564 + 602 * .7 + 301 * .3:.0f}" y="524" text-anchor="middle" font-family="{F}" font-size="14" font-weight="bold" fill="#FFFFFF">End semester 30</text>
+<text x="{DX}" y="546" text-anchor="middle" font-family="{F}" font-size="13" fill="#C8D2E8">CO attainment: direct 80 % + exit survey 20 %</text></g>
+"""
+(OUT / "assessment_scheme_animated.svg").write_text(panel(1200, 560, "Assessment Scheme · 100 Marks",
+    "Progressive theory (CIA + Capstone) and end-semester theory, as in the official syllabus", body))
+print("wrote assessment SVG")
+
+
 print("wrote banner, course professor, three-layer and 5 unit diagrams to", OUT)
