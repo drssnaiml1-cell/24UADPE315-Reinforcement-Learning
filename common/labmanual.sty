@@ -8,8 +8,7 @@
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{mathptmx}                       % Times-style mathematics
 \RequirePackage[no-math]{fontspec}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}  % metric-identical Times
-\setsansfont{TeX Gyre Heros}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}\setsansfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Termes}}  % Times New Roman throughout
 \setmonofont{DejaVu Sans Mono}[Scale=0.78]
 \RequirePackage{xcolor}
 \definecolor{navy}{HTML}{0B1F4B}\definecolor{navy2}{HTML}{1D3A75}\definecolor{gold}{HTML}{C9A227}

@@ -1,0 +1,33 @@
+\productionlevel
+\section{Production: Building a Bandit Service}
+\begin{production}
+\textbf{Goal.} Turn the notebook agent into code that a product team can run every day: tested, reproducible, monitored, and safe to change.
+\end{production}
+\subsection{Reference implementation (\texttt{rlcourse/bandits.py})}
+\lstinputlisting[firstline=7,lastline=24]{../../rlcourse/bandits.py}
+\subsection{Tests that pin the behaviour (\texttt{tests/test\_rlcourse.py})}
+\lstinputlisting[firstline=65,lastline=82]{../../tests/test_rlcourse.py}
+\subsection{Deployment architecture}
+\begin{center}\begin{tikzpicture}[node distance=5mm and 6mm,>={Stealth}]
+\node[pnav] (req) {User\\request};
+\node[pbox,right=of req] (pol) {Policy service\\(UCB / $\varepsilon$-greedy)};
+\node[pgold,right=of pol] (log) {Event log\\(context, action,\\\textbf{propensity}, reward)};
+\node[pbox,right=of log] (learn) {Offline learner\\+ tests + review};
+\node[pnav,below=of pol] (reg) {Model registry\\(versioned $Q$, $N$)};
+\draw[->,thick] (req) -- (pol); \draw[->,thick] (pol) -- (log); \draw[->,thick] (log) -- (learn);
+\draw[->,thick] (learn) |- (reg); \draw[->,thick] (reg) -- (pol);
+\end{tikzpicture}\end{center}
+\subsection{Engineering checklist}
+\begin{itemize}
+\item \textbf{Log the propensity} --- the probability with which the shown action was chosen --- so that any future policy can be evaluated off-policy (Unit V).
+\item \textbf{Guardrails:} business rules (no adult content, freshness limits) are applied \emph{after} the bandit chooses.
+\item \textbf{Determinism:} seed every random generator; break ties randomly but reproducibly.
+\item \textbf{Monitoring:} track reward rate, exploration rate and arm shares; alert on sudden drift.
+\item \textbf{Change control:} every new policy passes unit tests and an offline evaluation before an online A/B test.
+\end{itemize}
+\subsection*{Production-level tasks}
+\begin{enumerate}[label=P\arabic*.]
+\item Implement \texttt{epsilon\_greedy\_action} and \texttt{ucb\_action} in \texttt{18\_Problem\_Sets/ps1} until the autograder passes. \btl{L3}
+\item Run \texttt{rlcourse.bandits.run\_testbed} for five seeds; report \% optimal action with a 95\% confidence interval using \texttt{rlcourse.stats.mean\_ci}. \btl{L5}
+\item Design the event-log schema for the news recommender and justify each field. \btl{L6}
+\end{enumerate}

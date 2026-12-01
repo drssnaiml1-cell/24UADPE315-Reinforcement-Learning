@@ -1,0 +1,33 @@
+\productionlevel
+\section{Production: Off-Policy Evaluation as a Launch Gate}
+\begin{production}
+\textbf{Goal.} Before a new decision policy goes live, estimate its value from logged data with uncertainty, and launch only if the evidence is strong enough.
+\end{production}
+\subsection{Reference implementation (\texttt{rlcourse/mc.py})}
+\lstinputlisting[firstline=12,lastline=68]{../../rlcourse/mc.py}
+\subsection{Tests (\texttt{tests/test\_rlcourse.py})}
+\lstinputlisting[firstline=85,lastline=113]{../../tests/test_rlcourse.py}
+\subsection{The launch gate}
+\begin{center}\begin{tikzpicture}[node distance=5mm and 5mm,>={Stealth}]
+\node[pnav] (l) {Logs with\\propensities};
+\node[pgold,right=of l] (c) {Coverage \&\\ESS checks};
+\node[pbox,right=of c] (e) {Weighted / DR\\estimate + 95\% CI};
+\node[diamond,aspect=2,draw=crimson,fill=crimson!8,font=\scriptsize,align=center,right=of e] (g) {CI lower bound\\$>$ current?};
+\node[pnav,right=of g] (a) {Small A/B\\test};
+\draw[->,thick] (l)--(c); \draw[->,thick] (c)--(e); \draw[->,thick] (e)--(g); \draw[->,thick] (g)--node[above,lb]{yes}(a);
+\draw[->,thick,dashed] (g.south) -- ++(0,-0.5) node[below,lb]{no: collect more data or revise $\pi$};
+\end{tikzpicture}\end{center}
+\subsection{Engineering checklist}
+\begin{itemize}
+\item \textbf{Propensities} must be logged at decision time; reconstructing them later is error-prone.
+\item \textbf{Coverage:} the code raises an error when $b(a|s)=0$ but $\pi(a|s)>0$ --- never silently ignore it.
+\item \textbf{Uncertainty:} report effective sample size and a bootstrap confidence interval (\texttt{rlcourse.stats.mean\_ci}).
+\item \textbf{Variance control:} prefer weighted or doubly-robust estimators; consider clipping very large weights (and report the bias it introduces).
+\item \textbf{Human oversight} for high-stakes domains (health, finance): off-policy evaluation informs, it does not decide.
+\end{itemize}
+\subsection*{Production-level tasks}
+\begin{enumerate}[label=P\arabic*.]
+\item Implement the functions in \texttt{18\_Problem\_Sets/ps3} and pass the autograder. \btl{L3}
+\item Add an \texttt{effective\_sample\_size} function to \texttt{rlcourse.mc} with tests. \btl{L6}
+\item Write a one-page launch-gate report for the e-commerce case using bootstrap confidence intervals. \btl{L5}
+\end{enumerate}

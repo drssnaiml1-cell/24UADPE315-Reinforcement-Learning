@@ -6,6 +6,10 @@
 \textbf{Unit outcomes.} After this unit the student can (i) explain how RL differs from supervised and unsupervised learning; (ii) name and describe the four elements of an RL system; (iii) formulate the $n$-armed bandit problem and implement $\varepsilon$-greedy, optimistic, UCB and gradient-bandit agents; (iv) choose a step-size rule for stationary and non-stationary problems.\\[3pt]
 \textbf{Lab link.} Experiments 1 and 2.
 \end{infobox}
+\subsection*{How this unit is organised}
+\tierroadmap{Definitions of RL, its four elements, bandit action values, incremental updates, step-size conditions, UCB and gradient bandits --- with derivations.}{News-recommender case study, regret and business-constraint problems, Experiments 1--2 with analysis tasks.}{\texttt{rlcourse.bandits} code and tests, bandit-service architecture, engineering checklist, autograded PS1 tasks.}
+\foundationlevel
+
 
 \section{The Reinforcement Learning Problem}
 Reinforcement learning (RL) is learning \emph{what to do} --- how to map situations to actions --- so as to maximise a numerical reward signal. The learner is not told which action to take; it must discover by \emph{trial and error} which actions yield the most reward. Actions may affect not only the immediate reward but also the next situation and, through it, all later rewards (\emph{delayed reward}). Trial-and-error search and delayed reward are the two defining features of RL.
@@ -185,6 +189,9 @@ $H(2)=0+0.3\cdot2\cdot\frac23=0.4$; $H(1)=H(3)=0-0.3\cdot2\cdot\frac13=-0.2$. Ne
 \section{Associative Search (Contextual Bandits) --- a bridge to Unit II}
 If the agent sees a clue (context) about which bandit it faces --- e.g.\ the colour of the slot machine --- it should learn a \emph{policy} mapping contexts to arms. This is a \emph{contextual bandit}. If, in addition, actions affect the next context, we have the full RL problem: the Markov decision process of Unit II.
 
+\input{unit1_application}
+\input{unit1_production}
+
 \begin{summarybox}
 \begin{itemize}[leftmargin=12pt]
 \item RL learns from \emph{evaluative} feedback by trial and error, with possibly delayed rewards; exploration vs.\ exploitation is its central dilemma.
@@ -195,7 +202,7 @@ If the agent sees a clue (context) about which bandit it faces --- e.g.\ the col
 \end{itemize}
 \end{summarybox}
 
-\section*{Review questions}
+\section*{Review questions (Foundation and Application)}
 \begin{enumerate}[label=\arabic*.]
 \item Distinguish evaluative and instructive feedback with an example of each. \btl{L2}
 \item Why can a greedy agent fail on the 10-armed testbed? Explain with reference to the learning curve. \btl{L2}

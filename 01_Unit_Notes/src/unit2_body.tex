@@ -6,6 +6,10 @@
 \textbf{Unit outcomes.} The student can (i) formalise a sequential decision problem as a finite MDP $(\mathcal S,\mathcal A,p,\gamma)$; (ii) design a reward signal that expresses a goal; (iii) compute discounted returns for episodic and continuing tasks; (iv) test whether a state signal is Markov; (v) estimate action values incrementally from sampled returns.\\[3pt]
 \textbf{Lab link.} Experiments 3 and 4.
 \end{infobox}
+\subsection*{How this unit is organised}
+\tierroadmap{Agent--environment interface, rewards, returns, unified notation, Markov property and finite MDPs --- with derivations.}{Traffic-signal MDP case study, transition-table and horizon problems, Experiments 3--4.}{\texttt{TabularMDP} and \texttt{returns} code and tests, environment API contract, versioning checklist, PS1 tasks.}
+\foundationlevel
+
 
 \section{The Agent--Environment Interface}
 The \textbf{agent} is the learner and decision maker; everything outside it is the \textbf{environment}. They interact at discrete time steps $t=0,1,2,\dots$. At each step the agent receives a representation of the environment's \emph{state} $S_t\in\mathcal S$, selects an \emph{action} $A_t\in\mathcal A(s)$, and one step later receives a numerical \emph{reward} $R_{t+1}\in\mathcal R\subset\mathbb R$ and finds itself in a new state $S_{t+1}$. This produces a \textbf{trajectory}
@@ -172,6 +176,9 @@ Returns observed after $(\texttt{low},\texttt{recharge})$: $12.8,\ 14.1,\ 12.4,\
 \includegraphics[width=.72\textwidth]{exp04_action_values.png}
 \caption{Experiment 4: incremental estimates of $q_\pi(s,a)$ for the recycling robot converge to the exact values (dotted) obtained by solving the Bellman system.}\end{figure}
 
+\input{unit2_application}
+\input{unit2_production}
+
 \begin{summarybox}
 \begin{itemize}[leftmargin=12pt]
 \item An RL task is specified by states, actions, rewards and dynamics $p(s',r\mid s,a)$; the agent--environment boundary marks the limit of the agent's control.
@@ -182,7 +189,7 @@ Returns observed after $(\texttt{low},\texttt{recharge})$: $12.8,\ 14.1,\ 12.4,\
 \end{itemize}
 \end{summarybox}
 
-\section*{Review questions}
+\section*{Review questions (Foundation and Application)}
 \begin{enumerate}[label=\arabic*.]
 \item Draw the agent--environment interface and label every signal with its time index. \btl{L1}
 \item With $\gamma=0.9$ and rewards $1,0,0,5$ then termination, compute $G_0,\dots,G_3$. \btl{L3}

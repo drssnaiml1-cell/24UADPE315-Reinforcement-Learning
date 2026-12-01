@@ -7,7 +7,7 @@ const {
   ShadingType, BorderStyle, Header, Footer, PageNumber, TabStopType, LevelFormat, VerticalAlign, ImageRun,
 } = require("docx");
 
-const NAVY = "0B1F4B", GOLD = "C9A227", LIGHT = "E8ECF5", FONT = "Arial";
+const NAVY = "0B1F4B", GOLD = "C9A227", LIGHT = "E8ECF5", FONT = "Times New Roman";
 const W = 9638; // A4 text width at 0.8" margins (DXA)
 const border = { style: BorderStyle.SINGLE, size: 4, color: "7F8AA3" };
 const borders = { top: border, bottom: border, left: border, right: border };

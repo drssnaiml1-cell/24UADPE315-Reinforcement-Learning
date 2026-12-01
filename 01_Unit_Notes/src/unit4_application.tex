@@ -1,0 +1,16 @@
+\applicationlevel
+\section{Application: Planning with Dynamic Programming}
+\begin{application}
+\textbf{Case study --- predictive maintenance.} A machine is \texttt{good} (G) or \texttt{worn} (W). In G, \texttt{run} earns 10 and the machine stays G with 0.8 or wears with 0.2; in W, \texttt{run} earns 4 and it stays W. \texttt{repair} costs 5 in either state and returns the machine to G. $\gamma=0.9$. When should we repair?
+\end{application}
+\subsection{Worked application problems}
+\begin{example}[Value iteration by hand (synchronous)]
+Sweep 1 from $V=0$: $V(G)=\max(10,-5)=10$, $V(W)=\max(4,-5)=4$.\\
+Sweep 2: $V(G)=\max\big(10+0.9(0.8\cdot10+0.2\cdot4),\,-5+0.9\cdot10\big)=\max(17.92,4)=17.92$; $V(W)=\max(4+0.9\cdot4,\,-5+0.9\cdot10)=\max(7.6,4)=7.6$.\\
+Converged: $v_*(G)=77.12$, $v_*(W)=64.41$; optimal policy: \textbf{run when good, repair when worn}.
+\end{example}
+\begin{example}[Checking optimality]
+In W: run gives $4+0.9\times64.41=61.97<64.41$ = repair, so repair is optimal. Note that after two sweeps the greedy action in W was still ``run'' --- values and decisions need enough sweeps to propagate the value of repairing.
+\end{example}
+\subsection{Lab and analysis}
+Run Experiments 7--8. Then: (i) solve the maintenance MDP with \texttt{rlcourse.dp.value\_iteration} and \texttt{policy\_iteration}; (ii) find the repair cost above which ``never repair'' becomes optimal.

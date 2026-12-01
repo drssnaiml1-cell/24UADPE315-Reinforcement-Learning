@@ -6,6 +6,10 @@
 \textbf{Unit outcomes.} The student can (i) distinguish prediction from control; (ii) implement iterative policy evaluation; (iii) prove and apply the policy-improvement theorem; (iv) implement policy iteration and value iteration; (v) explain asynchronous DP, GPI, and the computational cost of DP.\\[3pt]
 \textbf{Lab link.} Experiments 7 and 8.
 \end{infobox}
+\subsection*{How this unit is organised}
+\tierroadmap{Policy evaluation, the policy improvement theorem, policy and value iteration, asynchronous DP, GPI and complexity.}{Predictive-maintenance case study, value iteration by hand, Experiments 7--8.}{Policy/value iteration code and tests, planning-service pipeline, convergence and validation checklist, PS2 tasks.}
+\foundationlevel
+
 
 \textbf{Dynamic programming (DP)} is a collection of algorithms that compute optimal policies given a \emph{perfect model} of the environment as an MDP. Classical DP is of limited practical use because of that assumption and its cost, but it is the theoretical foundation of everything that follows: all RL methods can be viewed as attempts to achieve the same effect as DP with less computation and without a perfect model. The key idea is to use value functions to organise the search for good policies, turning Bellman equations into \emph{update rules}.
 
@@ -163,6 +167,9 @@ Almost all RL methods are GPI: Monte Carlo control (Unit V), SARSA, Q-learning a
 \item \textbf{Bootstrapping}: DP updates estimates on the basis of other estimates --- an idea that Monte Carlo methods drop and TD methods keep.
 \end{itemize}
 
+\input{unit4_application}
+\input{unit4_production}
+
 \begin{summarybox}
 \begin{itemize}[leftmargin=12pt]
 \item DP = Bellman equations turned into update rules; needs a perfect model.
@@ -173,7 +180,7 @@ Almost all RL methods are GPI: Monte Carlo control (Unit V), SARSA, Q-learning a
 \end{itemize}
 \end{summarybox}
 
-\section*{Review questions}
+\section*{Review questions (Foundation and Application)}
 \begin{enumerate}[label=\arabic*.]
 \item Compute $v_2$ for state 5 of the 4$\times$4 gridworld under the random policy. \btl{L3}
 \item State and prove the policy improvement theorem. \btl{L4}

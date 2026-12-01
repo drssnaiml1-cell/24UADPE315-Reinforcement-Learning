@@ -1,7 +1,7 @@
 % Shared preamble for standalone TikZ diagrams (navy & gold)
 \ProvidesPackage{rldiagram}
-\RequirePackage{fontspec}\setmainfont{TeX Gyre Heros}
-\RequirePackage{amsmath,amssymb}
+\RequirePackage{amsmath,amssymb,mathptmx}
+\RequirePackage[no-math]{fontspec}\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
 \RequirePackage{xcolor}
 \definecolor{navy}{HTML}{0B1F4B}\definecolor{navy2}{HTML}{1D3A75}\definecolor{gold}{HTML}{C9A227}
 \definecolor{goldlight}{HTML}{F6EED3}\definecolor{navylight}{HTML}{E8ECF5}\definecolor{teal}{HTML}{2A9D8F}

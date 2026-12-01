@@ -1,0 +1,15 @@
+\applicationlevel
+\section{Application: Valuing Long-Term Outcomes}
+\begin{application}
+\textbf{Case study --- customer lifetime value (CLV).} A subscription service models customers as \texttt{Active} (A), \texttt{Dormant} (D) or \texttt{Churned} (terminal). Under the current engagement policy: from A the monthly reward is 10 and the customer stays A with 0.7, becomes D with 0.2, churns with 0.1; from D the reward is 1 and the customer returns to A with 0.3, stays D with 0.5, churns with 0.2. With $\gamma=0.9$, $v_\pi(\text{A})$ is the customer's lifetime value.
+\end{application}
+\subsection{Worked application problems}
+\begin{example}[CLV by the Bellman equation]
+\[ v_A=10+0.9(0.7v_A+0.2v_D),\qquad v_D=1+0.9(0.3v_A+0.5v_D). \]
+Rearranged: $0.37v_A-0.18v_D=10$ and $-0.27v_A+0.55v_D=1$, giving $v_A\approx36.67$ and $v_D\approx19.82$. An intervention that moves one dormant customer back to active is worth about $36.67-19.82\approx16.8$ units --- the maximum it should cost.
+\end{example}
+\begin{example}[From values to a decision]
+If a re-engagement offer costs 5 and turns a dormant customer active with probability 0.4, its expected gain is $0.4\times16.8=6.7>5$: make the offer. This is policy improvement in miniature.
+\end{example}
+\subsection{Lab and analysis}
+Run Experiments 5--6. Then: (i) solve the CLV example with \texttt{rlcourse.dp.evaluate\_exact}; (ii) in the gridworld, make B worth $+8$ and explain any change in the optimal policy.

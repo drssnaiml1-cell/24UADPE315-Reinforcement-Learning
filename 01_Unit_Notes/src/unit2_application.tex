@@ -1,0 +1,20 @@
+\applicationlevel
+\section{Application: Formulating Real Problems as MDPs}
+\begin{application}
+\textbf{Case study --- adaptive traffic-signal control.} A junction controller chooses every 10 seconds which phase gets green.
+\begin{itemize}
+\item \emph{State:} queue length per approach (binned), current phase, time in phase. Adding time-in-phase makes the state (approximately) Markov.
+\item \emph{Actions:} keep phase / switch to next phase. \emph{Reward:} $-$(total queue length) per step --- the agent minimises waiting.
+\item \emph{Discount:} $\gamma=0.95$ (about a 20-step, $\approx$3-minute horizon). \emph{Task type:} continuing.
+\item \emph{Risk:} a reward on throughput alone could starve a low-traffic approach --- add a penalty for any queue waiting beyond a limit.
+\end{itemize}
+\end{application}
+\subsection{Worked application problems}
+\begin{example}[Checking a transition table]
+A machine is \texttt{good} or \texttt{worn}. Action \texttt{run} in \texttt{good}: stays good with 0.8, becomes worn with 0.2, reward 10. Action \texttt{repair} in \texttt{worn}: becomes good with probability 1, reward $-5$. Each row sums to 1, so it is a valid $p(s'\mid s,a)$; the expected reward of \texttt{run} in \texttt{good} is $10$.
+\end{example}
+\begin{example}[Horizon of a discount factor]
+The effective horizon is roughly $1/(1-\gamma)$: $\gamma=0.9\to10$ steps, $\gamma=0.99\to100$ steps. Choose $\gamma$ so that the horizon covers the delay between an action and its consequences.
+\end{example}
+\subsection{Lab and analysis}
+Run Experiments 3--4. Then: (i) change the gridworld reward to $-0.1$ per step and $+1$ at the exit and compare behaviour for $\gamma=0.9$ and $1$; (ii) for the recycling robot set $\beta=0.3$ and explain which action becomes best in \texttt{low}.

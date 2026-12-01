@@ -8,6 +8,8 @@
 
 [![course-pack-ci](https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/actions/workflows/ci.yml/badge.svg)](https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/actions/workflows/ci.yml)
 
+<p align="center"><img src="docs/assets/three_layer_approach.svg" alt="Three-layer learning approach: Foundation, Application, Production / Development" width="100%"></p>
+
 **Sanjivani University, Kopargaon · Department of Artificial Intelligence & Data Science**
 B.Tech AI & DS (TY) · 24U scheme · Professional Elective · Theory · L–T–P 3–0–0 · 3 credits · 45 contact hours
 
@@ -100,6 +102,8 @@ Every notebook runs end-to-end with fixed seeds (about 2–3 minutes in total, m
 
 ## Three levels of learning
 
+Every unit is organised in the three layers shown in the diagram at the top of this page.
+
 | Level | What students do | Where |
 |---|---|---|
 | **Foundation** | Definitions, derivations and proofs | Unit notes, slides, quizzes, problem-set written parts |
@@ -142,7 +146,7 @@ Needs XeLaTeX + `latexmk` (TeX Live), Node 18+ with the npm packages `docx` and 
 
 | Contributor | Role |
 |---|---|
-| **Dr. S. Satyanarayana** ([@drssnaiml1-cell](https://github.com/drssnaiml1-cell)) · ORCID [0000-0001-8285-113X](https://orcid.org/0000-0001-8285-113X) | Course faculty — course design, content and review |
+| **Dr. S. Satyanarayana** ([@drssnaiml1-cell](https://github.com/drssnaiml1-cell)) | Course faculty — course design, content and review |
 
 See also [`CITATION.cff`](CITATION.cff) for how to cite this course pack.
 

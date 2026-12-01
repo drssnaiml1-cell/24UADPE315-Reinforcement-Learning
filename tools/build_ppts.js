@@ -7,12 +7,27 @@ let applyTheme = async () => {};
 try { if (process.env.PPTX_SKILL_DIR) ({ applyTheme } = require(path.join(process.env.PPTX_SKILL_DIR, "scripts/apply_theme.js"))); } catch (e) { /* optional */ }
 const DECKS = require("./ppt_content.js");
 const EXTRA = require("./ppt_content_extra.js");
+const TIERS = require("./ppt_tiers.js");
+
+// Restructure a unit deck into Foundation / Application / Production.
+function withTiers(unit, deck) {
+  const T = TIERS[unit]; if (!T) return deck;
+  const s = [...deck.slides];
+  const sumIdx = s.findIndex(x => x.kind === "summary");
+  const head = [s[0],
+    { kind: "cards", title: "How this unit is organised", cards: [["Foundation", T.roadmap[0]], ["Application", T.roadmap[1]], ["Production / Development", T.roadmap[2]]] },
+    { kind: "divider", title: "Foundation Level", sub: "Concepts · definitions · derivations · proofs · BTL L1–L2" }];
+  const middle = s.slice(1, sumIdx);
+  const tail = [{ kind: "divider", title: "Application Level", sub: "Case study · worked problems · lab · analysis · BTL L3–L4" }, ...T.application,
+    { kind: "divider", title: "Production / Development Level", sub: "Tested code · reproducibility · deployment · BTL L5–L6" }, ...T.production, ...s.slice(sumIdx)];
+  return { ...deck, slides: [...head, ...middle, ...tail] };
+}
 
 const ROOT = path.join(__dirname, "..");
 const FIG = path.join(ROOT, "06_Notebooks", "figures");
 const LOGO = path.join(ROOT, "common", "sanjivani_logo.png");   // 390 x 95 px
 const THEME = {
-  name: "RL Navy Gold", headFontFace: "Cambria", bodyFontFace: "Calibri",
+  name: "RL Navy Gold", headFontFace: "Times New Roman", bodyFontFace: "Times New Roman",
   colors: { dk1: "1A1A1A", lt1: "FFFFFF", dk2: "0B1F4B", lt2: "F3F5FA", accent1: "0B1F4B", accent2: "C9A227",
             accent3: "2A9D8F", accent4: "B23A48", accent5: "1D3A75", accent6: "8A6D12", hlink: "1D3A75", folHlink: "8A6D12" },
 };
@@ -78,7 +93,7 @@ async function build(unit, deck, outFile) {
       });
     } else if (sl.kind === "formula") {
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 1.2, w: 9.0, h: 1.35, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" } });
-      s.addText(sl.formula, { x: 0.7, y: 1.25, w: 8.6, h: 1.25, fontSize: sl.fsize || 24, color: C.background1, align: "center", valign: "middle", fontFace: "Cambria Math", isTextBox: true, fit: "shrink" });
+      s.addText(sl.formula, { x: 0.7, y: 1.25, w: 8.6, h: 1.25, fontSize: sl.fsize || 24, color: C.background1, align: "center", valign: "middle", fontFace: "Times New Roman", isTextBox: true, fit: "shrink" });
       s.addText(sl.points.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < sl.points.length - 1 } })),
         { x: 0.6, y: 2.8, w: 8.8, h: 2.25, fontSize: 15, color: C.text1, valign: "top", paraSpaceAfter: 6, isTextBox: true, fit: "shrink" });
     } else if (sl.kind === "figure") {
@@ -125,6 +140,6 @@ async function build(unit, deck, outFile) {
 }
 
 (async () => {
-  for (const [u, d] of Object.entries(DECKS)) await build(u, d);
+  for (const [u, d] of Object.entries(DECKS)) await build(u, withTiers(u, d));
   for (const d of EXTRA) await build(null, d, path.join(ROOT, d.out));
 })();

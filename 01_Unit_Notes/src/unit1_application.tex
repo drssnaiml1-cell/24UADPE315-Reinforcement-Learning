@@ -1,0 +1,22 @@
+\applicationlevel
+\section{Application: Bandits in the Real World}
+\begin{application}
+\textbf{Case study --- adaptive news recommendation.} A news portal shows one of five article categories in its ``featured'' slot. Each category has an unknown click-through rate (CTR). Every page view is one pull of a 5-armed bandit; a click is reward 1, otherwise 0. Popularity drifts over the day.\par\smallskip
+\textbf{Modelling decisions.}
+\begin{itemize}
+\item \emph{Actions:} the five categories. \emph{Reward:} click (1/0). \emph{Objective:} maximise total clicks --- equivalently minimise \textbf{regret} $\;\mathcal R_T=T\,q_*(a^*)-\sum_{t=1}^TR_t$.
+\item \emph{Step size:} CTRs drift, so use a constant $\alpha$ (e.g.\ 0.05), not $1/n$.
+\item \emph{Exploration:} UCB for a stationary period; $\varepsilon$-greedy with constant $\alpha$ when drift is strong.
+\end{itemize}
+\end{application}
+
+\subsection{Worked application problems}
+\begin{example}[Regret]
+Best category CTR $q_*(a^*)=0.12$. Over $T=1000$ views a policy earns 80 clicks. Regret $=1000\times0.12-80=40$ clicks. A uniformly random policy over CTRs $(0.12,0.10,0.08,0.05,0.05)$ would expect $1000\times0.08=80$ clicks --- so this policy is no better than random and must be fixed.
+\end{example}
+\begin{example}[Choosing $\varepsilon$ for a business constraint]
+Marketing allows at most 8\% of views to show non-best content. With $k=5$ arms, $\varepsilon$-greedy shows a non-greedy arm with probability $\varepsilon(k-1)/k=0.8\varepsilon\le0.08\Rightarrow\varepsilon\le0.1$.
+\end{example}
+
+\subsection{Lab and analysis}
+Run Experiments 1--2 (\texttt{06\_Notebooks}). Then: (i) change $\varepsilon$ to 0.2 and explain the long-run \% optimal action; (ii) on the drifting bandit plot the gap between $\alpha=0.1$ and $1/n$ over time and explain it with the recency weights of Section~1.5.

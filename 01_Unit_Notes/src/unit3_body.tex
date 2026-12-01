@@ -6,6 +6,10 @@
 \textbf{Unit outcomes.} The student can (i) represent deterministic and stochastic policies; (ii) define $v_\pi$ and $q_\pi$ and convert between them; (iii) derive the Bellman expectation and optimality equations; (iv) solve small MDPs exactly; (v) extract an optimal policy from $v_*$ or $q_*$.\\[3pt]
 \textbf{Lab link.} Experiments 5 and 6.
 \end{infobox}
+\subsection*{How this unit is organised}
+\tierroadmap{Policies, $v_\pi$, $q_\pi$, Bellman expectation and optimality equations, optimal policies --- with derivations.}{Customer-lifetime-value case study, Bellman-equation and policy-improvement problems, Experiments 5--6.}{Exact and iterative evaluation code and tests, numerical and explainability checklist, PS2 tasks.}
+\foundationlevel
+
 
 \section{Specifying Policies}
 \begin{definition}[Policy]
@@ -136,6 +140,9 @@ From the top-left cell (value $22.0$) the optimal action is $\rightarrow$ into A
 It requires (1) an accurate model of the dynamics, (2) enough computation (backgammon has $\approx10^{20}$ states), and (3) the Markov property. In practice we settle for approximate solutions --- the subject of the rest of RL.
 \end{warnbox}
 
+\input{unit3_application}
+\input{unit3_production}
+
 \begin{summarybox}
 \begin{itemize}[leftmargin=12pt]
 \item Policy $\pi(a\mid s)$; values $v_\pi(s)=\E_\pi[G_t\mid s]$, $q_\pi(s,a)=\E_\pi[G_t\mid s,a]$.
@@ -146,7 +153,7 @@ It requires (1) an accurate model of the dynamics, (2) enough computation (backg
 \end{itemize}
 \end{summarybox}
 
-\section*{Review questions}
+\section*{Review questions (Foundation and Application)}
 \begin{enumerate}[label=\arabic*.]
 \item Derive the Bellman equation for $q_\pi$ starting from its definition. \btl{L3}
 \item Write $v_\pi$ in terms of $q_\pi$ and $\pi$, and $q_\pi$ in terms of $v_\pi$ and $p$. \btl{L2}

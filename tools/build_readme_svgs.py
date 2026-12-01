@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "assets"
 OUT.mkdir(parents=True, exist_ok=True)
 LOGO = base64.b64encode((ROOT / "common" / "sanjivani_logo.png").read_bytes()).decode()
-FONT = "'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif"
+FONT = "'Times New Roman', Times, 'Liberation Serif', 'TeX Gyre Termes', serif"
 
 # ------------------------------------------------------------------ banner
 banner = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="210" viewBox="0 0 960 210" role="img" aria-label="24UADPE315 Reinforcement Learning — Course Pack, Sanjivani University">
@@ -89,4 +89,82 @@ prof = f"""<svg xmlns="http://www.w3.org/2000/svg" width="960" height="150" view
 
 (OUT / "banner.svg").write_text(banner)
 (OUT / "course_professor.svg").write_text(prof)
-print("wrote", OUT / "banner.svg", OUT / "course_professor.svg")
+
+
+# ------------------------------------------------------------------ three-layer approach (animated)
+DUR = "10s"
+L = [  # name, colour, light, text colour, BTL, does, artefacts
+  ("FOUNDATION", "#0B1F4B", "#1D3A75", "#FFFFFF", "BTL L1–L2", "Concepts · definitions · derivations · proofs",
+   "Unit notes · slides · quizzes · PS written part"),
+  ("APPLICATION", "#C9A227", "#E2C25A", "#0B1F4B", "BTL L3–L4", "Case studies · hand calculations · experiments",
+   "Lab manual · 10 notebooks · assignments · projects"),
+  ("PRODUCTION / DEVELOPMENT", "#B23A48", "#D0606C", "#FFFFFF", "BTL L5–L6", "Tested code · CI · multi-seed results · deployment",
+   "rlcourse package · 19 tests · PS autograder · CI"),
+]
+def slab(i, name, col, light, tcol):
+    y = 360 - i * 105                     # top-left y of the slab front face
+    t0 = 0.05 + i * 0.12                  # build-up start (fraction of cycle)
+    hi = 0.45 + i * 0.15                  # highlight moment
+    return f"""
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;{t0:.2f};{t0+0.08:.2f};1" dur="{DUR}" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 60;0 60;0 0;0 0" keyTimes="0;{t0:.2f};{t0+0.08:.2f};1" dur="{DUR}" repeatCount="indefinite"/>
+    <polygon points="60,{y} 380,{y} 420,{y-34} 100,{y-34}" fill="{light}"/>
+    <rect x="60" y="{y}" width="320" height="62" fill="{col}"/>
+    <polygon points="380,{y} 420,{y-34} 420,{y+28} 380,{y+62}" fill="{col}" opacity=".75"/>
+    <text x="220" y="{y+30}" text-anchor="middle" font-family="{FONT}" font-size="{19 if i<2 else 16}" font-weight="700" fill="{tcol}">{name}</text>
+    <text x="220" y="{y+51}" text-anchor="middle" font-family="{FONT}" font-size="13" fill="{tcol}" opacity=".9">{L[i][4]}</text>
+    <rect x="58" y="{y-36}" width="364" height="100" rx="6" fill="none" stroke="#F3D774" stroke-width="3" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;{hi:.2f};{hi+0.05:.2f};{hi+0.12:.2f};1" dur="{DUR}" repeatCount="indefinite"/></rect>
+  </g>"""
+def card(i, name, col, tcol, does, arts):
+    y = 330 - i * 105
+    t0 = 0.12 + i * 0.12
+    return f"""
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;{t0:.2f};{t0+0.08:.2f};1" dur="{DUR}" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="40 0;40 0;0 0;0 0" keyTimes="0;{t0:.2f};{t0+0.08:.2f};1" dur="{DUR}" repeatCount="indefinite"/>
+    <line x1="430" y1="{y+30}" x2="478" y2="{y+30}" stroke="{col}" stroke-width="2" stroke-dasharray="4 3"/>
+    <rect x="480" y="{y}" width="450" height="76" rx="8" fill="#FFFFFF" stroke="{col}" stroke-width="2"/>
+    <rect x="480" y="{y}" width="10" height="76" rx="4" fill="{col}"/>
+    <text x="502" y="{y+24}" font-family="{FONT}" font-size="16" font-weight="700" fill="{col if col!='#C9A227' else '#8A6D12'}">{name.title() if '/' not in name else 'Production / Development'}</text>
+    <text x="502" y="{y+46}" font-family="{FONT}" font-size="14" fill="#1A1A1A">{does}</text>
+    <text x="502" y="{y+66}" font-family="{FONT}" font-size="13" font-style="italic" fill="#3F4A5A">{arts}</text>
+  </g>"""
+parts = "".join(slab(i, n, c, l, tc) for i, (n, c, l, tc, *_ ) in enumerate(L))
+cards = "".join(card(i, n, c, tc, d, a) for i, (n, c, l, tc, b, d, a) in enumerate(L))
+particles = "".join(f"""
+  <circle r="5" fill="#F3D774" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.45;0.92;1" dur="{DUR}" begin="{k*0.6:.1f}s" repeatCount="indefinite"/>
+    <animateMotion path="M 40 420 L 40 90" dur="2.4s" begin="{k*0.6:.1f}s" repeatCount="indefinite"/></circle>""" for k in range(4))
+three = f"""<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="Three-layer learning approach: Foundation, Application, Production/Development">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FC"/><stop offset="1" stop-color="#EEF1F8"/></linearGradient>
+    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset=".5" stop-color="#C9A227"/><stop offset="1" stop-color="#B23A48"/></linearGradient>
+  </defs>
+  <rect width="960" height="560" rx="16" fill="url(#bg3)"/>
+  <rect x="2" y="2" width="956" height="556" rx="15" fill="none" stroke="#C9A227" stroke-width="2"/>
+  <text x="480" y="44" text-anchor="middle" font-family="{FONT}" font-size="28" font-weight="700" fill="#0B1F4B">Three-Layer Learning Approach</text>
+  <text x="480" y="70" text-anchor="middle" font-family="{FONT}" font-size="15" fill="#3F4A5A">Every unit of 24UADPE315 is learned, applied and then built — each layer rests on the one below</text>
+  <!-- growth arrow with rising particles -->
+  <line x1="40" y1="430" x2="40" y2="92" stroke="#0B1F4B" stroke-width="3"/>
+  <polygon points="32,98 48,98 40,82" fill="#0B1F4B"/>
+  <text x="26" y="260" font-family="{FONT}" font-size="13" fill="#0B1F4B" transform="rotate(-90 26 260)" text-anchor="middle">mastery grows upward</text>
+  {particles}
+  {parts}
+  {cards}
+  <!-- learn → apply → build progress strip -->
+  <rect x="60" y="470" width="870" height="10" rx="5" fill="#DCE1EC"/>
+  <rect x="60" y="470" width="0" height="10" rx="5" fill="url(#bar)">
+    <animate attributeName="width" values="0;870;870" keyTimes="0;0.85;1" dur="{DUR}" repeatCount="indefinite"/></rect>
+  <circle cy="475" r="9" fill="#FFFFFF" stroke="#0B1F4B" stroke-width="3">
+    <animate attributeName="cx" values="60;930;930" keyTimes="0;0.85;1" dur="{DUR}" repeatCount="indefinite"/></circle>
+  <text x="60" y="510" font-family="{FONT}" font-size="16" font-weight="700" fill="#0B1F4B">LEARN</text>
+  <text x="495" y="510" text-anchor="middle" font-family="{FONT}" font-size="16" font-weight="700" fill="#8A6D12">APPLY</text>
+  <text x="930" y="510" text-anchor="end" font-family="{FONT}" font-size="16" font-weight="700" fill="#B23A48">BUILD</text>
+  <text x="480" y="540" text-anchor="middle" font-family="{FONT}" font-size="13" fill="#3F4A5A">Foundation → Application → Production / Development · aligned with Bloom's levels L1–L6 and COPE315.1–5</text>
+</svg>
+"""
+(OUT / "three_layer_approach.svg").write_text(three)
+
+print("wrote", OUT / "banner.svg", OUT / "course_professor.svg", OUT / "three_layer_approach.svg")

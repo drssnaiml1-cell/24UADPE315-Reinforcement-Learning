@@ -1,0 +1,31 @@
+\productionlevel
+\section{Production: Environments as Tested Contracts}
+\begin{production}
+\textbf{Goal.} In industry most RL bugs are \emph{environment} bugs: a wrong transition, a reward with the wrong sign, a state missing information. Production teams therefore specify, validate and test the MDP before training any agent.
+\end{production}
+\subsection{Reference implementation (\texttt{rlcourse/mdp.py})}
+\lstinputlisting[firstline=10,lastline=47]{../../rlcourse/mdp.py}
+\subsection{Tests (\texttt{tests/test\_rlcourse.py})}
+\lstinputlisting[firstline=10,lastline=17]{../../tests/test_rlcourse.py}
+\subsection{The environment API contract}
+\begin{center}\begin{tikzpicture}[node distance=5mm and 7mm,>={Stealth}]
+\node[pnav] (a) {Agent};
+\node[pbox,right=18mm of a] (e) {Environment\\\texttt{reset(seed)} $\to s_0$\\\texttt{step(a)} $\to (s',r,\text{done})$};
+\node[pgold,right=of e] (t) {Contract tests\\rows sum to 1, reward\\range, termination, seeding};
+\draw[->,thick] (a.north east) to[bend left=20] node[above,lb]{action} (e.north west);
+\draw[->,thick] (e.south west) to[bend left=20] node[below,lb]{state, reward} (a.south east);
+\draw[->,thick,dashed] (t) -- (e);
+\end{tikzpicture}\end{center}
+\subsection{Engineering checklist}
+\begin{itemize}
+\item Validate the model on construction (shapes, probabilities, $\gamma$) --- \texttt{TabularMDP} raises on any violation.
+\item Follow the Gymnasium interface (\texttt{reset}, \texttt{step}, \texttt{observation\_space}, \texttt{action\_space}) so agents and environments are interchangeable.
+\item Version environments; a change in reward or dynamics is a new version, never a silent edit.
+\item Document every assumption about the state and why it is (approximately) Markov.
+\end{itemize}
+\subsection*{Production-level tasks}
+\begin{enumerate}[label=P\arabic*.]
+\item Implement \texttt{discounted\_returns} in \texttt{18\_Problem\_Sets/ps1} and pass the autograder. \btl{L3}
+\item Write a Gymnasium-compatible version of the recycling robot and three contract tests for it. \btl{L6}
+\item Review a classmate's traffic-signal MDP and list every assumption that could break the Markov property. \btl{L5}
+\end{enumerate}

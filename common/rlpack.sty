@@ -7,10 +7,9 @@
 
 \RequirePackage[a4paper,margin=2.2cm,headheight=30pt,headsep=14pt]{geometry}
 \RequirePackage{amsmath,amssymb}
-\RequirePackage[sc]{mathpazo}
+\RequirePackage{mathptmx}   % Times-style mathematics
 \RequirePackage[no-math]{fontspec}
-\setmainfont{TeX Gyre Pagella}
-\setsansfont{TeX Gyre Heros}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}\setsansfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Termes}}   % Times New Roman throughout (Termes = metric-identical clone)
 \setmonofont{DejaVu Sans Mono}[Scale=0.82]
 
 \RequirePackage{xcolor}
@@ -22,7 +21,7 @@
 \definecolor{teal}{HTML}{2A9D8F}
 \definecolor{crimson}{HTML}{B23A48}
 
-\RequirePackage{graphicx,booktabs,tabularx,array,multirow,longtable,enumitem}
+\RequirePackage{graphicx,booktabs,tabularx,array,multirow,longtable,enumitem,colortbl}
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
 \RequirePackage[most]{tcolorbox}
@@ -73,6 +72,25 @@
 \newtcolorbox{summarybox}[1][Unit summary]{rlbase,colback=navy,colupper=white,title={#1},coltitle=gold,colbacktitle=navy,fonttitle=\sffamily\bfseries\large}
 \newtcolorbox{infobox}[1][]{rlbase,colback=navylight!60,colframe=navy2,boxrule=.6pt,title={#1},coltitle=white,colbacktitle=navy2}
 \newtcolorbox{warnbox}[1][Common mistake]{rlbase,colback=crimson!6,borderline west={3pt}{0pt}{crimson},title={#1},coltitle=crimson,colbacktitle=crimson!6,attach title to upper={\ \ }}
+
+
+% ---- three-tier learning structure ----------------------------------------------
+\newtcolorbox{foundation}{rlbase,colback=navylight,colframe=navy,boxrule=.6pt,title={FOUNDATION LEVEL --- concepts, definitions, derivations, proofs (BTL L1--L2)},coltitle=white,colbacktitle=navy}
+\newtcolorbox{application}{rlbase,colback=goldlight,colframe=gold!80!black,boxrule=.6pt,title={APPLICATION LEVEL --- problem solving, modelling, experiments (BTL L3--L4)},coltitle=navy,colbacktitle=gold}
+\newtcolorbox{production}{rlbase,colback=crimson!5,colframe=crimson,boxrule=.6pt,title={PRODUCTION / DEVELOPMENT LEVEL --- tested, reproducible, deployable systems (BTL L5--L6)},coltitle=white,colbacktitle=crimson}
+% \tierbanner{FOUNDATION}{navy}{white}{subtitle}
+\newcommand{\tierbanner}[4]{\par\medskip
+ \begin{tcolorbox}[enhanced,colback=#2,colframe=#2,arc=2pt,left=10pt,right=10pt,top=6pt,bottom=6pt,before skip=10pt,after skip=8pt]
+ {\color{#3}\sffamily\bfseries\Large #1 LEVEL}\par\vspace{1pt}{\color{#3}\sffamily\small #4}
+ \end{tcolorbox}}
+\newcommand{\foundationlevel}{\tierbanner{FOUNDATION}{navy}{white}{concepts \textbullet\ definitions \textbullet\ derivations \textbullet\ proofs \textbullet\ BTL L1--L2}}
+\newcommand{\applicationlevel}{\tierbanner{APPLICATION}{gold}{navy}{case study \textbullet\ worked problems \textbullet\ lab \textbullet\ analysis \textbullet\ BTL L3--L4}}
+\newcommand{\productionlevel}{\tierbanner{PRODUCTION / DEVELOPMENT}{crimson}{white}{tested code \textbullet\ reproducibility \textbullet\ deployment \textbullet\ BTL L5--L6}}
+\newcommand{\tierroadmap}[3]{%
+ \begin{center}\small\begin{tabularx}{\textwidth}{@{}>{\columncolor{navy}\color{white}\raggedright\arraybackslash}X>{\columncolor{goldlight}\raggedright\arraybackslash}X>{\columncolor{crimson!8}\raggedright\arraybackslash}X@{}}
+ \textbf{\color{gold}Foundation} & \textbf{Application} & \textbf{\color{crimson}Production / Development}\\[2pt]
+ #1 & #2 & #3\\
+ \end{tabularx}\end{center}}
 
 % ---- code -----------------------------------------------------------------
 \lstdefinestyle{rl}{language=Python,basicstyle=\ttfamily\small,keywordstyle=\color{navy}\bfseries,

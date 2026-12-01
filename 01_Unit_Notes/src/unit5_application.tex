@@ -1,0 +1,16 @@
+\applicationlevel
+\section{Application: Learning and Evaluating from Logged Data}
+\begin{application}
+\textbf{Case study --- evaluating a new policy before launch.} An e-commerce site logged which offer it showed (behaviour policy $b$, with its probabilities) and whether the customer bought (reward 1/0). Management asks: \emph{what would the purchase rate be under a new policy $\pi$?} Running $\pi$ live is risky; off-policy evaluation answers from the logs.
+\end{application}
+\subsection{Worked application problems}
+\begin{example}[Off-policy estimate and effective sample size]
+Three logged one-step episodes: (1) $b=0.5$, $\pi=1$, $G=1$; (2) $b=0.25$, $\pi=0$, $G=0$; (3) $b=0.25$, $\pi=1$, $G=0$. Weights $w=(2,0,4)$.\\
+Ordinary IS $=(2\cdot1+0+4\cdot0)/3=0.67$; weighted IS $=2/6=0.33$.\\
+Effective sample size $=(\sum w)^2/\sum w^2=36/20=1.8$ of 3 episodes --- far too few to decide anything.
+\end{example}
+\begin{example}[Monte Carlo control from simulation]
+For Blackjack, Experiment 9 learned a policy with average return $-0.05$ against $-0.36$ for ``stick on 20/21'': a 31-point improvement per 100 hands, found without any model of the cards.
+\end{example}
+\subsection{Lab and analysis}
+Run Experiments 9--10. Then: (i) repeat the importance-sampling study with 1000 runs of 100 episodes and compare the spread of the two estimators; (ii) compute the effective sample size for the off-policy FrozenLake runs and relate it to the slow learning.

@@ -6,6 +6,10 @@
 \textbf{Unit outcomes.} The student can (i) estimate $v_\pi$ and $q_\pi$ from sample episodes; (ii) implement Monte Carlo control with exploring starts and with $\varepsilon$-soft policies; (iii) compute importance-sampling ratios and compare ordinary and weighted IS; (iv) implement off-policy MC control incrementally; (v) map RL methods to real-world applications.\\[3pt]
 \textbf{Lab link.} Experiments 9 and 10.
 \end{infobox}
+\subsection*{How this unit is organised}
+\tierroadmap{MC prediction and control, exploring starts, $\varepsilon$-soft policies, importance sampling, incremental and truncated-return methods.}{Off-policy evaluation of a new offer policy, effective sample size, Blackjack control, Experiments 9--10.}{\texttt{rlcourse.mc} code and tests, off-policy launch gate, propensity and uncertainty checklist, PS3 tasks.}
+\foundationlevel
+
 
 Monte Carlo (MC) methods learn value functions and optimal policies from \textbf{experience} --- sample sequences of states, actions and rewards --- without any model of the dynamics. They require only that experience be divided into episodes that eventually terminate, and they average \emph{complete} returns. Unlike DP they do not bootstrap: the estimate for one state does not build on the estimates of other states.
 
@@ -211,6 +215,9 @@ Science & Chip floor-planning, plasma control in tokamaks, matrix-multiplication
 In high-stakes applications, off-policy evaluation (this unit) lets us estimate a new policy's value from logged data \emph{before} deploying it. Reward mis-specification, distribution shift and unsafe exploration are the main risks; human oversight and conservative deployment are essential.
 \end{keyidea}
 
+\input{unit5_application}
+\input{unit5_production}
+
 \begin{summarybox}
 \begin{itemize}[leftmargin=12pt]
 \item MC methods average complete returns from sampled episodes: no model, no bootstrapping.
@@ -222,7 +229,7 @@ In high-stakes applications, off-policy evaluation (this unit) lets us estimate 
 \end{itemize}
 \end{summarybox}
 
-\section*{Review questions}
+\section*{Review questions (Foundation and Application)}
 \begin{enumerate}[label=\arabic*.]
 \item Compute first-visit and every-visit estimates for a given pair of episodes. \btl{L3}
 \item Why are action values, rather than state values, needed for model-free control? \btl{L2}

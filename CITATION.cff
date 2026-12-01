@@ -7,7 +7,6 @@ authors:
     given-names: Satyanarayana
     name-particle: "Dr."
     affiliation: "Department of Artificial Intelligence & Data Science, Sanjivani University, Kopargaon"
-    orcid: "https://orcid.org/0000-0001-8285-113X"
 repository-code: "https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning"
 date-released: "2026-12-01"
 keywords: [reinforcement learning, multi-armed bandits, markov decision process, dynamic programming, monte carlo methods, course pack, OBE]

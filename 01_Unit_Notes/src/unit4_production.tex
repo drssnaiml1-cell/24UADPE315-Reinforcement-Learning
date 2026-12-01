@@ -1,0 +1,32 @@
+\productionlevel
+\section{Production: Planning Services}
+\begin{production}
+\textbf{Goal.} Operations teams (inventory, maintenance, energy) run DP solvers nightly. The solver must converge, finish on time, and its policy must be validated in simulation before it reaches the floor.
+\end{production}
+\subsection{Reference implementation (\texttt{rlcourse/dp.py})}
+\lstinputlisting[firstline=52,lastline=76]{../../rlcourse/dp.py}
+\subsection{Tests (\texttt{tests/test\_rlcourse.py})}
+\lstinputlisting[firstline=47,lastline=62]{../../tests/test_rlcourse.py}
+\subsection{Deployment pipeline}
+\begin{center}\begin{tikzpicture}[node distance=5mm and 5mm,>={Stealth}]
+\node[pnav] (d) {Historical\\data};
+\node[pgold,right=of d] (m) {Estimate model\\$\hat p(s'|s,a),\hat r$};
+\node[pbox,right=of m] (s) {DP solver\\(PI / VI)};
+\node[pgold,right=of s] (v) {Simulation\\validation};
+\node[pnav,right=of v] (p) {Policy table\\to operations};
+\draw[->,thick] (d)--(m); \draw[->,thick] (m)--(s); \draw[->,thick] (s)--(v); \draw[->,thick] (v)--(p);
+\draw[->,thick,dashed] (p.south) -- ++(0,-0.5) -| node[pos=.25,below,lb]{monitor outcomes; re-estimate the model} (d.south);
+\end{tikzpicture}\end{center}
+\subsection{Engineering checklist}
+\begin{itemize}
+\item \textbf{Convergence guards:} a maximum number of sweeps and a clear error if exceeded.
+\item \textbf{Vectorise} the backup ($R+\gamma PV$) --- 10--100$\times$ faster than Python loops.
+\item \textbf{Validate by simulation:} Experiment 7 found Gymnasium's 100-step time limit only this way.
+\item \textbf{Model risk:} the policy is only as good as $\hat p$; re-estimate it as data arrives and compare the new policy with the old one before switching.
+\end{itemize}
+\subsection*{Production-level tasks}
+\begin{enumerate}[label=P\arabic*.]
+\item Implement \texttt{value\_iteration} and \texttt{policy\_iteration} in \texttt{18\_Problem\_Sets/ps2} and pass the autograder. \btl{L3}
+\item Write a vectorised value iteration and benchmark it against the loop version. \btl{L5}
+\item Design the nightly maintenance-planning job: inputs, outputs, checks and alerts. \btl{L6}
+\end{enumerate}

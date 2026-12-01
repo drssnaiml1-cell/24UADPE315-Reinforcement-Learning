@@ -1,0 +1,23 @@
+\productionlevel
+\section{Production: Reliable Policy Evaluation}
+\begin{production}
+\textbf{Goal.} Value estimates drive money and safety decisions, so the solver must be correct, numerically stable and fast enough --- and its answers must be checkable.
+\end{production}
+\subsection{Reference implementation (\texttt{rlcourse/dp.py})}
+\lstinputlisting[firstline=9,lastline=49]{../../rlcourse/dp.py}
+\subsection{Tests (\texttt{tests/test\_rlcourse.py})}
+\lstinputlisting[firstline=21,lastline=43]{../../tests/test_rlcourse.py}
+\subsection{Engineering checklist}
+\begin{itemize}
+\item \textbf{Two solvers, one answer:} keep both the exact (linear solve) and the iterative solver and test that they agree.
+\item \textbf{Scale:} matrix inversion is $O(|S|^3)$; beyond a few thousand states use iterative or sparse solvers.
+\item \textbf{Terminal states and tolerances} are explicit parameters, never hidden constants.
+\item \textbf{Deterministic tie-breaking} in \texttt{greedy} so that two runs produce the same policy.
+\item \textbf{Explainability:} report $q(s,a)$ for every action next to the chosen one, so a reviewer can see why it was chosen.
+\end{itemize}
+\subsection*{Production-level tasks}
+\begin{enumerate}[label=P\arabic*.]
+\item Implement \texttt{policy\_evaluation} in \texttt{18\_Problem\_Sets/ps2} and pass the autograder. \btl{L3}
+\item Add the CLV model as a test case with the values above. \btl{L6}
+\item Measure the run time of exact vs iterative evaluation for random MDPs of 100--3000 states and recommend a switch-over size. \btl{L5}
+\end{enumerate}
