@@ -1,0 +1,133 @@
+% One-page revision sheet + notation guide for 24UADPE315 (A4 landscape, Times New Roman)
+\documentclass[10pt]{extarticle}
+\usepackage[a4paper,landscape,margin=0.9cm,top=1.5cm,headheight=22pt,headsep=6pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{mathptmx}
+\usepackage[no-math]{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{xcolor,multicol,tabularx,booktabs,enumitem,graphicx,fancyhdr}
+\usepackage[most]{tcolorbox}
+\definecolor{navy}{HTML}{0B1F4B}\definecolor{gold}{HTML}{C9A227}\definecolor{goldlight}{HTML}{F6EED3}\definecolor{navylight}{HTML}{E8ECF5}\definecolor{crimson}{HTML}{B23A48}
+\setlength{\parindent}{0pt}\setlength{\parskip}{1pt}\setlength{\columnsep}{10pt}\setlength{\columnseprule}{0.4pt}\def\columnseprulecolor{\color{gold}}
+\setlist{nosep,leftmargin=10pt}
+\newcommand{\E}{\mathbb{E}}
+\newtcolorbox{cs}[2][navy]{enhanced,colback=white,colframe=#1,boxrule=.5pt,arc=1pt,left=3pt,right=3pt,top=1pt,bottom=1pt,
+  fonttitle=\bfseries\small,coltitle=white,colbacktitle=#1,title={#2},before skip=3pt,after skip=3pt,toptitle=0pt,bottomtitle=0pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\raisebox{-0.3\height}{\includegraphics[height=0.55cm]{sanjivani_logo.png}}\hspace{6pt}\textbf{\color{navy}24UADPE315 Reinforcement Learning --- Revision Cheat Sheet}}
+\fancyhead[R]{\small\color{navy}Course Professor: Dr S.\ Satyanarayana, Ph.D., PDF (AI), FARSC}
+\fancyfoot[C]{\scriptsize\color{navy!70}Sanjivani University \textbullet\ Dept.\ of AI \& DS \textbullet\ page \thepage}
+\renewcommand{\headrule}{{\color{gold}\hrule height .8pt}}
+\begin{document}\raggedright
+\begin{multicols}{3}
+\begin{cs}{UNIT I --- BANDITS (CO1)}
+$q_*(a)=\E[R_t\mid A_t=a]$\quad Greedy: $A_t=\arg\max_aQ_t(a)$\\
+$\varepsilon$-greedy: greedy w.p.\ $1-\varepsilon+\varepsilon/k$\\
+Incremental: $Q_{n+1}=Q_n+\tfrac1n(R_n-Q_n)$\\
+General: \emph{New} $\leftarrow$ \emph{Old} $+$ \emph{Step}$\,[$\emph{Target} $-$ \emph{Old}$]$\\
+Constant $\alpha$: $Q_{n+1}=(1-\alpha)^nQ_1+\sum_i\alpha(1-\alpha)^{n-i}R_i$\\
+Convergence: $\sum\alpha_n=\infty,\ \sum\alpha_n^2<\infty$ ($1/n$ \checkmark, const.\ $\times$)\\
+UCB: $A_t=\arg\max_a\big[Q_t(a)+c\sqrt{\ln t/N_t(a)}\big]$, $N=0\Rightarrow$ pick\\
+Gradient: $\pi(a)=e^{H(a)}/\sum_be^{H(b)}$\\
+$H(a)\mathrel{+}=\alpha(R-\bar R)(\mathbb 1_{a=A}-\pi(a))$\\
+Regret: $\mathcal R_T=Tq_*(a^*)-\sum_tR_t$
+\end{cs}
+\begin{cs}{UNIT II --- MDPs (CO2)}
+Trajectory $S_0,A_0,R_1,S_1,A_1,R_2,\dots$\\
+Dynamics $p(s',r|s,a)$, $\sum_{s',r}p=1$\\
+$p(s'|s,a)=\sum_rp(s',r|s,a)$;\ $r(s,a)=\sum_rr\sum_{s'}p(s',r|s,a)$\\
+Return $G_t=\sum_{k\ge0}\gamma^kR_{t+k+1}=R_{t+1}+\gamma G_{t+1}$\\
+Bound $|G_t|\le R_{\max}/(1-\gamma)$;\ horizon $\approx1/(1-\gamma)$\\
+Markov: $\Pr\{S_{t+1},R_{t+1}|S_t,A_t,\text{history}\}=\Pr\{\cdot|S_t,A_t\}$\\
+Episodic = continuing + absorbing state with $R=0$\\
+$q_\pi(s,a)=\E_\pi[G_t|S_t=s,A_t=a]$; incremental $Q\leftarrow Q+\alpha(G-Q)$
+\end{cs}
+\begin{cs}{UNIT III --- BELLMAN EQUATIONS (CO3)}
+$v_\pi(s)=\sum_a\pi(a|s)q_\pi(s,a)$\\
+$q_\pi(s,a)=\sum_{s',r}p\,[r+\gamma v_\pi(s')]$\\
+$v_\pi(s)=\sum_a\pi\sum_{s',r}p\,[r+\gamma v_\pi(s')]$\\
+Matrix: $v_\pi=(I-\gamma P_\pi)^{-1}r_\pi$, $O(|S|^3)$\\
+$v_*(s)=\max_a\sum_{s',r}p\,[r+\gamma v_*(s')]$\\
+$q_*(s,a)=\sum_{s',r}p\,[r+\gamma\max_{a'}q_*(s',a')]$\\
+$\pi_*(s)\in\arg\max_aq_*(s,a)$ (no model needed)\\
+$\pi\ge\pi'\iff v_\pi(s)\ge v_{\pi'}(s)\ \forall s$\\
+Contraction: $\|T^\pi u-T^\pi v\|_\infty\le\gamma\|u-v\|_\infty$
+\end{cs}
+\columnbreak
+\begin{cs}{UNIT IV --- DYNAMIC PROGRAMMING (CO4)}
+Policy evaluation: $v_{k+1}(s)=\sum_a\pi\sum p\,[r+\gamma v_k(s')]$\\
+Improvement theorem: $q_\pi(s,\pi'(s))\ge v_\pi(s)\ \forall s\Rightarrow v_{\pi'}\ge v_\pi$\\
+Greedy: $\pi'(s)=\arg\max_a\sum p\,[r+\gamma v_\pi(s')]$\\
+Policy iteration: $\pi_0\xrightarrow{E}v_{\pi_0}\xrightarrow{I}\pi_1\cdots\to\pi_*$ (finite)\\
+Value iteration: $v_{k+1}(s)=\max_a\sum p\,[r+\gamma v_k(s')]$\\
+Stop: $\|v_{k+1}-v_k\|<\varepsilon(1-\gamma)/2\gamma\Rightarrow\varepsilon$-optimal\\
+Asynchronous DP: any order, every state keeps updating\\
+GPI: evaluation $\leftrightarrow$ improvement; DP is poly$(|S|,|A|)$
+\end{cs}
+\begin{cs}{UNIT V --- MONTE CARLO (CO5)}
+First-visit MC: average $G$ after first visit; unbiased\\
+MC control: $Q\leftarrow$ avg $G$; $\pi(s)\leftarrow\arg\max_aQ(s,a)$ (ES or $\varepsilon$-soft)\\
+$\varepsilon$-soft: $\pi(a|s)\ge\varepsilon/|\mathcal A|$\\
+Ratio $\rho_{t:T-1}=\prod_{k=t}^{T-1}\pi(A_k|S_k)/b(A_k|S_k)$\\
+Ordinary IS: $\sum\rho G/n$ (unbiased, high var.)\\
+Weighted IS: $\sum\rho G/\sum\rho$ (biased, low var.)\\
+Incremental WIS: $C\mathrel{+}=W$; $Q\mathrel{+}=\tfrac WC(G-Q)$; $W\leftarrow W/b$\\
+Coverage: $\pi(a|s)>0\Rightarrow b(a|s)>0$\\
+ESS $=(\sum w)^2/\sum w^2$
+\end{cs}
+\begin{cs}[crimson]{BRIDGE --- TD LEARNING (optional)}
+TD(0): $V\leftarrow V+\alpha[R+\gamma V(S')-V]$\\
+SARSA: $Q\leftarrow Q+\alpha[R+\gamma Q(S',A')-Q]$ (on-policy)\\
+Q-learning: $Q\leftarrow Q+\alpha[R+\gamma\max_aQ(S',a)-Q]$ (off)
+\end{cs}
+\begin{cs}[gold!70!black]{WORKED NUMBERS TO REMEMBER}
+UCB $t{=}10,c{=}2$: $2.44,\,2.65,\,3.43$\ $\cdot$\ Gradient step: $\pi=(0.262,0.477,0.262)$\\
+Returns $\gamma{=}0.5$, $R=(-1,2,6,3,2)$: $G=(2,6,8,4,2)$\\
+5$\times$5 grid $v_\pi$ top row $3.3,8.8,4.4,5.3,1.5$;\ $v_*$: $22.0,24.4,22.0,19.4,17.5$\\
+4$\times$4 grid random: $-14,-20,-22$\ $\cdot$\ Gambler $v_*$: $0.16,0.40,0.64$\\
+IS: $\rho=8$, OIS $=4$, WIS $=1$
+\end{cs}
+\columnbreak
+\begin{cs}{NOTATION GUIDE}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}l@{\ }l@{}}
+$s,\,S_t$ & state; random state at time $t$\\
+$a,\,A_t$ & action; $\mathcal A(s)$ actions in $s$\\
+$r,\,R_t$ & reward; $R_{t+1}$ follows $A_t$\\
+$G_t$ & return from time $t$\\
+$\gamma$ & discount factor, $0\le\gamma\le1$\\
+$T$ & final time step of an episode\\
+$\pi(a|s)$ & policy (probability of $a$ in $s$)\\
+$b(a|s)$ & behaviour policy (off-policy)\\
+$p(s',r|s,a)$ & dynamics of the MDP\\
+$v_\pi,\ q_\pi$ & state / action value under $\pi$\\
+$v_*,\ q_*$ & optimal value functions\\
+$V,\ Q$ & estimates of $v$, $q$\\
+$Q_t(a)$ & bandit estimate of $q_*(a)$ at time $t$\\
+$N_t(a)$ & times action $a$ chosen before $t$\\
+$H_t(a)$ & preference (gradient bandit)\\
+$\bar R_t$ & average reward (baseline)\\
+$\alpha$ & step size;\ $\varepsilon$ exploration rate\\
+$c$ & UCB exploration constant\\
+$\theta$ & convergence threshold (DP)\\
+$\rho_{t:h}$ & importance-sampling ratio\\
+$\delta_t$ & TD error\\
+$\Delta$ & largest change in a sweep\\
+$\doteq$ & ``is defined as''
+\end{tabular}
+\end{cs}
+\begin{cs}{WHICH METHOD WHEN?}
+\begin{tabular}{@{}l@{\ }l@{}}
+One state, many actions & bandit (Unit I)\\
+Model known, small $|S|$ & DP: PI / VI (Unit IV)\\
+No model, episodes & Monte Carlo (Unit V)\\
+Learn from logs & off-policy MC / IS\\
+No model, step-by-step & TD, SARSA, Q-learning\\
+Huge state space & function approx.\ / deep RL
+\end{tabular}
+\end{cs}
+\begin{cs}[crimson]{PRODUCTION HABITS}
+Seed everything $\cdot$ $\ge5$ seeds with 95\% CIs $\cdot$ test against hand values $\cdot$ log propensities $\cdot$ check coverage $\cdot$ validate by simulation $\cdot$ guardrails before deployment
+\end{cs}
+\end{multicols}
+\end{document}

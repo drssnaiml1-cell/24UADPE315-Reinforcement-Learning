@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage{rlpack}
+\usepackage{amssymb}
+\setdoctype{Course Exit Survey}
+\newcommand{\bx}{$\square$}
+\begin{document}
+\thispagestyle{fancy}
+\begin{center}{\sffamily\bfseries\Large\color{navy}Course Exit Survey --- 24UADPE315 Reinforcement Learning}\\[2pt]
+{\small Department of AI \& DS, Sanjivani University \textbullet\ Course Professor: Dr S.\ Satyanarayana, Ph.D., PDF (AI), FARSC}\\[2pt]
+{\color{gold}\rule{\textwidth}{1pt}}\end{center}
+\textbf{Purpose.} This anonymous survey measures how well you believe you achieved each course outcome. Results feed the \emph{indirect} CO attainment (NBA/NAAC) and help improve the course. It takes about five minutes.\par
+Academic year: \rule{3cm}{.4pt}\quad Division / batch: \rule{3cm}{.4pt}\quad Date: \rule{3cm}{.4pt}
+\section*{Part A --- Course outcomes}
+Rate each statement: \textbf{1} strongly disagree \textbullet\ \textbf{2} disagree \textbullet\ \textbf{3} neutral \textbullet\ \textbf{4} agree \textbullet\ \textbf{5} strongly agree.
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}Xccccc@{}}\toprule
+\textbf{CO} & \textbf{After this course \dots} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5}\\\midrule
+COPE315.1 & I can explain RL primitives and solve multi-armed bandit problems. & \bx & \bx & \bx & \bx & \bx\\
+COPE315.2 & I can formulate a decision problem as a Markov decision process. & \bx & \bx & \bx & \bx & \bx\\
+COPE315.3 & I can derive and use value functions and Bellman equations. & \bx & \bx & \bx & \bx & \bx\\
+COPE315.4 & I can implement dynamic programming to find optimal policies. & \bx & \bx & \bx & \bx & \bx\\
+COPE315.5 & I can apply Monte Carlo methods, including off-policy evaluation. & \bx & \bx & \bx & \bx & \bx\\\bottomrule
+\end{tabularx}\end{center}
+\section*{Part B --- Course delivery}
+\begin{center}\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}Xccccc@{}}\toprule
+\textbf{Statement} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5}\\\midrule
+Unit notes and slides were clear and useful. & \bx & \bx & \bx & \bx & \bx\\
+The three levels (Foundation, Application, Production) helped me learn. & \bx & \bx & \bx & \bx & \bx\\
+Lab notebooks and demonstrations helped me understand the algorithms. & \bx & \bx & \bx & \bx & \bx\\
+Problem sets and the autograder gave useful feedback. & \bx & \bx & \bx & \bx & \bx\\
+Assessments were fair and matched the course outcomes. & \bx & \bx & \bx & \bx & \bx\\
+I feel more prepared for RL-related roles or projects. & \bx & \bx & \bx & \bx & \bx\\\bottomrule
+\end{tabularx}\end{center}
+\section*{Part C --- Comments}
+What helped you most? \hrulefill\par\vspace{4mm}\hrulefill\par\vspace{2mm}
+What should change next time? \hrulefill\par\vspace{4mm}\hrulefill
+\vfill
+{\footnotesize\textit{For the course coordinator:} enter the count of each rating per CO (Part A) in the \texttt{Exit Survey} sheet of \texttt{24UADPE315\_CO\_Attainment.xlsx}. The workbook converts the mean rating to an indirect attainment level (mean $\div5\times3$). The same questions can be set up as an online form; export the counts per rating.}
+\end{document}

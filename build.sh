@@ -34,18 +34,18 @@ echo "[3/6] Unit notes (01)"
 for f in 01_Unit_Notes/src/24UADPE315_Notes_*.tex; do latex 01_Unit_Notes/src "$(basename "$f")"; done
 mv -f 01_Unit_Notes/src/*.pdf 01_Unit_Notes/
 
-echo "[4/6] Other LaTeX documents (03, 04, 05, 07–13, docs)"
-for d in 03_Question_Bank 04_Projects 05_Lab_Manual 07_Interview_Preparation 08_Research_Ideas 09_Assignments 10_Career_Launchpad 11_Quizzes 12_Lesson_Plan 13_CIA_Papers docs; do
+echo "[4/6] Other LaTeX documents (03, 04, 05, 07–13, 20 cheat sheet, 21 exit survey, docs)"
+for d in 03_Question_Bank 04_Projects 05_Lab_Manual 07_Interview_Preparation 08_Research_Ideas 09_Assignments 10_Career_Launchpad 11_Quizzes 12_Lesson_Plan 13_CIA_Papers 20_Cheat_Sheet 21_CO_Attainment docs; do
   for f in "$d"/*.tex; do [[ -e "$f" ]] && latex "$d" "$(basename "$f")"; done
 done
 
-echo "[4b] Bridge & career modules (15, 16): TikZ diagrams -> PDF/PNG, then notes"
+echo "[4b] Problem sets (18), then modules 15, 16, 17 and Bridge Unit VI (19)"
 python3 tools/build_problem_sets.py
 for d in 18_Problem_Sets 18_Problem_Sets/solutions; do
   for f in "$d"/*.tex; do [[ -e "$f" ]] && latex "$d" "$(basename "$f")"; done
 done
 
-for d in 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path; do
+for d in 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path 19_Bridge_Unit_VI_TD_Learning; do
   for f in "$d"/src/diagrams/*.tex; do
     [[ -e "$f" ]] || continue
     (cd "$d/src/diagrams" && xelatex -interaction=nonstopmode -halt-on-error "$(basename "$f")" >/dev/null)
@@ -59,14 +59,19 @@ echo "[5/6] Syllabus (00) DOCX + PDF"
 node tools/build_syllabus.js
 (cd 00_Syllabus && soffice --headless --convert-to pdf 24UADPE315_Syllabus.docx >/dev/null)
 
-echo "[6/6] Presentations (02, 15, 16) PPTX + PDF"
+echo "[6/6] Presentations (02, 15, 16, 17, 19) PPTX + PDF"
 node tools/build_ppts.js
-for d in 02_Presentations 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path; do
-  (cd "$d" && for f in *.pptx; do soffice --headless --convert-to pdf "$f" >/dev/null; done)
+for d in 02_Presentations 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path 19_Bridge_Unit_VI_TD_Learning; do
+  (cd "$d" && for f in *.pptx; do zip -dq "$f" '*/' 2>/dev/null || true; soffice --headless --convert-to pdf "$f" >/dev/null; done)
 done
 
-echo "[7] README animations, tests and validation"
+echo "[7] CO attainment workbook, Classroom autograding, README graphics and animations"
+python3 tools/build_co_attainment.py      # open once in Excel/LibreOffice to refresh cached formula values
+python3 tools/build_classroom.py
 python3 tools/build_readme_svgs.py
+python3 tools/build_animations.py
+
+echo "[8] Tests and validation"
 python3 -m pytest -q
 python3 tools/validate.py || true
 echo "Done. CIA papers in 13_CIA_Papers/ are git-ignored: submit them to the HoD only."

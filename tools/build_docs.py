@@ -426,6 +426,72 @@ def cia():
         r"\textcolor{crimson}{\textbf{CONFIDENTIAL --- for HoD / Examination Cell only.}}", "\n".join(out))
 
 
+# ---------------------------------------------------------------- 13 extra model papers (private)
+EXTRA_ETA = {
+ "B": [(r"\textbf{(a)} Explain the exploration--exploitation dilemma with an example. \textbf{(b)} Arms have $(Q,N)=(1.0,8),(0.7,2),(0.9,5)$ at $t=15$; compute UCB scores for $c=1$ and select an arm. \textbf{(c)} Why can greedy action selection fail?", 1, "L2--L4", 12),
+       (r"\textbf{(a)} Define a finite MDP and the Markov property. \textbf{(b)} With $\gamma=0.8$ compute $G_0,\dots,G_3$ for rewards $2,0,-1,4$. \textbf{(c)} Formulate an inventory problem as an MDP.", 2, "L1--L6", 12),
+       (r"\textbf{(a)} Derive $v_\pi(s)=\sum_a\pi(a|s)\sum_{s',r}p(s',r|s,a)[r+\gamma v_\pi(s')]$. \textbf{(b)} Solve a two-state MDP of your choice exactly. \textbf{(c)} Why is greedy action selection w.r.t.\ $q_*$ optimal?", 3, "L3--L5", 12),
+       (r"\textbf{(a)} Compare policy iteration and value iteration. \textbf{(b)} Perform two value-iteration sweeps for the machine-maintenance MDP (run/repair). \textbf{(c)} Explain asynchronous DP.", 4, "L2--L4", 12),
+       (r"\textbf{(a)} Explain Monte Carlo ES. \textbf{(b)} Compute ordinary and weighted IS estimates for weights $(2,0,4)$ and returns $(1,0,0)$, and the effective sample size. \textbf{(c)} When is off-policy evaluation unsafe?", 5, "L2--L5", 12)],
+ "C": [(r"\textbf{(a)} Compare RL with supervised learning (any four points). \textbf{(b)} Derive the incremental update for sample averages. \textbf{(c)} Design an exploration strategy for a drifting recommendation problem.", 1, "L2--L6", 12),
+       (r"\textbf{(a)} Explain the unified notation for episodic and continuing tasks. \textbf{(b)} Show $|G_t|\le R_{\max}/(1-\gamma)$. \textbf{(c)} Is a single camera frame a Markov state for driving? Justify.", 2, "L2--L4", 12),
+       (r"\textbf{(a)} Write the Bellman optimality equations for $v_*$ and $q_*$. \textbf{(b)} Verify $v_*(\text{A})=24.4$ in the $5\times5$ gridworld. \textbf{(c)} Compute the lifetime value $v_A$ of the subscription example.", 3, "L1--L3", 12),
+       (r"\textbf{(a)} State and prove the policy improvement theorem. \textbf{(b)} Explain generalised policy iteration with a diagram. \textbf{(c)} Discuss the efficiency of DP.", 4, "L2--L5", 12),
+       (r"\textbf{(a)} Compute first-visit and every-visit estimates for two given episodes. \textbf{(b)} Write the off-policy MC control algorithm. \textbf{(c)} Explain discounting-aware importance sampling.", 5, "L2--L4", 12)],
+}
+EXTRA_KEYS = {
+ "B": [r"(b) $\ln15=2.708$: $1.0+0.582=1.58$; $0.7+1.164=1.86$; $0.9+0.736=1.64\Rightarrow$ arm 2.",
+       r"(b) $G_3=4$, $G_2=-1+3.2=2.2$, $G_1=0+1.76=1.76$, $G_0=2+1.408=3.408$.",
+       r"(b) Any correct two-equation solve. (c) $q_*$ already contains all future consequences.",
+       r"(b) Sweep 1: $(10,4)$; sweep 2: $(17.92,7.6)$; converged $v_*=(77.12,64.41)$, repair when worn.",
+       r"(b) OIS $0.67$, WIS $0.33$, ESS $=36/20=1.8$. (c) Coverage violated, low ESS, confounding."],
+ "C": [r"(b) $Q_{n+1}=\frac1n(R_n+(n-1)Q_n)=Q_n+\frac1n(R_n-Q_n)$.",
+       r"(b) $|G_t|\le\sum_k\gamma^kR_{\max}=R_{\max}/(1-\gamma)$. (c) No --- velocities are missing; stack frames.",
+       r"(b) $10+0.9\times16.0=24.4$. (c) $v_A\approx36.67$, $v_D\approx19.82$.",
+       r"(a) As in Unit IV notes; (c) polynomial in $|S|,|A|$ vs $|A|^{|S|}$ policies.",
+       r"(a) Use the method of the notes; check by \texttt{rlcourse.mc}."],
+}
+MOCK = {
+ 1: ("Mock CIA-1", r"Unit I, Unit II and first half of Unit III", [
+   ("A", "Answer all (Remember \& Understand)", [(r"Define reward, value function and policy, and state how they differ.", 1, "L1", 4), (r"State the reward hypothesis and give an example of a badly designed reward.", 2, "L2", 4)]),
+   ("B", "Answer all (Apply \& Analyse)", [(r"$\varepsilon$-greedy with $\varepsilon=0.2$ and 5 arms: give the probability of selecting the greedy arm and each other arm. Then perform three sample-average updates for rewards $3,1,2$ on one arm.", 1, "L3", 6),
+      (r"For $\gamma=0.9$ and rewards $1,2,3$ then termination, compute all returns; then compute $G_0$ for $R_1=1$ followed by infinite $+1$ rewards.", 2, "L3", 6),
+      (r"Write $v_\pi$ in terms of $q_\pi$ and $q_\pi$ in terms of $v_\pi$; draw both backup diagrams.", 3, "L3", 5)])]),
+ 2: ("Mock CIA-2", r"Second half of Unit III, Unit IV and Unit V", [
+   ("A", "Answer all (Remember \& Understand)", [(r"Distinguish prediction and control; name the DP algorithm for each.", 4, "L2", 4), (r"Define target policy, behaviour policy and coverage.", 5, "L1", 4)]),
+   ("B", "Answer all (Apply \& Analyse)", [(r"Show that greedy action selection w.r.t.\ $v_*$ is optimal, using the gridworld cell next to A as an example.", 3, "L3", 5),
+      (r"Perform two sweeps of value iteration for the machine-maintenance MDP and state the greedy policy after each sweep.", 4, "L3", 6),
+      (r"Compute first-visit MC estimates for the episodes $A\xrightarrow{1}B\xrightarrow{2}$T and $B\xrightarrow{0}A\xrightarrow{3}$T ($\gamma=1$).", 5, "L3", 6)])]),
+}
+MOCK_KEYS = {1: [r"Policy: behaviour; reward: immediate goal signal; value: expected long-run reward.", r"Any sound example (e.g.\ rewarding captures in chess).",
+                 r"Greedy $0.8+0.04=0.84$, each other arm $0.04$. Updates: $3$, $2$, $2$.", r"$G_2=3$, $G_1=2+2.7=4.7$, $G_0=1+4.23=5.23$; infinite: $1/(1-0.9)=10$.", r"As in the Unit III notes."],
+             2: [r"Prediction: iterative policy evaluation; control: policy/value iteration.", r"As in Unit V notes.", r"$0.9\times24.4=21.96\approx22.0=v_*$.",
+                 r"Sweep 1 $v_1=(10,4)$, greedy w.r.t.\ $v_1$: run in W ($7.6>4$); sweep 2 $v_2=(17.92,7.6)$, greedy w.r.t.\ $v_2$: repair in W ($11.13>10.84$), run in G.",
+                 r"Episode 1: $G=(3,2)$ for $(A,B)$; episode 2: $G=(3,3)$ for $(B,A)$. $V(A)=(3+3)/2=3$, $V(B)=(2+3)/2=2.5$."]}
+
+
+def extra_papers():
+    for set_id, qs in EXTRA_ETA.items():
+        out = [r"\begin{tabular}{@{}ll@{\hspace{2cm}}ll@{}}\textbf{Max.\ marks:} & 60 (scaled to 30) & \textbf{Duration:} & 2.5 hours\\\end{tabular}\par\medskip",
+               r"\textit{Answer all five questions. Each carries 12 marks and corresponds to one unit.}",
+               r"\begin{longtable}{@{}p{0.6cm}p{11.4cm}ccc@{}}\toprule Q & Question & CO & BTL & M\\\midrule "]
+        out += [rf"{i} & {q} & CO{co} & {b} & {m}\\" for i, (q, co, b, m) in enumerate(qs, 1)]
+        out += [r"\bottomrule\end{longtable}\section*{Key points for evaluation}\begin{enumerate}"] + [rf"\item {k}" for k in EXTRA_KEYS[set_id]] + [r"\end{enumerate}"]
+        doc("13_CIA_Papers", f"ETA_Model_Paper_Set{set_id}", "Model End-Semester Paper --- CONFIDENTIAL", f"Model End-Semester Paper (Set {set_id})",
+            "End Theory Assessment (60 marks, scaled to 30) with key points", r"\textcolor{crimson}{\textbf{CONFIDENTIAL --- for HoD / Examination Cell only.}}", "\n".join(out))
+    for n, (ttl, units, secs) in MOCK.items():
+        out = [r"\begin{tabular}{@{}ll@{\hspace{2cm}}ll@{}}\textbf{Max.\ marks:} & 25 & \textbf{Duration:} & 1 hour\\ \textbf{Coverage:} & " + units + r" & & \\\end{tabular}\par\medskip"]
+        q = 0
+        for s, head, items in secs:
+            out.append(rf"\section*{{Section {s} --- {head}}}\begin{{longtable}}{{@{{}}p{{0.6cm}}p{{11.4cm}}ccc@{{}}}}\toprule Q & Question & CO & BTL & M\\\midrule ")
+            for text, co, b, m in items:
+                q += 1; out.append(rf"{q} & {text} & CO{co} & {b} & {m}\\")
+            out.append(r"\bottomrule\end{longtable}")
+        out += [r"\section*{Answer key}\begin{enumerate}"] + [rf"\item {k}" for k in MOCK_KEYS[n]] + [r"\end{enumerate}"]
+        doc("13_CIA_Papers", f"Mock_CIA{n}_Paper_Key", "Mock CIA --- CONFIDENTIAL", ttl, "Practice paper with answer key (25 marks)",
+            r"\textcolor{crimson}{\textbf{CONFIDENTIAL --- for HoD / course professor.}}", "\n".join(out))
+
+
 # ---------------------------------------------------------------- 05 Lab manual
 def lab_manual():
     import nbformat
@@ -466,6 +532,6 @@ def lab_manual():
 
 
 if __name__ == "__main__":
-    n = question_bank(); quizzes(); assignments(); lesson_plan(); projects(); interview(); research(); career(); cia()
+    n = question_bank(); quizzes(); assignments(); lesson_plan(); projects(); interview(); research(); career(); cia(); extra_papers()
     import build_labmanual; build_labmanual.build()   # department lab-manual format (Times New Roman)
     print(f"Generated LaTeX sources (question bank: {n} questions).")

@@ -1,0 +1,154 @@
+{
+  "tests": [
+    {
+      "name": "PS1 \u00b7 sample average update",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps1/test_ps1.py::test_sample_average_update_5pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 5
+    },
+    {
+      "name": "PS1 \u00b7 update does not mutate inputs",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps1/test_ps1.py::test_update_does_not_mutate_inputs_2pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 2
+    },
+    {
+      "name": "PS1 \u00b7 epsilon zero is greedy with random ties",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps1/test_ps1.py::test_epsilon_zero_is_greedy_with_random_ties_6pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 6
+    },
+    {
+      "name": "PS1 \u00b7 epsilon one is uniform",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps1/test_ps1.py::test_epsilon_one_is_uniform_5pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 5
+    },
+    {
+      "name": "PS1 \u00b7 ucb worked example",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps1/test_ps1.py::test_ucb_worked_example_4pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 4
+    },
+    {
+      "name": "PS1 \u00b7 ucb tries untried arm first",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps1/test_ps1.py::test_ucb_tries_untried_arm_first_3pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 3
+    },
+    {
+      "name": "PS1 \u00b7 discounted returns",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps1/test_ps1.py::test_discounted_returns_5pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 5
+    },
+    {
+      "name": "PS2 \u00b7 policy evaluation 5x5 random",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps2/test_ps2.py::test_policy_evaluation_5x5_random_10pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 10
+    },
+    {
+      "name": "PS2 \u00b7 value iteration 5x5",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps2/test_ps2.py::test_value_iteration_5x5_10pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 10
+    },
+    {
+      "name": "PS2 \u00b7 policy iteration agrees",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps2/test_ps2.py::test_policy_iteration_agrees_10pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 10
+    },
+    {
+      "name": "PS3 \u00b7 first visit mc",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps3/test_ps3.py::test_first_visit_mc_8pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 8
+    },
+    {
+      "name": "PS3 \u00b7 first visit mc discounted",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps3/test_ps3.py::test_first_visit_mc_discounted_4pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 4
+    },
+    {
+      "name": "PS3 \u00b7 importance ratio",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps3/test_ps3.py::test_importance_ratio_6pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 6
+    },
+    {
+      "name": "PS3 \u00b7 weighted is",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps3/test_ps3.py::test_weighted_is_6pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 6
+    },
+    {
+      "name": "PS3 \u00b7 incremental wis matches batch",
+      "setup": "pip install -q numpy pytest",
+      "run": "PS_STRICT=1 python -m pytest -q 18_Problem_Sets/ps3/test_ps3.py::test_incremental_wis_matches_batch_6pts",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 5,
+      "points": 6
+    }
+  ]
+}

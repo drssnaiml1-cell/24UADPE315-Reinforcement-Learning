@@ -123,3 +123,23 @@ def test_mean_ci_brackets_mean_and_needs_two_seeds():
 
 def test_interquartile_mean_ignores_outliers():
     assert stats.interquartile_mean([0, 1, 1, 1, 1, 100, 1, 1]) == pytest.approx(1.0)
+
+
+# ---------------------------------------------------------------- Bridge (Unit VI preview): TD learning
+from rlcourse import td  # noqa: E402
+
+
+def test_td0_random_walk_converges_to_true_values():
+    v = np.mean([td.td0_prediction(td.RandomWalk(), 500, alpha=0.05, seed=s) for s in range(5)], axis=0)
+    assert np.abs(v - td.RandomWalk.true_values).max() < 0.06
+
+
+def test_q_learning_finds_optimal_cliff_path():
+    Q, _ = td.control(td.CliffWalking(), "q", episodes=500, seed=0)
+    assert td.greedy_return(td.CliffWalking(), Q) == -13
+
+
+def test_sarsa_learns_safer_path_than_q_learning():
+    Q, _ = td.control(td.CliffWalking(), "sarsa", episodes=500, seed=0)
+    r = td.greedy_return(td.CliffWalking(), Q)
+    assert -30 < r < -13          # reaches the goal, but by a longer, safer route

@@ -2,6 +2,7 @@
 
 * Students: implement the functions in psN/*_agents.py and run  `python -m pytest 18_Problem_Sets/psN`.
   Functions still raising NotImplementedError are reported as SKIPPED, not failed.
+* Grading (GitHub Classroom): `PS_STRICT=1` turns "not implemented" into a failure.
 * Staff / CI: `PS_REFERENCE=1 python -m pytest 18_Problem_Sets` runs the same tests against
   reference adapters built on the rlcourse package, proving that every test is correct.
 """
@@ -68,5 +69,7 @@ def run():
         try:
             return fn(*args, **kwargs)
         except NotImplementedError:
+            if os.environ.get("PS_STRICT") == "1":          # grading mode: unfinished work earns no points
+                pytest.fail(f"{fn.__name__} not implemented")
             pytest.skip(f"{fn.__name__} not implemented yet")
     return _run

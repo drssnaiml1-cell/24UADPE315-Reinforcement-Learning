@@ -210,4 +210,78 @@ for u, (ttl, co, fd, ap, pr) in UNITS.items():
         f"{ttl}: Foundation, Application, Production/Development"))
 
 
+# ---------------------------------------------------------------- stats strip (README header)
+F = "Times New Roman, Times, serif"
+STATS = [("5", "Units"), ("45", "Contact hours"), ("11", "Lab experiments"), ("100", "BTL questions"),
+         ("50", "Quiz MCQs"), ("3", "Problem sets"), ("90", "Autograded points"), ("8", "Projects"), ("12", "Research ideas")]
+w, gap = 124, 9
+cells = []
+for i, (num, lab) in enumerate(STATS):
+    x = 12 + i * (w + gap)
+    cells.append(f"""<g class="c" style="animation-delay:{i * 0.15:.2f}s">
+  <rect x="{x}" y="12" width="{w}" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
+  <text x="{x + w / 2}" y="68" text-anchor="middle" font-family="{F}" font-size="40" font-weight="bold" fill="#C9A227">{num}</text>
+  <text x="{x + w / 2}" y="96" text-anchor="middle" font-family="{F}" font-size="15" fill="#FFFFFF">{lab}</text>
+</g>""")
+(OUT / "stats_animated.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="130" viewBox="0 0 1220 130">
+<style>
+ .c {{ animation: pop .7s cubic-bezier(.2,.9,.3,1.3) backwards; transform-box: fill-box; transform-origin: center; }}
+ @keyframes pop {{ from {{ opacity: 0; transform: scale(.6) translateY(20px); }} to {{ opacity: 1; transform: scale(1) translateY(0); }} }}
+</style>
+{"".join(cells)}
+</svg>""")
+
+# ---------------------------------------------------------------- end-of-course skill outcome
+STOPS = [("I", "Bandits"), ("II", "MDPs"), ("III", "Bellman"), ("IV", "Dynamic Prog."), ("V", "Monte Carlo"), ("VI*", "TD bridge")]
+xs = [110 + i * 170 for i in range(len(STOPS))]
+path = "M70 205 " + " ".join(f"L{x} 205" for x in xs) + " L1130 205"
+nodes = "".join(f"""<g class="in" style="animation-delay:{0.3 + i * 0.3:.2f}s"><circle class="pulse" style="animation-delay:{i * 0.4:.1f}s" cx="{x}" cy="205" r="34" fill="#0B1F4B" stroke="#C9A227" stroke-width="3"/>
+<text x="{x}" y="214" text-anchor="middle" font-family="{F}" font-size="22" font-weight="bold" fill="#C9A227">{u}</text>
+<text x="{x}" y="262" text-anchor="middle" font-family="{F}" font-size="16" fill="#FFFFFF">{n}</text></g>""" for i, (x, (u, n)) in enumerate(zip(xs, STOPS)))
+BARS = [("Model a decision problem as an MDP (states, actions, rewards, γ)", 92),
+        ("Balance exploration and exploitation (ε-greedy, UCB, gradient bandits)", 88),
+        ("Derive and solve Bellman equations by hand and in code", 85),
+        ("Plan with policy / value iteration and judge convergence", 90),
+        ("Learn from episodes with Monte Carlo; evaluate policies off-policy", 82),
+        ("Ship tested, seeded, reproducible RL code with confidence intervals", 86)]
+bars = "".join(f"""<g class="in" style="animation-delay:{2.4 + i * 0.25:.2f}s">
+<text x="60" y="{352 + i * 52}" font-family="{F}" font-size="17" fill="#FFFFFF">{lab}</text>
+<rect x="640" y="{336 + i * 52}" width="440" height="20" rx="10" fill="#FFFFFF" fill-opacity=".12"/>
+<rect class="grow" style="animation-delay:{2.6 + i * 0.25:.2f}s" x="640" y="{336 + i * 52}" width="{4.4 * v:.0f}" height="20" rx="10" fill="url(#bar)"/>
+<text x="1094" y="{352 + i * 52}" font-family="{F}" font-size="16" font-weight="bold" fill="#C9A227">{v}%</text></g>""" for i, (lab, v) in enumerate(BARS))
+(OUT / "skill_outcome_animated.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="690" viewBox="0 0 1200 690">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1F4B"/><stop offset="1" stop-color="#1F3A7A"/></linearGradient>
+ <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9A227"/><stop offset="1" stop-color="#F6EBC8"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#F6EBC8" stop-opacity=".9"/><stop offset="1" stop-color="#C9A227" stop-opacity="0"/></radialGradient>
+</defs>
+<style>
+ .in {{ animation: in .8s ease-out backwards; }}
+ @keyframes in {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: none; }} }}
+ .grow {{ transform-box: fill-box; transform-origin: left center; animation: grow 1.6s cubic-bezier(.2,.8,.2,1) backwards; }}
+ @keyframes grow {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+ .pulse {{ transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-in-out infinite; }}
+ @keyframes pulse {{ 0%,100% {{ transform: scale(1); }} 50% {{ transform: scale(1.12); }} }}
+ .trophy {{ transform-box: fill-box; transform-origin: center bottom; animation: bounce 2.4s ease-in-out infinite; }}
+ @keyframes bounce {{ 0%,100% {{ transform: translateY(0); }} 50% {{ transform: translateY(-6px); }} }}
+</style>
+<rect width="1200" height="690" rx="18" fill="url(#bg)"/>
+<g class="in"><rect x="30" y="24" width="200" height="62" rx="9" fill="#FFFFFF" stroke="#C9A227" stroke-width="2.5"/>
+<image x="38" y="31" width="184" height="48" xlink:href="data:image/png;base64,{LOGO}"/>
+<text x="252" y="52" font-family="{F}" font-size="30" font-weight="bold" fill="#FFFFFF">End-of-Course Skill Outcome</text>
+<text x="252" y="80" font-family="{F}" font-size="17" fill="#C9A227">24UADPE315 Reinforcement Learning · from the bandit problem to job-ready RL engineer</text></g>
+<path d="{path}" stroke="#C9A227" stroke-width="4" stroke-dasharray="10 8" fill="none" opacity=".7"/>
+<circle r="9" fill="url(#glow)"><animateMotion dur="6s" repeatCount="indefinite" path="{path}"/></circle>
+<circle r="4" fill="#FFFFFF"><animateMotion dur="6s" repeatCount="indefinite" path="{path}"/></circle>
+{nodes}
+<g class="in" style="animation-delay:2.1s"><g class="trophy"><circle cx="1130" cy="205" r="40" fill="#C9A227"/>
+<text x="1130" y="217" text-anchor="middle" font-family="{F}" font-size="34" fill="#0B1F4B">🏆</text></g>
+<text x="1130" y="268" text-anchor="middle" font-family="{F}" font-size="16" font-weight="bold" fill="#C9A227">Job-ready</text></g>
+<text x="60" y="312" font-family="{F}" font-size="19" font-weight="bold" fill="#C9A227">Target competency at course exit (measured through CO attainment)</text>
+{bars}
+<text x="60" y="668" font-family="{F}" font-size="14" fill="#C8D2E8">* Unit VI (TD learning) is an optional bridge beyond the syllabus.</text>
+</svg>""")
+print("wrote stats and skill-outcome SVGs")
+
+
 print("wrote banner, course professor, three-layer and 5 unit diagrams to", OUT)

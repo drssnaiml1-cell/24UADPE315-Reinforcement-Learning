@@ -4,6 +4,13 @@ import sys, re, pathlib
 import nbformat
 from nbclient import NotebookClient
 
+REPO = "drssnaiml1-cell/24UADPE315-Reinforcement-Learning"
+SETUP = """# Setup: runs only on Google Colab (installs Gymnasium and the course package `rlcourse`)
+import sys, subprocess
+if "google.colab" in sys.modules:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gymnasium",
+                    "git+https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning"], check=True)"""
+
 
 def convert(path):
     text = pathlib.Path(path).read_text()
@@ -15,6 +22,10 @@ def convert(path):
             cells.append(nbformat.v4.new_markdown_cell(md))
         else:
             cells.append(nbformat.v4.new_code_cell(body.strip("\n")))
+    url = f"https://colab.research.google.com/github/{REPO}/blob/main/06_Notebooks/{pathlib.Path(path).stem}.ipynb"
+    badge = nbformat.v4.new_markdown_cell(f"[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)]({url})")
+    setup = nbformat.v4.new_code_cell(SETUP)
+    cells = [badge, setup] + cells
     nb = nbformat.v4.new_notebook(cells=cells)
     nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
     return nb

@@ -1,0 +1,11 @@
+{
+  "title": "24UADPE315 Reinforcement Learning — OBE Course Pack (Sanjivani University)",
+  "upload_type": "lesson",
+  "description": "Complete outcome-based course pack for 24UADPE315 Reinforcement Learning (B.Tech AI & DS, Sanjivani University, Kopargaon): syllabus, three-tier unit notes and slides, BTL question bank, lab manual, executed notebooks, problem sets with autograder, quizzes, assignments, projects, cheat sheet, CO attainment workbook, interactive demos and the rlcourse reference package.",
+  "creators": [
+    {"name": "Sanakkayala, Satyanarayana", "affiliation": "Department of Artificial Intelligence & Data Science, Sanjivani University, Kopargaon, India"}
+  ],
+  "keywords": ["reinforcement learning", "outcome-based education", "course pack", "Markov decision process", "dynamic programming", "Monte Carlo methods", "bandits"],
+  "language": "eng",
+  "version": "1.0.0"
+}

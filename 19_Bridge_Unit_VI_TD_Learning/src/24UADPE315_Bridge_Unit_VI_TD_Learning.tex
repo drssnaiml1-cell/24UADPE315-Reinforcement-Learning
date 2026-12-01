@@ -1,0 +1,106 @@
+\documentclass[11pt,oneside]{report}
+\usepackage{rlpack}
+\setdoctype{Bridge Unit VI (beyond syllabus)}
+\graphicspath{{../../06_Notebooks/figures/}}
+\setcounter{chapter}{5}
+\begin{document}
+\rltitlepage{Bridge Unit VI}{Temporal-Difference Learning: TD(0), SARSA and Q-learning}{Optional enrichment beyond the prescribed syllabus \textbullet\ builds on COPE315.4 and COPE315.5 \textbullet\ Experiment 11}
+\tableofcontents\clearpage
+\chapter{Temporal-Difference Learning (Bridge)}
+\begin{infobox}[Why this bridge unit?]
+The prescribed syllabus ends with Monte Carlo methods. Almost every next step --- deep Q-networks, actor--critic methods, RL from human feedback, and most interview questions --- starts from \emph{temporal-difference} (TD) learning. This short unit is \textbf{optional enrichment}: it is not examined in CIA or the end-semester paper, and is offered for self-learning, projects and placement preparation.
+\end{infobox}
+\subsection*{How this unit is organised}
+\tierroadmap{TD error, bootstrapping, TD(0) prediction, SARSA, Q-learning, on- vs off-policy; MC vs TD vs DP.}{Random-walk prediction and Cliff-Walking control case studies; updates by hand; Experiment 11.}{\texttt{rlcourse.td} code and tests, debugging and stability checklist, path to deep RL.}
+\foundationlevel
+\section{TD prediction}
+Monte Carlo waits until the end of an episode and updates towards the return $G_t$. DP updates towards $R_{t+1}+\gamma v(S_{t+1})$ using a model. TD learning combines the two: it learns from sampled experience like MC, and \emph{bootstraps} from the current estimate of the next state like DP:
+\[ V(S_t)\leftarrow V(S_t)+\alpha\big[\underbrace{R_{t+1}+\gamma V(S_{t+1})}_{\text{TD target}}-V(S_t)\big],\qquad \delta_t=R_{t+1}+\gamma V(S_{t+1})-V(S_t). \]
+\begin{keyidea}[MC vs TD vs DP]
+\begin{tabular}{@{}lccc@{}}
+ & Needs a model? & Bootstraps? & Updates\\
+DP & yes & yes & expected, every state\\
+MC & no & no & sampled, end of episode\\
+TD & no & yes & sampled, every step\\
+\end{tabular}\par
+TD targets have lower variance than MC returns (one random reward instead of many) but are biased while $V$ is wrong; in practice TD usually learns faster.
+\end{keyidea}
+\section{TD control: SARSA and Q-learning}
+\begin{definition}[SARSA --- on-policy TD control]
+$Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\big[R_{t+1}+\gamma Q(S_{t+1},A_{t+1})-Q(S_t,A_t)\big]$, where $A_{t+1}$ is chosen by the same $\varepsilon$-greedy policy that is being learned.
+\end{definition}
+\begin{definition}[Q-learning --- off-policy TD control]
+$Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\big[R_{t+1}+\gamma\max_aQ(S_{t+1},a)-Q(S_t,A_t)\big]$. The target uses the greedy action whatever the agent actually does next, so Q-learning learns $q_*$ directly while behaving $\varepsilon$-greedily.
+\end{definition}
+Both are generalised policy iteration: evaluation and improvement are interleaved at every single step.
+\begin{algorithm}[h]\caption{Q-learning (off-policy TD control)}
+\begin{algorithmic}[1]
+\State Initialise $Q(s,a)$ arbitrarily, $Q(\text{terminal},\cdot)=0$
+\For{each episode}
+  \State $S\gets$ start state
+  \Repeat
+    \State choose $A$ from $S$ by $\varepsilon$-greedy w.r.t.\ $Q$; take $A$, observe $R,S'$
+    \State $Q(S,A)\gets Q(S,A)+\alpha[R+\gamma\max_aQ(S',a)-Q(S,A)]$;\quad $S\gets S'$
+  \Until{$S$ is terminal}
+\EndFor
+\end{algorithmic}\end{algorithm}
+
+\applicationlevel
+\section{Application: Random Walk and Cliff Walking}
+\begin{application}
+\textbf{Prediction case.} Five states A--E between two terminals; start in C; reward $+1$ only at the right end. True values are $1/6,\dots,5/6$.\par
+\textbf{Control case.} Cliff Walking: a $4\times12$ grid; every step costs $-1$; stepping into the cliff costs $-100$ and sends the agent back to start. Which method learns the better route, and which earns more while learning?
+\end{application}
+\begin{example}[TD(0) update by hand]
+$V(E)=0.4$, $\alpha=0.1$, the agent moves from E to the right terminal and receives $R=1$: $V(E)\leftarrow0.4+0.1(1+0-0.4)=0.46$.
+\end{example}
+\begin{example}[Q-learning vs SARSA update by hand]
+$Q(s,a)=-5$, $R=-1$, $\alpha=0.5$, $\gamma=1$, $\max_{a'}Q(s',a')=-3$, and the next action actually chosen has $Q(s',a')=-6$.\\
+Q-learning: $-5+0.5(-1-3+5)=-4.5$.\quad SARSA: $-5+0.5(-1-6+5)=-6$.
+\end{example}
+\begin{figure}[h]\centering
+\includegraphics[width=.75\textwidth]{exp11_random_walk.png}
+\caption{Experiment 11: TD(0) reaches low error sooner than constant-$\alpha$ MC on the random walk.}\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=.75\textwidth]{exp11_cliff_rewards.png}\\[4pt]
+\includegraphics[width=.75\textwidth]{exp11_cliff_policies.png}
+\caption{Experiment 11: Q-learning learns the optimal edge path (greedy return $-13$) but falls more often while exploring; SARSA learns a safer path and earns more during learning.}\end{figure}
+
+\productionlevel
+\section{Production: From Tabular TD to Deep RL}
+\begin{production}
+\textbf{Goal.} Make TD agents reproducible and debuggable --- the same habits carry over directly to DQN and PPO.
+\end{production}
+\subsection{Reference implementation (\texttt{rlcourse/td.py})}
+\lstinputlisting[firstline=65,lastline=88]{../../rlcourse/td.py}
+\subsection{Tests (\texttt{tests/test\_rlcourse.py})}
+Three tests pin the behaviour: TD(0) converges to $1/6,\dots,5/6$ on the random walk; Q-learning's greedy return on Cliff Walking is exactly $-13$; SARSA reaches the goal by a longer, safer route.
+\subsection{Engineering checklist}
+\begin{itemize}
+\item \textbf{Terminal handling:} the target is just $R$ at a terminal state --- the most common TD bug is bootstrapping from a terminal state.
+\item \textbf{Report both curves:} online reward while learning \emph{and} the greedy policy's return; they answer different questions (Cliff Walking shows why).
+\item \textbf{Seeds and confidence intervals:} at least five seeds; plot the mean with a band.
+\item \textbf{Step sizes and exploration schedules} are hyper-parameters --- log them with every run.
+\item \textbf{Next step:} replace the table $Q(s,a)$ by a neural network $Q_\theta(s,a)$ with a replay buffer and target network --- that is DQN.
+\end{itemize}
+\subsection*{Production-level tasks}
+\begin{enumerate}[label=P\arabic*.]
+\item Add Expected SARSA to \texttt{rlcourse.td} with a test, and compare it with SARSA and Q-learning on Cliff Walking. \btl{L6}
+\item Re-run Experiment 11 with $\varepsilon$ decaying to 0 and explain why SARSA and Q-learning then converge to the same path. \btl{L5}
+\end{enumerate}
+\begin{summarybox}[Bridge unit summary]
+\begin{itemize}[leftmargin=12pt]
+\item TD learns from every step by bootstrapping: $V\leftarrow V+\alpha[R+\gamma V(S')-V]$.
+\item SARSA (on-policy) uses the next action actually taken; Q-learning (off-policy) uses the greedy one.
+\item On Cliff Walking, Q-learning finds the optimal edge path; SARSA finds a safer path and performs better while exploring.
+\item Next: function approximation, DQN and policy gradients.
+\end{itemize}
+\end{summarybox}
+\section*{Review questions}
+\begin{enumerate}[label=\arabic*.]
+\item Write the TD(0), SARSA and Q-learning updates and identify the target in each. \btl{L1}
+\item Why does TD usually have lower variance than Monte Carlo? \btl{L2}
+\item Perform one SARSA and one Q-learning update for given values. \btl{L3}
+\item Explain the Cliff Walking result in terms of on- and off-policy learning. \btl{L4}
+\end{enumerate}
+\end{document}
