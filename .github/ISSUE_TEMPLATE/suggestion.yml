@@ -1,0 +1,22 @@
+name: "💡 Suggestion"
+description: A new example, exercise, experiment, figure or explanation
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: unit
+    attributes:
+      label: Unit
+      options: ["Unit I – Primitives & bandits", "Unit II – MDPs", "Unit III – Bellman equations", "Unit IV – Dynamic programming", "Unit V – Monte Carlo", "Bridge Unit VI – TD learning", "Whole course"]
+    validations: { required: true }
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Level
+      options: ["Foundation", "Application", "Production / Development", "Not sure"]
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your suggestion
+      description: What would you add or change, and how would it help students?
+    validations: { required: true }

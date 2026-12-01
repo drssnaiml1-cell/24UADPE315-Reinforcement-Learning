@@ -68,15 +68,17 @@ COPE315.5 & Apply the Monte Carlo methods to solve the real-world problems.\\
 8 & Value Iteration, the Gambler's Problem and Asynchronous DP & CO315.4 & \pageref{exp:8} & & & \\\midrule
 9 & Monte Carlo Prediction and Monte Carlo Control with Exploring Starts (Blackjack) & CO315.5 & \pageref{exp:9} & & & \\\midrule
 10 & Off-policy Monte Carlo: Importance Sampling and Control without Exploring Starts & CO315.5 & \pageref{exp:10} & & & \\\midrule
+11 & Bridge: TD(0) Prediction, SARSA and Q-learning (Random Walk and Cliff Walking) & Bridge & \pageref{exp:11} & & & \\\midrule
 \end{tabularx}
 \subsection*{\color{navy}Roadmap of the Laboratory}
 \begin{center}\begin{tikzpicture}
-\node[fill=navy,text=white,rounded corners=2pt,minimum width=2.55cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (0.0,0) {\textbf{Bandits}\\Exp. 1--2};
-\node[fill=cDesc,text=white,rounded corners=2pt,minimum width=2.55cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (2.75,0) {\textbf{MDPs}\\Exp. 3--4};
-\node[fill=cEx,text=white,rounded corners=2pt,minimum width=2.55cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (5.5,0) {\textbf{Bellman}\\Exp. 5--6};
-\node[fill=cMath,text=white,rounded corners=2pt,minimum width=2.55cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (8.25,0) {\textbf{Dynamic Prog.}\\Exp. 7--8};
-\node[fill=cDiag,text=white,rounded corners=2pt,minimum width=2.55cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (11.0,0) {\textbf{Monte Carlo}\\Exp. 9};
-\node[fill=cViva,text=white,rounded corners=2pt,minimum width=2.55cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (13.75,0) {\textbf{Off-policy MC}\\Exp. 10};
+\node[fill=navy,text=white,rounded corners=2pt,minimum width=2.25cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (0.0,0) {\textbf{Bandits}\\Exp. 1--2};
+\node[fill=cDesc,text=white,rounded corners=2pt,minimum width=2.25cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (2.4,0) {\textbf{MDPs}\\Exp. 3--4};
+\node[fill=cEx,text=white,rounded corners=2pt,minimum width=2.25cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (4.8,0) {\textbf{Bellman}\\Exp. 5--6};
+\node[fill=cMath,text=white,rounded corners=2pt,minimum width=2.25cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (7.199999999999999,0) {\textbf{Dynamic Prog.}\\Exp. 7--8};
+\node[fill=cDiag,text=white,rounded corners=2pt,minimum width=2.25cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (9.6,0) {\textbf{Monte Carlo}\\Exp. 9};
+\node[fill=cViva,text=white,rounded corners=2pt,minimum width=2.25cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (12.0,0) {\textbf{Off-policy MC}\\Exp. 10};
+\node[fill=gray,text=white,rounded corners=2pt,minimum width=2.25cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at (14.399999999999999,0) {\textbf{TD bridge}\\Exp. 11};
 \end{tikzpicture}\end{center}
 \subsection*{\color{navy}General Instructions}
 \begin{tcolorbox}[labbox,colframe=navy,colbacktitle=navy,title={BEFORE, DURING AND AFTER EACH SESSION}]\begin{enumerate}
@@ -476,4 +478,35 @@ DP optimum     P(goal) = 0.824   policy: ←↑↑↑ | ←H←H | ↑↓←H | 
 \end{OUTPUT}
 \begin{RESULT}Weighted IS has far lower early error than ordinary IS. On-policy MC control steadily improves towards the DP optimum; off-policy MC control solves the deterministic lake within 500 episodes but learns slowly on the slippery lake because it learns only from episode tails.\end{RESULT}
 \begin{VIVA}\begin{enumerate}\item Why do the dynamics cancel in $\rho$?\item Which IS estimator is unbiased?\item What is the coverage assumption?\item Why does off-policy MC control learn only from tails?\item Name one real application of off-policy evaluation.\end{enumerate}\end{VIVA}
+\experiment{11}{Bridge: TD(0) Prediction, SARSA and Q-learning (Random Walk and Cliff Walking)}{Bridge}{Bridge: TD Learning}
+\begin{AIM}To learn values from incomplete episodes with TD(0) on the 5-state random walk, and to compare on-policy SARSA with off-policy Q-learning on cliff walking (optional experiment beyond the syllabus).\end{AIM}
+\begin{DESC}Monte Carlo waits until an episode ends; dynamic programming needs a model. \emph{Temporal-difference (TD) learning} needs neither: after each single step it updates its estimate using the next estimate (\emph{bootstrapping}). TD(0) predicts $v_\pi$; \emph{SARSA} and \emph{Q-learning} use the same idea for control. On \emph{cliff walking} the two control methods behave differently: SARSA learns a safe route, Q-learning learns the shortest route along the cliff edge.\end{DESC}
+\begin{DIAG}{the TD(0) backup: one step, then bootstrap}\centering\begin{tikzpicture}
+\node[bx] (s) at (0,0) {$S_t$\\$V(S_t)$};
+\node[bx] (s1) at (5,0) {$S_{t+1}$\\$V(S_{t+1})$};
+\node[bx,draw=cMath,fill=cMath!8] (tg) at (10.6,0) {TD target\\$R_{t+1}+\gamma V(S_{t+1})$};
+\draw[->,thick] (s) -- node[above,lb]{$A_t$, reward $R_{t+1}$} (s1);
+\draw[->,thick] (s1) -- node[above,lb]{bootstrap} (tg);
+\draw[->,thick,cDiag,dashed] (tg.south) |- ++(0,-0.8) -| node[pos=0.25,below,lb]{$V(S_t)\leftarrow V(S_t)+\alpha\,\delta_t$,\quad $\delta_t=R_{t+1}+\gamma V(S_{t+1})-V(S_t)$} (s.south);
+\end{tikzpicture}\end{DIAG}
+\begin{EXAMPLE}\textbf{TD(0)}, $\alpha=0.1$, $\gamma=1$: at E the agent exits right with $R=1$ (terminal value 0) and $V(\mathrm E)=0.5$: $\delta=1+0-0.5=0.5$, so $V(\mathrm E)\leftarrow0.5+0.1\times0.5=0.55$.\par
+\textbf{Control}, $\alpha=0.5$, $\gamma=1$: $Q(S,A)=-5$, $R=-1$, $\max_aQ(S',a)=-3$, next action actually taken has $Q(S',A')=-6$.
+Q-learning: $-5+0.5(-1-3+5)=-4.5$.\quad SARSA: $-5+0.5(-1-6+5)=-6$.\end{EXAMPLE}
+\begin{MATHS}TD(0): $V(S_t)\leftarrow V(S_t)+\alpha\big[R_{t+1}+\gamma V(S_{t+1})-V(S_t)\big]$.\quad
+SARSA: $Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\big[R_{t+1}+\gamma Q(S_{t+1},A_{t+1})-Q(S_t,A_t)\big]$.\quad
+Q-learning: $Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\big[R_{t+1}+\gamma\max_aQ(S_{t+1},a)-Q(S_t,A_t)\big]$.\par\smallskip\textbf{Theory in brief.} Temporal-difference learning combines Monte Carlo sampling with DP bootstrapping: after every step it moves $V(S_t)$ towards the target $R_{t+1}+\gamma V(S_{t+1})$, so it needs no model and no complete episode. SARSA updates $Q(S_t,A_t)$ towards $R_{t+1}+\gamma Q(S_{t+1},A_{t+1})$ (the action actually taken); Q-learning uses $R_{t+1}+\gamma\max_aQ(S_{t+1},a)$ (the greedy action), so it learns $q_*$ while behaving $\varepsilon$-greedily.\end{MATHS}
+\begin{ALGO}\begin{enumerate}\item Implement the random walk (states A--E, start at C, $+1$ on the right exit) and TD(0) with $\alpha=0.1$, $V_0=0.5$; compare with the true values $1/6,\dots,5/6$.\item Implement cliff walking (4$\times$12 grid, $-1$ per step, $-100$ and back to start on the cliff).\item Run SARSA and Q-learning with $\alpha=0.5$, $\varepsilon=0.1$ for 500 episodes; plot the reward per episode.\item Extract both greedy policies, draw their paths and compute their greedy returns.\end{enumerate}\end{ALGO}
+\begin{CODE}{24UADPE315\_Exp11\_TD\_SARSA\_QLearning\_Bridge.py}\lstinputlisting[style=lab]{../06_Notebooks/scripts/24UADPE315_Exp11_TD_SARSA_QLearning_Bridge.py}\end{CODE}
+\begin{INPUT}Random walk: 1000 episodes, $\alpha=0.1$, $V_0=0.5$. Cliff walking: 500 episodes, $\alpha=0.5$, $\varepsilon=0.1$, seed 0. Try $\varepsilon=0.01$: the gap between SARSA and Q-learning almost disappears --- explain why.\end{INPUT}
+\begin{OUTPUT}\begin{lstlisting}[style=out]
+TD(0) estimates after 1000 episodes: [0.14  0.277 0.478 0.669 0.844] 
+True values              : [0.167 0.333 0.5   0.667 0.833]
+Mean reward per episode (last 100): SARSA = -26.5   Q-learning = -50.5
+\end{lstlisting}
+\begin{center}\includegraphics[width=.78\linewidth,height=.32\textheight,keepaspectratio]{exp11_random_walk.png}\end{center}
+\begin{center}\includegraphics[width=.78\linewidth,height=.32\textheight,keepaspectratio]{exp11_cliff_rewards.png}\end{center}
+\begin{center}\includegraphics[width=.78\linewidth,height=.32\textheight,keepaspectratio]{exp11_cliff_policies.png}\end{center}
+\end{OUTPUT}
+\begin{RESULT}TD(0) estimates approach the true random-walk values after 1000 episodes (RMS error about 0.03, largest error 0.06 at state B, because a constant step size keeps the estimates noisy). During learning SARSA earns more reward ($-26.5$ vs $-50.5$ per episode) because it learns the safe path away from the cliff, while Q-learning learns the optimal cliff-edge path (greedy return $-13$) but falls off more often while exploring.\end{RESULT}
+\begin{VIVA}\begin{enumerate}\item What does ``bootstrapping'' mean in TD learning?\item Write the TD error $\delta_t$.\item Why is SARSA on-policy and Q-learning off-policy?\item Why does SARSA earn more reward than Q-learning on cliff walking during training?\item Name one advantage of TD over Monte Carlo.\end{enumerate}\end{VIVA}
 \end{document}

@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from content_qb import QB, BTL_NAME          # noqa: E402
 from content_quiz import QUIZ               # noqa: E402
-from content_lab import LAB                 # noqa: E402
+from content_lab import CORE_LAB as LAB      # noqa: E402  (10 syllabus experiments)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CC = "24UADPE315"
@@ -143,7 +143,7 @@ def assignments():
            r"\begin{itemize}\item Assignments 1--3 form Capstone Model 1 (assignment-based, Units I--III); Assignments 4--5 form Capstone Model 2 (presentation / project-based learning, Units IV--V), as per the specification table for Progressive Theory Assessment.",
            r"\item Each assignment carries 20 marks; total 100 marks, scaled to 20.",
            r"\item Submission dates are given as teaching weeks of the semester (Week 1 = first week of instruction); the course coordinator announces the calendar date at the start of the semester.",
-           r"\item Code must be submitted as a link to a public GitHub repository with an executed notebook. Write in your own words; cite every source. Use of AI assistants must be disclosed.\end{itemize}"]
+           r"\item Code must be submitted through the course's GitHub Classroom assignment (a private repository visible only to you and the course staff) with an executed notebook. Do not make your solutions public. Write in your own words; cite every source. Use of AI assistants must be disclosed.\end{itemize}"]
     for u, (due, qs) in ASSIGN.items():
         out.append(rf"\section{{Assignment {u} --- Unit {ROMAN[u]}: {UNITS[u]}}}")
         out.append(rf"\textbf{{CO:}} COPE315.{u} \quad \textbf{{Submission:}} end of {due} \quad \textbf{{Marks:}} 20 \quad \textbf{{Capstone:}} {'Model 1 (Assignment)' if u <= 3 else 'Model 2 (Presentation / PBL)'}")

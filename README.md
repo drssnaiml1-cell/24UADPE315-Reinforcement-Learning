@@ -14,6 +14,8 @@
   <img src="https://img.shields.io/badge/Python-3.10%2B-1F3A7A?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/Gymnasium-1.x-2E7D32?style=for-the-badge" alt="Gymnasium">
   <img src="https://img.shields.io/badge/LaTeX-XeLaTeX-6B46C1?style=for-the-badge&logo=latex&logoColor=white" alt="LaTeX">
+  <a href="LICENSE-CONTENT.md"><img src="https://img.shields.io/badge/Content-CC_BY_4.0-EF9421?style=for-the-badge&logo=creativecommons&logoColor=white" alt="Content licence CC BY 4.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Code-MIT-3DA639?style=for-the-badge" alt="Code licence MIT"></a>
   <a href="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/actions/workflows/ci.yml"><img src="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/actions/workflows/ci.yml/badge.svg" alt="course-pack CI"></a>
 </p>
 
@@ -238,7 +240,7 @@ Every experiment is an executed notebook with a plain-Python twin. **Open in Col
 | 10 | Off-policy MC: importance sampling and control | CO5 | [ipynb](06_Notebooks/24UADPE315_Exp10_OffPolicy_MC_Importance_Sampling.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/blob/main/06_Notebooks/24UADPE315_Exp10_OffPolicy_MC_Importance_Sampling.ipynb) | [py](06_Notebooks/scripts/24UADPE315_Exp10_OffPolicy_MC_Importance_Sampling.py) |
 | 11* | *Bridge:* TD(0), SARSA and Q-learning on random walk and cliff walking | — | [ipynb](06_Notebooks/24UADPE315_Exp11_TD_SARSA_QLearning_Bridge.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/blob/main/06_Notebooks/24UADPE315_Exp11_TD_SARSA_QLearning_Bridge.ipynb) | [py](06_Notebooks/scripts/24UADPE315_Exp11_TD_SARSA_QLearning_Bridge.py) |
 
-📗 **Lab manual** (department format, Times New Roman): aim · description · diagram · worked example · mathematics · algorithm · numbered code · input · output · result · viva for every experiment → [PDF](05_Lab_Manual/24UADPE315_LabManual.pdf) · [LaTeX](05_Lab_Manual/24UADPE315_LabManual.tex)
+📗 **Lab manual** (department format, Times New Roman): aim · description · diagram · worked example · mathematics · algorithm · numbered code · input · output · result · viva for all 11 experiments → [PDF](05_Lab_Manual/24UADPE315_LabManual.pdf) · [LaTeX](05_Lab_Manual/24UADPE315_LabManual.tex)
 
 ### 🎬 Algorithm animations (generated from the course's own reference code)
 
@@ -326,7 +328,7 @@ Play with the algorithms in the browser — no installation: **[drssnaiml1-cell.
 | 02 | [**Presentations**](02_Presentations) | One deck per unit in the three-tier structure | `PPTX` · `PDF` |
 | 03 | [**BTL question bank**](03_Question_Bank) | 100 questions, 20 per unit, tagged by CO, Bloom's level L1–L6 and marks | `LaTeX` · `PDF` · `JSON` |
 | 04 | [**Projects**](04_Projects) | 8 mini / course projects with dataset, expected outcome, CO mapping and rubric | `LaTeX` · `PDF` |
-| 05 | [**Lab manual**](05_Lab_Manual) | Department-format manual for all 10 experiments | `LaTeX` · `PDF` |
+| 05 | [**Lab manual**](05_Lab_Manual) | Department-format manual: 10 syllabus experiments + optional Experiment 11 (TD bridge) | `LaTeX` · `PDF` |
 | 06 | [**Notebooks**](06_Notebooks) | 11 executed notebooks (Colab-ready) + plain Python scripts and figures | `.ipynb` · `.py` |
 | 07 | [**Interview preparation**](07_Interview_Preparation) | 25 concept Q&A + 8 coding problems | `LaTeX` · `PDF` |
 | 08 | [**Research ideas**](08_Research_Ideas) | 12 research directions with starting references | `LaTeX` · `PDF` |
@@ -521,10 +523,20 @@ Examples follow the standard textbook problems (10-armed testbed, recycling robo
 
 ---
 
+## ⚖️ Licence
+
+- **Course content** (notes, slides, manuals, question bank, figures, animations): [CC BY 4.0](LICENSE-CONTENT.md) — reuse and adapt freely with credit.
+- **Source code** (`rlcourse/`, tests, tools, notebooks' code, autograder): [MIT](LICENSE).
+- The Sanjivani University name and logo are not covered; confidential examination material is not in this repository.
+
+Found an error or have a suggestion? [Open an issue](https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/issues/new/choose) · see [CONTRIBUTING.md](CONTRIBUTING.md) · release notes in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 <p align="center">
   <img src="docs/assets/sanjivani_logo.png" alt="Sanjivani University" width="180"><br>
   <b>Dr S. Satyanarayana</b>, Ph.D., PDF (AI), FARSC<br>
   Professor &amp; Advisor, AI &amp; Data Science, Sanjivani University, Kopargaon<br>
   <a href="https://scholar.google.com/citations?user=4Oo8gqoAAAAJ">Google Scholar</a> · <a href="https://github.com/drssnaiml1-cell">GitHub</a><br>
-  <sub>© 2026 Dr S. Satyanarayana · Course material for academic use · Academic Year 2026–27</sub>
+  <sub>© 2026 Dr S. Satyanarayana · Content CC BY 4.0 · Code MIT · Academic Year 2026–27</sub>
 </p>

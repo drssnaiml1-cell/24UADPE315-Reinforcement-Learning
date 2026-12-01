@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "🔒 Exam or assessment matters (private)"
+    url: "mailto:ssatyanarayanaset@sanjivani.edu.in"
+    about: "Questions about CIA papers, marks or solutions — contact the course professor privately, never in a public issue."
+  - name: "🕹️ Interactive demos"
+    url: "https://drssnaiml1-cell.github.io/24UADPE315-Reinforcement-Learning/"
+    about: "Try value iteration and the bandit lab in your browser."

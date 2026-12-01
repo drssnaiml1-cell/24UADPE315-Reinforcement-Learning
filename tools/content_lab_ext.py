@@ -199,4 +199,22 @@ Ordinary IS: $(8\cdot1+0)/2=4$ (outside $[-1,1]$: high variance). Weighted IS: $
  maths=r"""\[ V_{\text{ord}}(s)=\frac{\sum_{t\in\mathcal T(s)}\rho_{t:T-1}G_t}{|\mathcal T(s)|},\qquad V_{\text{wtd}}(s)=\frac{\sum\rho_{t:T-1}G_t}{\sum\rho_{t:T-1}}. \]
 Incremental weighted IS: $C\leftarrow C+W$,\ $Q\leftarrow Q+\frac{W}{C}(G-Q)$,\ $W\leftarrow W/b(A_t|S_t)$; stop when $A_t\neq\pi(S_t)$.""",
  inp=r"""Blackjack state (player sum 13 with usable ace, dealer 2), true value $-0.27726$; 100 runs $\times$ 10\,000 episodes. FrozenLake 4$\times$4 slippery and deterministic, $\gamma=0.99$, $\varepsilon=0.3$, 40\,000 episodes. Try $\varepsilon=0.1$ for the behaviour policy and compare learning speed."""),
+11: dict(short="Bridge: TD Learning",
+ desc=r"""Monte Carlo waits until an episode ends; dynamic programming needs a model. \emph{Temporal-difference (TD) learning} needs neither: after each single step it updates its estimate using the next estimate (\emph{bootstrapping}). TD(0) predicts $v_\pi$; \emph{SARSA} and \emph{Q-learning} use the same idea for control. On \emph{cliff walking} the two control methods behave differently: SARSA learns a safe route, Q-learning learns the shortest route along the cliff edge.""",
+ diag_title="the TD(0) backup: one step, then bootstrap",
+ diag=r"""\begin{tikzpicture}
+\node[bx] (s) at (0,0) {$S_t$\\$V(S_t)$};
+\node[bx] (s1) at (5,0) {$S_{t+1}$\\$V(S_{t+1})$};
+\node[bx,draw=cMath,fill=cMath!8] (tg) at (10.6,0) {TD target\\$R_{t+1}+\gamma V(S_{t+1})$};
+\draw[->,thick] (s) -- node[above,lb]{$A_t$, reward $R_{t+1}$} (s1);
+\draw[->,thick] (s1) -- node[above,lb]{bootstrap} (tg);
+\draw[->,thick,cDiag,dashed] (tg.south) |- ++(0,-0.8) -| node[pos=0.25,below,lb]{$V(S_t)\leftarrow V(S_t)+\alpha\,\delta_t$,\quad $\delta_t=R_{t+1}+\gamma V(S_{t+1})-V(S_t)$} (s.south);
+\end{tikzpicture}""",
+ example=r"""\textbf{TD(0)}, $\alpha=0.1$, $\gamma=1$: at E the agent exits right with $R=1$ (terminal value 0) and $V(\mathrm E)=0.5$: $\delta=1+0-0.5=0.5$, so $V(\mathrm E)\leftarrow0.5+0.1\times0.5=0.55$.\par
+\textbf{Control}, $\alpha=0.5$, $\gamma=1$: $Q(S,A)=-5$, $R=-1$, $\max_aQ(S',a)=-3$, next action actually taken has $Q(S',A')=-6$.
+Q-learning: $-5+0.5(-1-3+5)=-4.5$.\quad SARSA: $-5+0.5(-1-6+5)=-6$.""",
+ maths=r"""TD(0): $V(S_t)\leftarrow V(S_t)+\alpha\big[R_{t+1}+\gamma V(S_{t+1})-V(S_t)\big]$.\quad
+SARSA: $Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\big[R_{t+1}+\gamma Q(S_{t+1},A_{t+1})-Q(S_t,A_t)\big]$.\quad
+Q-learning: $Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\big[R_{t+1}+\gamma\max_aQ(S_{t+1},a)-Q(S_t,A_t)\big]$.""",
+ inp=r"""Random walk: 1000 episodes, $\alpha=0.1$, $V_0=0.5$. Cliff walking: 500 episodes, $\alpha=0.5$, $\varepsilon=0.1$, seed 0. Try $\varepsilon=0.01$: the gap between SARSA and Q-learning almost disappears --- explain why."""),
 }

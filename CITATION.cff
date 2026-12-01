@@ -11,3 +11,5 @@ repository-code: "https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Le
 date-released: "2026-12-01"
 keywords: [reinforcement learning, multi-armed bandits, markov decision process, dynamic programming, monte carlo methods, course pack, OBE]
 version: "1.0.0"
+license: [CC-BY-4.0, MIT]
+url: "https://drssnaiml1-cell.github.io/24UADPE315-Reinforcement-Learning/"

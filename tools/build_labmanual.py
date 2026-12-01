@@ -74,12 +74,12 @@ def front_matter():
             r"\renewcommand{\currentexp}{List of Experiments}", r"\section*{\color{navy}List of Experiments}",
             r"\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}Xcccc c@{}}\rowcolor{navy}\color{white}\textbf{No.} & \color{white}\textbf{Laboratory Experiment / Practical Title} & \color{white}\textbf{CO} & \color{white}\textbf{Page} & \color{white}\textbf{Date} & \color{white}\textbf{Marks} & \color{white}\textbf{Sign}\\"]
     for e in LAB:
-        out.append(rf"{e['no']} & {e['title']} & CO315.{e['co']} & \pageref{{exp:{e['no']}}} & & & \\\midrule")
+        out.append(rf"{e['no']} & {e['title']} & {e.get('co_label', 'CO315.' + str(e['co']))} & \pageref{{exp:{e['no']}}} & & & \\\midrule")
     out += [r"\end{tabularx}", r"\subsection*{\color{navy}Roadmap of the Laboratory}", r"\begin{center}\begin{tikzpicture}"]
     road = [("navy", "Bandits", "Exp. 1--2"), ("cDesc", "MDPs", "Exp. 3--4"), ("cEx", "Bellman", "Exp. 5--6"),
-            ("cMath", "Dynamic Prog.", "Exp. 7--8"), ("cDiag", "Monte Carlo", "Exp. 9"), ("cViva", "Off-policy MC", "Exp. 10")]
+            ("cMath", "Dynamic Prog.", "Exp. 7--8"), ("cDiag", "Monte Carlo", "Exp. 9"), ("cViva", "Off-policy MC", "Exp. 10"), ("gray", "TD bridge", "Exp. 11")]
     for i, (c, h, s) in enumerate(road):
-        out.append(rf"\node[fill={c},text=white,rounded corners=2pt,minimum width=2.55cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at ({i*2.75},0) {{\textbf{{{h}}}\\{s}}};")
+        out.append(rf"\node[fill={c},text=white,rounded corners=2pt,minimum width=2.25cm,minimum height=0.95cm,align=center,font=\sffamily\footnotesize] at ({i*2.4},0) {{\textbf{{{h}}}\\{s}}};")
     out += [r"\end{tikzpicture}\end{center}",
             r"\subsection*{\color{navy}General Instructions}",
             r"\begin{tcolorbox}[labbox,colframe=navy,colbacktitle=navy,title={BEFORE, DURING AND AFTER EACH SESSION}]\begin{enumerate}",
@@ -105,7 +105,8 @@ def program_output(stem):
 def experiment(e):
     x = EXT[e["no"]]
     fname = f"{e['stem']}.py"
-    out = [rf"\experiment{{{e['no']}}}{{{e['title']}}}{{CO315.{e['co']}}}{{{x['short']}}}",
+    co = e.get("co_label", f"CO315.{e['co']}")
+    out = [rf"\experiment{{{e['no']}}}{{{e['title']}}}{{{co}}}{{{x['short']}}}",
            rf"\begin{{AIM}}{e['aim']}\end{{AIM}}",
            rf"\begin{{DESC}}{x['desc']}\end{{DESC}}",
            rf"\begin{{DIAG}}{{{x['diag_title']}}}\centering{x['diag']}\end{{DIAG}}",

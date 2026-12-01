@@ -9,6 +9,7 @@ description = "Reference implementations for 24UADPE315 Reinforcement Learning (
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Dr S. Satyanarayana" }]
+license = { text = "MIT" }
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]

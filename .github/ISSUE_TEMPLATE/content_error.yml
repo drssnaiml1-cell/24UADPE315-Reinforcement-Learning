@@ -1,0 +1,31 @@
+name: "📄 Content error"
+description: A mistake in notes, slides, the lab manual, a worked example, quiz key or figure
+title: "[Content] "
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for reporting! 🔒 Please do **not** post exam questions, answer keys or problem-set solutions here."
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: ["00 Syllabus", "01 Unit notes", "02 Slides", "03 Question bank", "04 Projects", "05 Lab manual", "06 Notebooks", "07 Interview prep", "08 Research ideas", "09 Assignments", "10 Career launchpad", "11 Quizzes", "12 Lesson plan", "15–17 Modules", "18 Problem sets (handout)", "19 Bridge Unit VI", "20 Cheat sheet", "21 CO attainment", "README / website", "Other"]
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: File and location
+      placeholder: "e.g. 24UADPE315_Notes_Unit3.pdf, page 12, Example 3.4"
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: Quote the text or equation and say what is incorrect.
+    validations: { required: true }
+  - type: textarea
+    id: fix
+    attributes:
+      label: What should it be?
+      description: Your correction and, if possible, how you checked it.

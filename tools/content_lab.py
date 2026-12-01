@@ -128,4 +128,18 @@ LAB = [
   viva=["Why do the dynamics cancel in $\\rho$?", "Which IS estimator is unbiased?",
         "What is the coverage assumption?", "Why does off-policy MC control learn only from tails?",
         "Name one real application of off-policy evaluation."]),
+ dict(no=11, stem="24UADPE315_Exp11_TD_SARSA_QLearning_Bridge", unit=6, co=5, co_label="Bridge", btl="L3--L4",
+  title="Bridge: TD(0) Prediction, SARSA and Q-learning (Random Walk and Cliff Walking)",
+  aim="To learn values from incomplete episodes with TD(0) on the 5-state random walk, and to compare on-policy SARSA with off-policy Q-learning on cliff walking (optional experiment beyond the syllabus).",
+  theory=r"""Temporal-difference learning combines Monte Carlo sampling with DP bootstrapping: after every step it moves $V(S_t)$ towards the target $R_{t+1}+\gamma V(S_{t+1})$, so it needs no model and no complete episode. SARSA updates $Q(S_t,A_t)$ towards $R_{t+1}+\gamma Q(S_{t+1},A_{t+1})$ (the action actually taken); Q-learning uses $R_{t+1}+\gamma\max_aQ(S_{t+1},a)$ (the greedy action), so it learns $q_*$ while behaving $\varepsilon$-greedily.""",
+  algo=["Implement the random walk (states A--E, start at C, $+1$ on the right exit) and TD(0) with $\\alpha=0.1$, $V_0=0.5$; compare with the true values $1/6,\\dots,5/6$.",
+        "Implement cliff walking (4$\\times$12 grid, $-1$ per step, $-100$ and back to start on the cliff).",
+        "Run SARSA and Q-learning with $\\alpha=0.5$, $\\varepsilon=0.1$ for 500 episodes; plot the reward per episode.",
+        "Extract both greedy policies, draw their paths and compute their greedy returns."],
+  figs=["exp11_random_walk.png", "exp11_cliff_rewards.png", "exp11_cliff_policies.png"],
+  conclusion="TD(0) estimates approach the true random-walk values after 1000 episodes (RMS error about 0.03, largest error 0.06 at state B, because a constant step size keeps the estimates noisy). During learning SARSA earns more reward ($-26.5$ vs $-50.5$ per episode) because it learns the safe path away from the cliff, while Q-learning learns the optimal cliff-edge path (greedy return $-13$) but falls off more often while exploring.",
+  viva=["What does ``bootstrapping'' mean in TD learning?", "Write the TD error $\\delta_t$.",
+        "Why is SARSA on-policy and Q-learning off-policy?", "Why does SARSA earn more reward than Q-learning on cliff walking during training?",
+        "Name one advantage of TD over Monte Carlo."]),
 ]
+CORE_LAB = [e for e in LAB if e["unit"] <= 5]     # the 10 syllabus experiments (Exp 11 is the optional bridge)
