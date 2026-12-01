@@ -1,0 +1,52 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\renewcommand{\thesection}{\arabic{section}}
+\setdoctype{Assignments}
+\graphicspath{{../06_Notebooks/figures/}}
+\begin{document}
+\rltitlepage{Assignments}{Unit-wise, CO- and BTL-mapped, with submission weeks}{Capstone (Progressive Theory Assessment) \textbullet\ 5 assignments \textbullet\ 100 marks scaled to 20}
+\section*{Instructions}
+\begin{itemize}\item Assignments 1--3 form Capstone Model 1 (assignment-based, Units I--III); Assignments 4--5 form Capstone Model 2 (presentation / project-based learning, Units IV--V), as per the specification table for Progressive Theory Assessment.
+\item Each assignment carries 20 marks; total 100 marks, scaled to 20.
+\item Submission dates are given as teaching weeks of the semester (Week 1 = first week of instruction); the course coordinator announces the calendar date at the start of the semester.
+\item Code must be submitted as a link to a public GitHub repository with an executed notebook. Write in your own words; cite every source. Use of AI assistants must be disclosed.\end{itemize}
+\section{Assignment 1 --- Unit I: Reinforcement Learning Primitives}
+\textbf{CO:} COPE315.1 \quad \textbf{Submission:} end of Week 3 \quad \textbf{Marks:} 20 \quad \textbf{Capstone:} Model 1 (Assignment)
+\begin{longtable}{@{}p{0.6cm}p{11.6cm}cc@{}}\toprule \textbf{No.} & \textbf{Task} & \textbf{BTL} & \textbf{Marks}\\\midrule
+1 & Compare reinforcement learning with supervised learning using the 10-armed bandit as an example. Discuss feedback type and the need for exploration. & L2 & 5\\
+2 & Derive the incremental sample-average update and the constant-$\alpha$ recency-weighted form. Compute the weights for $\alpha=0.3$ after 5 rewards. & L3 & 5\\
+3 & Compute UCB scores by hand for a given state of a 4-armed bandit ($t=40$, $c=2$, $(Q,N)=(0.7,20),(1.1,10),(0.3,6),(0.9,4)$) and justify the selection. & L3 & 5\\
+4 & Programming: implement $\varepsilon$-greedy, UCB and gradient-bandit agents on the 10-armed testbed and submit a two-page analysis of the learning curves. & L4 & 5\\
+\bottomrule\end{longtable}
+\section{Assignment 2 --- Unit II: Markov Decision Process}
+\textbf{CO:} COPE315.2 \quad \textbf{Submission:} end of Week 6 \quad \textbf{Marks:} 20 \quad \textbf{Capstone:} Model 1 (Assignment)
+\begin{longtable}{@{}p{0.6cm}p{11.6cm}cc@{}}\toprule \textbf{No.} & \textbf{Task} & \textbf{BTL} & \textbf{Marks}\\\midrule
+1 & Formulate a smart-thermostat controller as a finite MDP: states, actions, rewards, dynamics and $\gamma$. Draw its transition graph. & L6 & 6\\
+2 & For $\gamma=0.8$ and rewards $3,-1,2,0,5$ then termination, compute all returns backwards. & L3 & 4\\
+3 & Give two non-Markov state signals from real systems and show how to make each approximately Markov. & L4 & 5\\
+4 & Explain the unified notation for episodic and continuing tasks with a diagram. & L2 & 5\\
+\bottomrule\end{longtable}
+\section{Assignment 3 --- Unit III: Value Functions \& Bellman Equations}
+\textbf{CO:} COPE315.3 \quad \textbf{Submission:} end of Week 9 \quad \textbf{Marks:} 20 \quad \textbf{Capstone:} Model 1 (Assignment)
+\begin{longtable}{@{}p{0.6cm}p{11.6cm}cc@{}}\toprule \textbf{No.} & \textbf{Task} & \textbf{BTL} & \textbf{Marks}\\\midrule
+1 & Derive the Bellman expectation equations for $v_\pi$ and $q_\pi$ and draw both backup diagrams. & L3 & 6\\
+2 & Solve a 3-state MDP (given in class) for $v_\pi$ using the matrix form; verify with three iterative sweeps. & L3 & 6\\
+3 & Write the Bellman optimality equations for the recycling robot and solve them numerically for $\alpha=0.8,\beta=0.6,\gamma=0.9$. & L5 & 8\\
+\bottomrule\end{longtable}
+\section{Assignment 4 --- Unit IV: Dynamic Programming}
+\textbf{CO:} COPE315.4 \quad \textbf{Submission:} end of Week 12 \quad \textbf{Marks:} 20 \quad \textbf{Capstone:} Model 2 (Presentation / PBL)
+\begin{longtable}{@{}p{0.6cm}p{11.6cm}cc@{}}\toprule \textbf{No.} & \textbf{Task} & \textbf{BTL} & \textbf{Marks}\\\midrule
+1 & Mini-project (PBL): implement policy iteration and value iteration for Jack's Car Rental (reduced to 10 cars) and compare iterations and run time. & L4 & 10\\
+2 & Prove the policy improvement theorem. & L4 & 5\\
+3 & Prepare a 5-minute presentation on asynchronous DP and generalised policy iteration. & L2 & 5\\
+\bottomrule\end{longtable}
+\section{Assignment 5 --- Unit V: Monte Carlo Methods}
+\textbf{CO:} COPE315.5 \quad \textbf{Submission:} end of Week 15 \quad \textbf{Marks:} 20 \quad \textbf{Capstone:} Model 2 (Presentation / PBL)
+\begin{longtable}{@{}p{0.6cm}p{11.6cm}cc@{}}\toprule \textbf{No.} & \textbf{Task} & \textbf{BTL} & \textbf{Marks}\\\midrule
+1 & Mini-project (PBL): implement first-visit MC prediction and MC ES for a simplified card game of your design; report the learned policy. & L6 & 10\\
+2 & Compute ordinary and weighted IS estimates by hand for three given episodes. & L3 & 5\\
+3 & Prepare a presentation on one real-world RL application, including the MDP formulation and ethical risks. & L5 & 5\\
+\bottomrule\end{longtable}
+\section{Evaluation rubric (each assignment, 20 marks)}
+\begin{tabular}{p{4cm}p{2.5cm}p{8cm}}\toprule Criterion & Marks & Excellent performance\\\midrule Conceptual correctness & 6 & Definitions, derivations and reasoning are correct and complete\\ Problem solving / code & 6 & Correct numerical answers; code runs end-to-end and is readable\\ Analysis \& interpretation & 4 & Explains results, trade-offs and limitations\\ Presentation \& integrity & 4 & Clear writing, figures labelled, sources cited, submitted on time\\\bottomrule\end{tabular}
+\end{document}

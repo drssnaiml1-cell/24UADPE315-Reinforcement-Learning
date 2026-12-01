@@ -1,0 +1,8 @@
+# 24UADPE315 Reinforcement Learning — Python environment (Python 3.10+)
+numpy>=1.26
+matplotlib>=3.8
+gymnasium>=1.0          # FrozenLake-v1 (Experiments 7, 10)
+jupyterlab>=4.0
+ipykernel>=6.29
+nbformat>=5.10
+nbclient>=0.10

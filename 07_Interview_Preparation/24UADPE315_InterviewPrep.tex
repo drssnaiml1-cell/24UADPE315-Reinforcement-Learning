@@ -1,0 +1,104 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\renewcommand{\thesection}{\arabic{section}}
+\setdoctype{Interview Preparation}
+\graphicspath{{../06_Notebooks/figures/}}
+\begin{document}
+\rltitlepage{Interview Preparation}{Concept Q\&A and coding problems}{25 concept questions \textbullet\ 8 coding problems}
+Interview-style questions with model answers and coding problems drawn directly from the course. Practise answering aloud in 1--2 minutes; then implement the coding problems without notes and test them against the course notebooks.
+\section{Concept questions and model answers}
+\begin{infobox}[Q1. What is reinforcement learning, and how is it different from supervised learning?]RL learns a policy by interacting with an environment and receiving scalar rewards for the actions it takes (evaluative feedback), often delayed; supervised learning learns from labelled examples that say what the correct output is (instructive feedback). RL data are non-i.i.d.\ and depend on the agent's own behaviour.\end{infobox}
+\begin{infobox}[Q2. Explain the exploration--exploitation trade-off. Name three strategies.]Exploit known good actions vs.\ try uncertain ones to discover better actions. Strategies: $\varepsilon$-greedy, UCB, optimistic initial values, soft-max/Boltzmann, Thompson sampling.\end{infobox}
+\begin{infobox}[Q3. What is a multi-armed bandit, and where is it used in industry?]A single-state RL problem with $k$ actions with unknown reward distributions. Used in A/B/n testing, ad and news recommendation, dynamic pricing, clinical-trial allocation.\end{infobox}
+\begin{infobox}[Q4. What is regret in bandits?]The difference between the reward of always playing the best arm and the reward actually obtained, summed over time. UCB achieves logarithmic regret.\end{infobox}
+\begin{infobox}[Q5. Why do we need a constant step size in non-stationary problems?]Sample averages weight all rewards equally and stop adapting; a constant $\alpha$ gives an exponential recency-weighted average that tracks changes.\end{infobox}
+\begin{infobox}[Q6. Define an MDP.]A tuple $(\mathcal S,\mathcal A,p,r,\gamma)$ where the dynamics $p(s',r\mid s,a)$ satisfy the Markov property.\end{infobox}
+\begin{infobox}[Q7. What is the Markov property? What if it does not hold?]The future depends only on the current state and action. If violated (partial observability), use history/frame stacking, recurrent networks or belief states (POMDPs).\end{infobox}
+\begin{infobox}[Q8. Why discount future rewards?]To keep infinite sums finite, to express preference for earlier rewards or uncertainty about the future, and for mathematical convenience (contraction).\end{infobox}
+\begin{infobox}[Q9. What is the difference between $v_\pi$ and $q_\pi$?]$v_\pi(s)$ is the expected return from $s$ following $\pi$; $q_\pi(s,a)$ is the expected return after taking $a$ in $s$ and following $\pi$. $v_\pi(s)=\sum_a\pi(a|s)q_\pi(s,a)$.\end{infobox}
+\begin{infobox}[Q10. Write the Bellman expectation and optimality equations.]$v_\pi(s)=\sum_a\pi\sum_{s',r}p[r+\gamma v_\pi(s')]$; $v_*(s)=\max_a\sum_{s',r}p[r+\gamma v_*(s')]$.\end{infobox}
+\begin{infobox}[Q11. Why are Q-values preferred for model-free control?]Choosing the best action from $q$ is just $\argmax_a q(s,a)$; from $v$ one needs the transition model.\end{infobox}
+\begin{infobox}[Q12. Policy iteration vs value iteration?]PI: full evaluation then greedy improvement, few iterations but each is expensive. VI: one max-backup per sweep, cheaper iterations, more of them. Both converge to $\pi_*$.\end{infobox}
+\begin{infobox}[Q13. State the policy improvement theorem.]If $q_\pi(s,\pi'(s))\ge v_\pi(s)$ for all $s$ then $v_{\pi'}\ge v_\pi$ everywhere.\end{infobox}
+\begin{infobox}[Q14. What is generalized policy iteration?]Any interleaving of policy evaluation and improvement; almost all RL algorithms (MC control, SARSA, Q-learning, actor--critic) are instances.\end{infobox}
+\begin{infobox}[Q15. What is bootstrapping?]Updating an estimate using other estimates (DP, TD). Monte Carlo does not bootstrap; it uses complete returns.\end{infobox}
+\begin{infobox}[Q16. Compare Monte Carlo, TD and DP.]DP: model, bootstraps, expected updates. MC: no model, no bootstrapping, sample updates, high variance, unbiased. TD: no model, bootstraps, sample updates, lower variance, biased.\end{infobox}
+\begin{infobox}[Q17. What is the difference between on-policy and off-policy learning?]On-policy learns about the policy generating the data (SARSA, $\varepsilon$-soft MC); off-policy learns about a target policy from data of a behaviour policy (Q-learning, IS-based MC).\end{infobox}
+\begin{infobox}[Q18. What is importance sampling and why is weighted IS preferred?]Re-weighting returns by $\rho=\prod\pi/b$. Weighted IS normalises by $\sum\rho$; it is biased but has bounded, much lower variance.\end{infobox}
+\begin{infobox}[Q19. What is the coverage assumption?]Every action that the target policy may take must have non-zero probability under the behaviour policy.\end{infobox}
+\begin{infobox}[Q20. What is reward hacking? Give an example.]Maximising the reward signal in an unintended way, e.g.\ a boat-racing agent circling to collect bonus points instead of finishing the race.\end{infobox}
+\begin{infobox}[Q21. How is RL used in training large language models?]RLHF: a reward model learned from human preference comparisons scores outputs; the policy (LLM) is optimised (e.g.\ PPO) with a KL penalty to stay close to the supervised model.\end{infobox}
+\begin{infobox}[Q22. What is the curse of dimensionality in RL?]The state space grows exponentially with the number of state variables, making tabular methods infeasible; motivates function approximation.\end{infobox}
+\begin{infobox}[Q23. What does $\gamma=0$ mean? $\gamma=1$?]$\gamma=0$: myopic, maximises immediate reward. $\gamma=1$: undiscounted; valid only for episodic tasks with guaranteed termination.\end{infobox}
+\begin{infobox}[Q24. Why can several optimal policies exist but only one $v_*$?]Ties in $q_*$ allow different action choices with identical value; $v_*$ is the unique fixed point of the optimality operator.\end{infobox}
+\begin{infobox}[Q25. How would you evaluate a new recommendation policy without deploying it?]Off-policy evaluation from logged data with inverse-propensity (importance) weighting, doubly-robust estimators, and confidence intervals; then a small controlled online test.\end{infobox}
+\section{Coding problems (Python / NumPy)}
+\subsection*{C1. Implement $\varepsilon$-greedy action selection with random tie-breaking.}\begin{lstlisting}
+def eps_greedy(Q, eps, rng):
+    if rng.random() < eps:
+        return int(rng.integers(len(Q)))
+    best = np.flatnonzero(Q == Q.max())
+    return int(rng.choice(best))
+\end{lstlisting}
+\subsection*{C2. Compute all discounted returns of an episode in $O(T)$.}\begin{lstlisting}
+def returns(rewards, gamma):
+    G, out = 0.0, [0.0] * len(rewards)
+    for t in reversed(range(len(rewards))):
+        G = rewards[t] + gamma * G
+        out[t] = G
+    return out
+\end{lstlisting}
+\subsection*{C3. Implement UCB action selection.}\begin{lstlisting}
+def ucb(Q, N, t, c=2.0):
+    if (N == 0).any():
+        return int(np.argmin(N))
+    return int(np.argmax(Q + c * np.sqrt(np.log(t) / N)))
+\end{lstlisting}
+\subsection*{C4. Evaluate a policy exactly with linear algebra (P: S x A x S, R: S x A, pi: S x A).}\begin{lstlisting}
+def evaluate(P, R, pi, gamma):
+    P_pi = np.einsum('sa,sat->st', pi, P)
+    r_pi = (pi * R).sum(1)
+    return np.linalg.solve(np.eye(len(r_pi)) - gamma * P_pi, r_pi)
+\end{lstlisting}
+\subsection*{C5. Value iteration (vectorised) returning $v_*$ and a greedy policy.}\begin{lstlisting}
+def value_iteration(P, R, gamma, tol=1e-8):
+    V = np.zeros(P.shape[0])
+    while True:
+        Q = R + gamma * P @ V          # S x A
+        V_new = Q.max(1)
+        if np.abs(V_new - V).max() < tol:
+            return V_new, Q.argmax(1)
+        V = V_new
+\end{lstlisting}
+\subsection*{C6. Policy iteration using the evaluate() function above.}\begin{lstlisting}
+def policy_iteration(P, R, gamma):
+    S, A = R.shape
+    pi = np.ones((S, A)) / A
+    while True:
+        V = evaluate(P, R, pi, gamma)
+        new = np.eye(A)[(R + gamma * P @ V).argmax(1)]
+        if np.array_equal(new, pi):
+            return V, pi.argmax(1)
+        pi = new
+\end{lstlisting}
+\subsection*{C7. First-visit MC prediction from a list of episodes [(s, r), ...].}\begin{lstlisting}
+def first_visit_mc(episodes, gamma):
+    V, N = defaultdict(float), defaultdict(int)
+    for ep in episodes:
+        G, first = 0.0, {}
+        for t, (s, _) in enumerate(ep):
+            first.setdefault(s, t)
+        for t in reversed(range(len(ep))):
+            s, r = ep[t]; G = r + gamma * G
+            if first[s] == t:
+                N[s] += 1; V[s] += (G - V[s]) / N[s]
+    return V
+\end{lstlisting}
+\subsection*{C8. Weighted importance-sampling estimate from (G, rho) pairs.}\begin{lstlisting}
+def weighted_is(pairs):
+    num = sum(rho * G for G, rho in pairs)
+    den = sum(rho for _, rho in pairs)
+    return num / den if den > 0 else 0.0
+\end{lstlisting}
+\section{Preparation checklist}\begin{itemize}\item Derive the Bellman equations on a whiteboard without notes.\item Explain one notebook result (e.g.\ why greedy fails on the testbed) in two minutes.\item Know the trade-offs: MC vs TD vs DP; on- vs off-policy; ordinary vs weighted IS.\item Be ready to formulate a business problem as an MDP or bandit.\item Read about RLHF, PPO and DQN at a conceptual level --- the next topics after this course.\end{itemize}
+\end{document}

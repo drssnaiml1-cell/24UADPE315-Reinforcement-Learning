@@ -1,0 +1,47 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\renewcommand{\thesection}{\arabic{section}}
+\setdoctype{Projects}
+\graphicspath{{../06_Notebooks/figures/}}
+\begin{document}
+\rltitlepage{Mini \& Course Projects}{Problem statements, datasets, outcomes and CO mapping}{8 projects across Units I--V}
+\section*{Guidelines}
+\begin{itemize}\item Teams of 2--3 students; one project per team, chosen in Week 4 and approved by the course coordinator.
+\item Deliverables: GitHub repository with executed notebooks and README, a 6--8 page report (IEEE format) and a 10-minute presentation.
+\item Projects are assessed under Capstone Model 2 (presentation / project-based learning) for Units IV--V, and may be used for Assignments 4--5.
+\item Cite every dataset and library; follow the dataset's licence; never use private or personal data.\end{itemize}
+\begin{center}\begin{tabular}{clcc}\toprule No. & Title & Unit & CO\\\midrule 1 & Adaptive News Recommender as a Contextual Bandit & I & COPE315.1\\2 & Dynamic Pricing with Non-stationary Bandits & I & COPE315.1\\3 & Smart-Grid Battery Scheduling as an MDP & II & COPE315.2\\4 & Gridworld Designer and Bellman Solver & III & COPE315.3\\5 & Inventory Control with Dynamic Programming & IV & COPE315.4\\6 & Jack's Car Rental and Variants & IV & COPE315.4\\7 & Monte Carlo Agent for a Card Game & V & COPE315.5, .4\\8 & Off-policy Evaluation of Treatment Policies (Ethics-aware) & V & COPE315.5, .4\\\bottomrule\end{tabular}\end{center}\clearpage
+\section{P1. Adaptive News Recommender as a Contextual Bandit}
+\textbf{Unit / CO mapping:} Unit I \textbullet\ COPE315.1 \qquad \textbf{BTL:} L3--L6\\[2pt]
+\textbf{Problem statement.} Build an $\varepsilon$-greedy, UCB and Thompson-sampling recommender that chooses which article to show to a user segment; compare cumulative click-through.\par\textbf{Dataset / environment.} MIND (Microsoft News) dataset sample, or the Open Bandit Dataset (ZOZOTOWN).\par\textbf{Expected outcome.} Regret curves for three strategies; recommendation on which to deploy under drifting popularity.
+\par\textbf{Milestones.} Week 5: problem formulation (MDP/bandit specification) \textbullet\ Week 8: baseline implementation \textbullet\ Week 11: experiments and analysis \textbullet\ Week 14: report and presentation.
+\section{P2. Dynamic Pricing with Non-stationary Bandits}
+\textbf{Unit / CO mapping:} Unit I \textbullet\ COPE315.1 \qquad \textbf{BTL:} L3--L6\\[2pt]
+\textbf{Problem statement.} Treat each candidate price as an arm; customer demand drifts weekly. Compare sample-average and constant-$\alpha$ agents and sliding-window UCB.\par\textbf{Dataset / environment.} Synthetic demand simulator (provided template) calibrated on the UCI Online Retail II dataset.\par\textbf{Expected outcome.} Revenue curves; sensitivity of $\alpha$; discussion of fairness to customers.
+\par\textbf{Milestones.} Week 5: problem formulation (MDP/bandit specification) \textbullet\ Week 8: baseline implementation \textbullet\ Week 11: experiments and analysis \textbullet\ Week 14: report and presentation.
+\section{P3. Smart-Grid Battery Scheduling as an MDP}
+\textbf{Unit / CO mapping:} Unit II \textbullet\ COPE315.2 \qquad \textbf{BTL:} L3--L6\\[2pt]
+\textbf{Problem statement.} Formulate charging/discharging of a home battery as a finite MDP (state = charge level, price band, time slot) and simulate policies.\par\textbf{Dataset / environment.} Hourly electricity-price data (e.g.\ Indian Energy Exchange public market data).\par\textbf{Expected outcome.} MDP specification document, transition model, comparison of heuristic policies by discounted return.
+\par\textbf{Milestones.} Week 5: problem formulation (MDP/bandit specification) \textbullet\ Week 8: baseline implementation \textbullet\ Week 11: experiments and analysis \textbullet\ Week 14: report and presentation.
+\section{P4. Gridworld Designer and Bellman Solver}
+\textbf{Unit / CO mapping:} Unit III \textbullet\ COPE315.3 \qquad \textbf{BTL:} L3--L6\\[2pt]
+\textbf{Problem statement.} Develop a small web/Streamlit tool where users draw a gridworld (walls, rewards) and see $v_\pi$, $v_*$ and the optimal policy update live.\par\textbf{Dataset / environment.} None (simulation).\par\textbf{Expected outcome.} Interactive app, matrix and iterative solvers, user guide; screenshots for 3 designed worlds.
+\par\textbf{Milestones.} Week 5: problem formulation (MDP/bandit specification) \textbullet\ Week 8: baseline implementation \textbullet\ Week 11: experiments and analysis \textbullet\ Week 14: report and presentation.
+\section{P5. Inventory Control with Dynamic Programming}
+\textbf{Unit / CO mapping:} Unit IV \textbullet\ COPE315.4 \qquad \textbf{BTL:} L3--L6\\[2pt]
+\textbf{Problem statement.} Model a single-product inventory with stochastic Poisson demand, holding and shortage costs; solve with policy and value iteration.\par\textbf{Dataset / environment.} Synthetic demand; optional calibration from Kaggle Store Item Demand Forecasting.\par\textbf{Expected outcome.} Optimal (s, S)-type policy, cost comparison, run-time analysis versus state-space size.
+\par\textbf{Milestones.} Week 5: problem formulation (MDP/bandit specification) \textbullet\ Week 8: baseline implementation \textbullet\ Week 11: experiments and analysis \textbullet\ Week 14: report and presentation.
+\section{P6. Jack's Car Rental and Variants}
+\textbf{Unit / CO mapping:} Unit IV \textbullet\ COPE315.4 \qquad \textbf{BTL:} L3--L6\\[2pt]
+\textbf{Problem statement.} Implement policy iteration for Jack's Car Rental (Sutton \& Barto Ex.\ 4.2) and the modified version with a free shuttle and parking limits.\par\textbf{Dataset / environment.} None (Poisson model).\par\textbf{Expected outcome.} Policy heat-maps, iterations to convergence, discussion of how the modifications change the policy.
+\par\textbf{Milestones.} Week 5: problem formulation (MDP/bandit specification) \textbullet\ Week 8: baseline implementation \textbullet\ Week 11: experiments and analysis \textbullet\ Week 14: report and presentation.
+\section{P7. Monte Carlo Agent for a Card Game}
+\textbf{Unit / CO mapping:} Unit V \textbullet\ COPE315.5 \qquad \textbf{BTL:} L3--L6\\[2pt]
+\textbf{Problem statement.} Design a simplified card game (e.g.\ Indian Teen Patti variant or Blackjack with a finite deck), and train MC ES and on-policy MC control agents.\par\textbf{Dataset / environment.} Self-implemented simulator; Gymnasium Blackjack-v1 for validation.\par\textbf{Expected outcome.} Learned policy tables, win-rate against fixed strategies, effect of deck finiteness on the Markov property.
+\par\textbf{Milestones.} Week 5: problem formulation (MDP/bandit specification) \textbullet\ Week 8: baseline implementation \textbullet\ Week 11: experiments and analysis \textbullet\ Week 14: report and presentation.
+\section{P8. Off-policy Evaluation of Treatment Policies (Ethics-aware)}
+\textbf{Unit / CO mapping:} Unit V \textbullet\ COPE315.5 \qquad \textbf{BTL:} L3--L6\\[2pt]
+\textbf{Problem statement.} Using a public simulator of diabetes or sepsis treatment, estimate the value of a new policy from logged behaviour data via ordinary, weighted and per-decision IS.\par\textbf{Dataset / environment.} SimGlucose (UVA/Padova T1D simulator, open source) or the open sepsis MDP from Oberst \& Sontag (2019).\par\textbf{Expected outcome.} Bias/variance study of IS estimators, confidence intervals, and a one-page responsible-AI risk assessment.
+\par\textbf{Milestones.} Week 5: problem formulation (MDP/bandit specification) \textbullet\ Week 8: baseline implementation \textbullet\ Week 11: experiments and analysis \textbullet\ Week 14: report and presentation.
+\section*{Assessment rubric (20 marks)}\begin{tabular}{p{5cm}cp{8.5cm}}\toprule Component & Marks & Expectation\\\midrule Problem formulation & 4 & Correct states, actions, rewards, assumptions\\ Implementation & 6 & Correct, reproducible, executed notebooks\\ Experiments \& analysis & 5 & Baselines, plots, honest discussion of limitations\\ Presentation \& report & 5 & Clear communication, citations, ethics\\\bottomrule\end{tabular}
+\end{document}

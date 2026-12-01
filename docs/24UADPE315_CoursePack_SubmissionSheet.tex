@@ -1,0 +1,69 @@
+% Filled Form AIDS/CP/01 — Faculty Course-Pack Submission Sheet for 24UADPE315
+\documentclass[8pt]{extarticle}
+\usepackage[a4paper,landscape,margin=0.9cm]{geometry}
+\usepackage{fontspec}\setmainfont{TeX Gyre Heros}
+\usepackage{xcolor,tabularx,booktabs,array,amssymb,colortbl}
+\definecolor{navy}{HTML}{0B1F4B}\definecolor{gold}{HTML}{C9A227}\definecolor{light}{HTML}{E8ECF5}
+\pagestyle{empty}\setlength{\parindent}{0pt}\renewcommand{\arraystretch}{1.1}
+\newcommand{\yes}{$\boxtimes$}\newcommand{\no}{$\square$}
+\newcommand{\sect}[2]{\par\smallskip{\colorbox{navy}{\color{white}\bfseries\ #1\ }\ \ \bfseries\color{navy}#2}\par\smallskip}
+\begin{document}
+\begin{tabularx}{\textwidth}{@{}X>{\raggedleft\arraybackslash}p{6cm}@{}}
+{\large\bfseries\color{navy}Sanjivani University, Kopargaon}\newline Department of Artificial Intelligence \& Data Science\newline {\bfseries FACULTY COURSE-PACK SUBMISSION SHEET} &
+Form AIDS/CP/01\newline Rev.\ 1.0 \textbullet\ One sheet per course\newline Academic Year: \textbf{2026--27}\newline Semester: \yes\ Odd \no\ Even
+\end{tabularx}
+{\color{gold}\rule{\textwidth}{1.5pt}}
+
+\sect{A}{Faculty \& Course Details}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.3cm}X>{\bfseries}p{3.3cm}X}
+Faculty Name & Dr.\ S.\ Satyanarayana & Designation & Professor \& Advisor, AI \& Data Science\\
+Employee ID & \rule{4cm}{.4pt} & Email & ssatyanarayanaset@sanjivani.edu.in\\
+Course Code & 24UADPE315 & Course Title & Reinforcement Learning\\
+Scheme & \yes\ 24U \no\ 26U \no\ Other & L--T--P / Credits & 3--0--0 / 3\\
+Category & \no\ PCC \yes\ PEC \no\ OEC \no\ BSC \no\ ESC \no\ MDM \no\ VSEC & Type & \yes\ Theory \no\ Theory+Lab \no\ Lab\\
+Class / Division & \no\ FY \no\ SY \no\ DSY \yes\ TY \no\ Final & Programme & \yes\ B.Tech AI\&DS \no\ B.Tech AI\&ML \no\ Other\\
+GitHub Repository & \multicolumn{3}{l}{https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning \qquad \yes\ Public \no\ Private}\\
+\end{tabularx}
+
+\sect{B}{Course-Pack Deliverables}
+\begin{tabularx}{\textwidth}{@{}c>{\bfseries}p{3.1cm}Xp{1.7cm}cp{7.3cm}@{}}
+\toprule\rowcolor{light} \# & Component (folder) & Minimum expectation & Format & Done & File ref.\ / Remarks\\\midrule
+00 & Syllabus & Official template; 5 units, objectives, COs + BTL, CO--PO/PSO, books & DOCX + PDF & \yes & 00\_Syllabus/24UADPE315\_Syllabus.\{docx,pdf\}\\
+01 & Unit Notes & Notes per unit + compiled volume; figures, worked examples, summary & PDF + source & \yes & 01\_Unit\_Notes/ — 5 units + Notes\_Complete (38 pp.); LaTeX in src/\\
+02 & Presentations & One deck per unit aligned to topics and COs & PPTX + PDF & \yes & 02\_Presentations/24UADPE315\_PPT\_Unit1--5\\
+03 & Question Bank & Unit-wise, CO + BTL L1--L6, marks & PDF + source & \yes & 03\_Question\_Bank/ — 100 Qs; .tex + .json\\
+04 & Projects & Problem, dataset, outcome, CO mapping & PDF & \yes & 04\_Projects/24UADPE315\_Projects.pdf — 8 projects\\
+05 & Lab Manual & Aim, theory, algorithm, code, output, conclusion, viva & PDF + source & \yes & 05\_Lab\_Manual/24UADPE315\_LabManual.pdf — 10 expts\\
+06 & Notebooks / Code & One executed notebook/script per experiment & IPYNB / PY & \yes & 06\_Notebooks/ — 10 executed .ipynb + scripts/*.py\\
+07 & Interview Preparation & Concept Q\&A and coding problems & PDF & \yes & 07\_Interview\_Preparation/ — 25 Q\&A + 8 coding\\
+08 & Research Ideas & Topic ideas with references & PDF & \yes & 08\_Research\_Ideas/ — 12 topics\\
+09 & Assignments & Unit-wise, CO + BTL, submission dates & PDF & \yes & 09\_Assignments/ — 5 assignments (due Weeks 3, 6, 9, 12, 15)\\
+10 & Career Launchpad & Certifications, hackathons, conferences, journals & PDF & \yes & 10\_Career\_Launchpad/24UADPE315\_CareerLaunchpad.pdf\\
+11 & Quizzes & Unit quizzes with answer key & PDF / IPYNB & \yes & 11\_Quizzes/ — 5 quizzes, 50 MCQs; PDF + IPYNB\\
+12 & Teaching / Lesson Plan & Week-wise lectures and assessments & PDF & \yes & 12\_Lesson\_Plan/24UADPE315\_LessonPlan.pdf — 15 weeks\\
+13 & CIA Papers \& Keys & Papers, keys, scheme (HoD only) & PDF & \yes & Submitted to HoD; not in public repo (git-ignored)\\
+14 & README \& Build & README, requirements.txt, build script & MD / SH & \yes & README.md, requirements.txt, build.sh, tools/\\
+\bottomrule
+\end{tabularx}
+
+\sect{C}{Course-Pack Summary \& OBE Compliance}
+\begin{tabularx}{\textwidth}{*{7}{>{\centering\arraybackslash}X}}
+\rowcolor{light}\bfseries Units & \bfseries Contact Hrs & \bfseries Lab Expts. & \bfseries QB Questions & \bfseries Projects & \bfseries Assignments & \bfseries Quizzes\\
+5 & 45 & 10 & 100 & 8 & 5 & 5 (50 MCQs)\\
+\end{tabularx}\par\smallskip
+\begin{tabularx}{\textwidth}{XX}
+\yes\ COs stated with Bloom's levels and mapped to PO/PSO & \yes\ Question bank covers every CO and levels L1--L6\\
+\yes\ Every lab experiment mapped to at least one CO & \yes\ Notebooks executed; outputs saved in the repository\\
+\yes\ Content is original; sources and datasets cited & \yes\ Files named CourseCode\_Component\_Unit consistently\\
+\end{tabularx}
+
+\sect{D}{Declaration \& Approval}
+I declare that the course pack listed above is complete, prepared according to the prescribed syllabus and department OBE guidelines, and that confidential assessment material has been submitted only to the HoD / Examination Cell.\par
+HoD remarks: \no\ Accepted \quad \no\ Accepted with minor changes \quad \no\ Revise and resubmit by \rule{3cm}{.4pt} \qquad Remarks: \rule{9cm}{.4pt}\par\vspace{0.7cm}
+\begin{tabularx}{\textwidth}{XXX}
+\rule{6cm}{.4pt} & \rule{6cm}{.4pt} & \rule{6cm}{.4pt}\\
+\bfseries Faculty & \bfseries Course / Module Coordinator & \bfseries Head of Department\\
+Name, signature \& date & Name, signature \& date & Signature, seal \& date\\
+\end{tabularx}
+\vfill{\scriptsize Form AIDS/CP/01 \textbullet\ Department of AI \& Data Science, Sanjivani University \hfill Retain the signed copy in the course file; keep the repository link active for NBA / NAAC audit.}
+\end{document}

@@ -1,0 +1,141 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\renewcommand{\thesection}{\arabic{section}}
+\setdoctype{Quizzes}
+\graphicspath{{../06_Notebooks/figures/}}
+\begin{document}
+\rltitlepage{Unit Quizzes}{Five quizzes with answer key}{50 MCQs \textbullet\ one quiz per unit}
+Ten multiple-choice questions per unit (1 mark each). Answer key with brief explanations at the end. An interactive self-check version is provided in \texttt{24UADPE315\_Quiz\_All\_Units.ipynb}.
+\tableofcontents\clearpage
+\section{Quiz 1 --- Unit I: Reinforcement Learning Primitives}
+\textit{CO: COPE315.1 \textbullet\ Time: 15 minutes \textbullet\ Marks: 10}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=1.1cm]
+\item Which feature most distinguishes reinforcement learning from supervised learning?\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) Use of neural networks & (b) Evaluative feedback from trial and error\\ (c) Large labelled datasets & (d) Clustering of inputs\end{tabularx}
+\item Which element of an RL system defines what is good in the long run?\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) Reward signal & (b) Policy\\ (c) Value function & (d) Model\end{tabularx}
+\item With sample averages, $Q_{n+1}=Q_n+\frac{1}{n}(R_n-Q_n)$. The term $R_n-Q_n$ is called the\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) error & (b) baseline\\ (c) advantage of the optimal action & (d) learning rate\end{tabularx}
+\item An $\varepsilon$-greedy agent with $\varepsilon=0.1$ and 4 arms selects the greedy arm with probability\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) 0.900 & (b) 0.925\\ (c) 0.975 & (d) 1.000\end{tabularx}
+\item For a non-stationary bandit the preferred step size is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $1/n$ & (b) $1/n^2$\\ (c) a constant $\alpha$ & (d) zero\end{tabularx}
+\item Which step-size sequence satisfies both stochastic-approximation conditions?\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $\alpha_n=0.1$ & (b) $\alpha_n=1/n$\\ (c) $\alpha_n=1/n^2$ & (d) $\alpha_n=1/2^n$\end{tabularx}
+\item In UCB action selection, an arm that has never been selected is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) never selected & (b) treated as maximising\\ (c) selected with probability $\varepsilon$ & (d) given value 0\end{tabularx}
+\item Optimistic initial values are a poor exploration method for\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) stationary problems & (b) greedy agents\\ (c) non-stationary problems & (d) 10-armed testbeds\end{tabularx}
+\item In the gradient bandit algorithm, preferences are converted to probabilities using\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) argmax & (b) a soft-max distribution\\ (c) UCB bonus & (d) a uniform distribution\end{tabularx}
+\item Removing the baseline $\bar R_t$ from the gradient bandit update\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) changes the expected update & (b) has no effect at all\\ (c) increases variance and can slow learning & (d) makes the algorithm greedy\end{tabularx}
+\end{enumerate}\clearpage
+\section{Quiz 2 --- Unit II: Markov Decision Process}
+\textit{CO: COPE315.2 \textbullet\ Time: 15 minutes \textbullet\ Marks: 10}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=1.1cm]
+\item The agent--environment boundary is drawn at the limit of the agent's\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) knowledge & (b) absolute control\\ (c) sensors & (d) memory\end{tabularx}
+\item The return for a continuing task with discount $\gamma$ is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $\sum_k R_{t+k+1}$ & (b) $\sum_k\gamma^kR_{t+k+1}$\\ (c) $\max_k R_{t+k+1}$ & (d) $\gamma R_{t+1}$\end{tabularx}
+\item With $\gamma=0.5$, $R_1=1$ and $G_1=4$, $G_0$ equals\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) 2 & (b) 3\\ (c) 4.5 & (d) 5\end{tabularx}
+\item If every reward is $+1$ forever and $\gamma=0.9$, the return is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) 9 & (b) 10\\ (c) infinite & (d) 0.9\end{tabularx}
+\item Episodic and continuing tasks are unified by\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) setting $\gamma=0$ & (b) an absorbing terminal state with zero reward\\ (c) removing rewards & (d) using two value functions\end{tabularx}
+\item A state signal is Markov if\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) it is fully observable to humans & (b) the next state and reward depend only on the current state and action\\ (c) rewards are deterministic & (d) it contains the whole history explicitly\end{tabularx}
+\item Which state is NOT Markov for balancing a pole?\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) angle and angular velocity of the pole and cart & (b) only the pole's angle\\ (c) the full physical state & (d) positions and velocities of all bodies\end{tabularx}
+\item In a finite MDP, $\sum_{s'}\sum_r p(s',r\mid s,a)$ equals\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) 0 & (b) $|\mathcal S|$\\ (c) 1 & (d) $\gamma$\end{tabularx}
+\item In the recycling robot, searching with a low battery and running flat gives reward\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $r_{\text{search}}$ & (b) 0\\ (c) $-3$ & (d) $r_{\text{wait}}$\end{tabularx}
+\item $Q\leftarrow Q+\alpha(G-Q)$ uses $G$ as the target. $G$ here is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) the immediate reward & (b) a sampled return following $(s,a)$\\ (c) the optimal value & (d) the policy\end{tabularx}
+\end{enumerate}\clearpage
+\section{Quiz 3 --- Unit III: Value Functions \& Bellman Equations}
+\textit{CO: COPE315.3 \textbullet\ Time: 15 minutes \textbullet\ Marks: 10}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=1.1cm]
+\item $v_\pi(s)$ is defined as\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $\max_a q_\pi(s,a)$ & (b) $\E_\pi[G_t\mid S_t=s]$\\ (c) $\E[R_{t+1}]$ & (d) $\pi(a\mid s)$\end{tabularx}
+\item Which relation is correct?\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $v_\pi(s)=\sum_a\pi(a\mid s)q_\pi(s,a)$ & (b) $v_\pi(s)=\max_aq_\pi(s,a)$ always\\ (c) $q_\pi=v_\pi$ & (d) $v_\pi(s)=\sum_{s'}v_\pi(s')$\end{tabularx}
+\item The Bellman expectation equation for a fixed policy is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) non-linear & (b) linear in $v_\pi$\\ (c) undefined for $\gamma<1$ & (d) a max over actions\end{tabularx}
+\item Solving $v_\pi=(I-\gamma P_\pi)^{-1}r_\pi$ directly costs about\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $O(|\mathcal S|)$ & (b) $O(|\mathcal S|^2)$\\ (c) $O(|\mathcal S|^3)$ & (d) $O(2^{|\mathcal S|})$\end{tabularx}
+\item The Bellman optimality equation for $v_*$ contains\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) a sum over the policy & (b) a max over actions\\ (c) no expectation & (d) only terminal states\end{tabularx}
+\item Which statement about optimal policies in a finite MDP is true?\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) There is exactly one optimal policy & (b) There may be none\\ (c) There is always a deterministic optimal policy & (d) Optimal policies have different $v_*$\end{tabularx}
+\item Acting greedily with respect to $q_*$ requires\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) a model of the dynamics & (b) no model\\ (c) a one-step look-ahead with $p$ & (d) Monte Carlo rollouts\end{tabularx}
+\item In the 5x5 gridworld with $\gamma=0.9$, $v_*(A)=10+0.9\,v_*(A')$. If $v_*(A')=16$ then $v_*(A)$ is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) 24.4 & (b) 26.0\\ (c) 14.4 & (d) 22.0\end{tabularx}
+\item Policy $\pi\ge\pi'$ means\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $v_\pi(s)\ge v_{\pi'}(s)$ for some $s$ & (b) $v_\pi(s)\ge v_{\pi'}(s)$ for all $s$\\ (c) $\pi$ is deterministic & (d) $\pi$ explores more\end{tabularx}
+\item The Bellman backup operator is a contraction with modulus\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) 1 & (b) $\gamma$\\ (c) $1-\gamma$ & (d) $\gamma^2$\end{tabularx}
+\end{enumerate}\clearpage
+\section{Quiz 4 --- Unit IV: Dynamic Programming}
+\textit{CO: COPE315.4 \textbullet\ Time: 15 minutes \textbullet\ Marks: 10}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=1.1cm]
+\item Classical dynamic programming assumes\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) no model & (b) a perfect model of the MDP\\ (c) continuous actions & (d) a deterministic environment\end{tabularx}
+\item Iterative policy evaluation turns which equation into an update?\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) Bellman optimality & (b) Bellman expectation\\ (c) Hamilton--Jacobi & (d) TD error\end{tabularx}
+\item An in-place policy-evaluation sweep\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) uses two arrays & (b) uses new values as soon as they are computed\\ (c) never converges & (d) requires sampling\end{tabularx}
+\item The policy improvement theorem guarantees that the greedy policy w.r.t. $v_\pi$ is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) worse & (b) at least as good as $\pi$\\ (c) always strictly better & (d) random\end{tabularx}
+\item Policy iteration terminates because\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $\gamma<1$ & (b) there are finitely many deterministic policies and each step improves\\ (c) values become zero & (d) it uses sampling\end{tabularx}
+\item Value iteration combines\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) MC and TD & (b) one evaluation sweep with improvement (a max backup)\\ (c) two policies & (d) linear programming and DP\end{tabularx}
+\item In the gambler's problem with $p_h=0.4$, $v_*(50)$ equals\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) 0.16 & (b) 0.40\\ (c) 0.50 & (d) 0.64\end{tabularx}
+\item Asynchronous DP converges provided that\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) states are updated in order & (b) every state continues to be updated\\ (c) only terminal states are updated & (d) $\gamma=1$\end{tabularx}
+\item Generalised policy iteration refers to\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) only value iteration & (b) interacting evaluation and improvement at any granularity\\ (c) Monte Carlo only & (d) policy gradient\end{tabularx}
+\item The worst-case time of DP for finding an optimal policy is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) exponential in $|\mathcal S|$ & (b) polynomial in $|\mathcal S|$ and $|\mathcal A|$\\ (c) constant & (d) factorial\end{tabularx}
+\end{enumerate}\clearpage
+\section{Quiz 5 --- Unit V: Monte Carlo Methods}
+\textit{CO: COPE315.5 \textbullet\ Time: 15 minutes \textbullet\ Marks: 10}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=1.1cm]
+\item Monte Carlo methods update value estimates\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) after every step using bootstrapping & (b) only at the end of an episode, from complete returns\\ (c) using the model & (d) never\end{tabularx}
+\item First-visit MC prediction is\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) biased & (b) unbiased\\ (c) only for continuing tasks & (d) a DP method\end{tabularx}
+\item Model-free control estimates $q_\pi$ rather than $v_\pi$ because\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $q$ is smaller & (b) choosing actions from $v$ needs the dynamics\\ (c) $v$ cannot be estimated & (d) it is faster\end{tabularx}
+\item Exploring starts means\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) the agent explores with probability $\varepsilon$ & (b) each episode starts at a random state--action pair with non-zero probability\\ (c) rewards are random & (d) the policy is uniform\end{tabularx}
+\item An $\varepsilon$-soft policy satisfies\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $\pi(a\mid s)\ge\varepsilon/|\mathcal A(s)|$ for all $a$ & (b) $\pi(a\mid s)=\varepsilon$\\ (c) $\pi$ is greedy & (d) $\pi(a\mid s)=0$ for non-greedy $a$\end{tabularx}
+\item The importance-sampling ratio does not depend on the MDP dynamics because\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) dynamics are deterministic & (b) transition probabilities cancel\\ (c) $\gamma=1$ & (d) rewards are zero\end{tabularx}
+\item $b$ is uniform over 2 actions, $\pi$ deterministic; 3 steps agree with $\pi$. $\rho$ equals\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) 1/8 & (b) 1\\ (c) 6 & (d) 8\end{tabularx}
+\item Compared with ordinary IS, weighted IS\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) is unbiased and high-variance & (b) is biased but has much lower variance\\ (c) cannot be computed incrementally & (d) requires a model\end{tabularx}
+\item In off-policy MC control, the backward loop exits when\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) $G=0$ & (b) $A_t\neq\pi(S_t)$\\ (c) $W>1$ & (d) $t=0$ only\end{tabularx}
+\item Discounting-aware importance sampling reduces variance by\par\nopagebreak\begin{tabularx}{\linewidth}{@{}XX@{}}(a) ignoring rewards & (b) scaling each flat partial return by its own truncated ratio\\ (c) setting $\gamma=1$ & (d) using DP\end{tabularx}
+\end{enumerate}\clearpage
+\section{Answer keys}
+\subsection*{Quiz 1}\begin{tabular}{@{}cl p{12cm}@{}}\toprule Q & Ans & Explanation\\\midrule
+1 & (b) & RL learns from rewards for actions it chose, not from correct labels.\\
+2 & (c) & Rewards are immediate; values predict cumulative future reward.\\
+3 & (a) & Target minus old estimate is the error.\\
+4 & (b) & $1-\varepsilon+\varepsilon/k=0.9+0.025$.\\
+5 & (c) & A constant $\alpha$ weights recent rewards more.\\
+6 & (b) & $\sum 1/n=\infty$ and $\sum 1/n^2<\infty$.\\
+7 & (b) & $N_t(a)=0$ makes the bonus infinite.\\
+8 & (c) & Their drive to explore is only temporary.\\
+9 & (b) & $\pi(a)=e^{H(a)}/\sum_b e^{H(b)}$.\\
+10 & (c) & The baseline leaves the expectation unchanged but reduces variance.\\
+\bottomrule\end{tabular}
+\subsection*{Quiz 2}\begin{tabular}{@{}cl p{12cm}@{}}\toprule Q & Ans & Explanation\\\midrule
+1 & (b) & Anything the agent cannot change arbitrarily is environment.\\
+2 & (b) & Discounted sum of future rewards.\\
+3 & (b) & $G_0=R_1+\gamma G_1=1+2$.\\
+4 & (b) & $1/(1-0.9)=10$.\\
+5 & (b) & \\
+6 & (b) & \\
+7 & (b) & Velocity information is missing.\\
+8 & (c) & It is a probability distribution.\\
+9 & (c) & \\
+10 & (b) & \\
+\bottomrule\end{tabular}
+\subsection*{Quiz 3}\begin{tabular}{@{}cl p{12cm}@{}}\toprule Q & Ans & Explanation\\\midrule
+1 & (b) & \\
+2 & (a) & \\
+3 & (b) & It can be solved as $(I-\gamma P_\pi)^{-1}r_\pi$.\\
+4 & (c) & Matrix inversion is cubic.\\
+5 & (b) & \\
+6 & (c) & \\
+7 & (b) & $\argmax_a q_*(s,a)$ needs no dynamics.\\
+8 & (a) & \\
+9 & (b) & \\
+10 & (b) & \\
+\bottomrule\end{tabular}
+\subsection*{Quiz 4}\begin{tabular}{@{}cl p{12cm}@{}}\toprule Q & Ans & Explanation\\\midrule
+1 & (b) & \\
+2 & (b) & \\
+3 & (b) & \\
+4 & (b) & \\
+5 & (b) & \\
+6 & (b) & \\
+7 & (b) & Stake 50 once: win with probability 0.4.\\
+8 & (b) & \\
+9 & (b) & \\
+10 & (b) & \\
+\bottomrule\end{tabular}
+\subsection*{Quiz 5}\begin{tabular}{@{}cl p{12cm}@{}}\toprule Q & Ans & Explanation\\\midrule
+1 & (b) & \\
+2 & (b) & \\
+3 & (b) & \\
+4 & (b) & \\
+5 & (a) & \\
+6 & (b) & \\
+7 & (d) & $2\times2\times2$.\\
+8 & (b) & \\
+9 & (b) & After that, $\pi(A_t\mid S_t)=0$ so the weight is zero.\\
+10 & (b) & \\
+\bottomrule\end{tabular}
+\end{document}

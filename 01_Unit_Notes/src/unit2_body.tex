@@ -1,0 +1,192 @@
+\chapter{Markov Decision Process}
+\label{ch:unit2}
+
+\begin{infobox}[Unit II at a glance \quad (9 hours \textbullet\ \co{2} \textbullet\ BTL 2)]
+\textbf{Syllabus.} The Agent--Environment Interface -- Goal and Rewards -- Returns -- Unified Notation for Episodic and Continuing Tasks -- The Markov Property -- Markov Decision Processes -- Sequential Decision Making with Evaluative Feedback -- Learning Action Values -- Estimating Action Values Incrementally.\\[3pt]
+\textbf{Unit outcomes.} The student can (i) formalise a sequential decision problem as a finite MDP $(\mathcal S,\mathcal A,p,\gamma)$; (ii) design a reward signal that expresses a goal; (iii) compute discounted returns for episodic and continuing tasks; (iv) test whether a state signal is Markov; (v) estimate action values incrementally from sampled returns.\\[3pt]
+\textbf{Lab link.} Experiments 3 and 4.
+\end{infobox}
+
+\section{The Agent--Environment Interface}
+The \textbf{agent} is the learner and decision maker; everything outside it is the \textbf{environment}. They interact at discrete time steps $t=0,1,2,\dots$. At each step the agent receives a representation of the environment's \emph{state} $S_t\in\mathcal S$, selects an \emph{action} $A_t\in\mathcal A(s)$, and one step later receives a numerical \emph{reward} $R_{t+1}\in\mathcal R\subset\mathbb R$ and finds itself in a new state $S_{t+1}$. This produces a \textbf{trajectory}
+\[ S_0,\,A_0,\,R_1,\,S_1,\,A_1,\,R_2,\,S_2,\,A_2,\,R_3,\dots \]
+
+\begin{keyidea}[Where is the boundary?]
+The agent--environment boundary is drawn at the limit of the agent's \emph{absolute control}, not of its knowledge. A robot's motors, joints and even its battery are part of the environment; the reward is computed outside the agent, so the agent cannot change it arbitrarily. The same physical system may be split differently for different decisions (a high-level planner's ``environment'' contains a low-level controller).
+\end{keyidea}
+
+\begin{example}[Pick-and-place robot]
+States: joint angles and velocities, plus readings from sensors. Actions: voltages applied to each motor. Reward: $+1$ for each object placed successfully, a small negative reward proportional to jerkiness of motion. Note that the actions are low-level and fast; the states include everything that matters for predicting the next step.
+\end{example}
+
+\section{Goals and Rewards}
+\begin{keyidea}[The reward hypothesis]
+All of what we mean by goals and purposes can be well thought of as the maximisation of the expected value of the cumulative sum of a received scalar signal (called reward).
+\end{keyidea}
+The reward tells the agent \emph{what} to achieve, not \emph{how} to achieve it. For example:
+\begin{itemize}
+\item Maze escape: $-1$ per time step until escape (encourages speed).
+\item Chess: $+1$ win, $-1$ loss, $0$ draw and for all non-terminal positions. Rewarding sub-goals such as capturing pieces could make the agent capture pieces at the expense of losing the game.
+\item Recycling robot: $+1$ per can collected, $-3$ whenever it has to be rescued.
+\end{itemize}
+
+\begin{warnbox}
+Prior knowledge about \emph{how} to solve a task should go into the initial policy or value function, not into the reward. A shaped reward that pays for sub-goals invites \emph{reward hacking}.
+\end{warnbox}
+
+\section{Returns}
+The agent seeks to maximise the \textbf{expected return} $G_t$, a function of the future reward sequence.
+
+\subsection{Episodic tasks}
+When the interaction breaks naturally into \emph{episodes} (plays of a game, trips through a maze), each ending in a \emph{terminal state} at time $T$, the return is
+\[ G_t\doteq R_{t+1}+R_{t+2}+\cdots+R_T. \]
+We write $\mathcal S$ for non-terminal states and $\mathcal S^+$ for all states including the terminal one.
+
+\subsection{Continuing tasks and discounting}
+When interaction goes on without limit ($T=\infty$) the undiscounted sum can be infinite. We introduce a \textbf{discount rate} $0\le\gamma\le1$:
+\[ G_t\doteq R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots=\sum_{k=0}^{\infty}\gamma^kR_{t+k+1}. \]
+A reward received $k$ steps in the future is worth only $\gamma^{k-1}$ times what it would be worth if received immediately. If $\gamma<1$ and rewards are bounded by $R_{\max}$, then $|G_t|\le R_{\max}/(1-\gamma)$. With $\gamma=0$ the agent is \emph{myopic}; as $\gamma\to1$ it becomes far-sighted.
+
+\begin{keyidea}[The recursive form of the return]
+\[ G_t=R_{t+1}+\gamma\,G_{t+1}. \]
+This identity is the seed of every Bellman equation in Unit III. It also gives the efficient \emph{backward} computation of returns: start with $G_T=0$ and move from $t=T-1$ down to $0$.
+\end{keyidea}
+
+\begin{example}[Computing returns backwards]
+$\gamma=0.5$, $T=5$, rewards $R_1=-1,\,R_2=2,\,R_3=6,\,R_4=3,\,R_5=2$.
+\begin{center}\small\begin{tabular}{lccccccc}\toprule
+& $G_5$ & $G_4$ & $G_3$ & $G_2$ & $G_1$ & $G_0$\\\midrule
+Computation & $0$ & $2+0.5(0)$ & $3+0.5(2)$ & $6+0.5(4)$ & $2+0.5(8)$ & $-1+0.5(6)$\\
+Value & $0$ & $2$ & $4$ & $8$ & $6$ & $2$\\\bottomrule\end{tabular}\end{center}
+\end{example}
+
+\begin{example}[Infinite constant sequence]
+$\gamma=0.9$ and $R_1=2$ followed by an infinite sequence of 7s: $G_1=7/(1-0.9)=70$ and $G_0=2+0.9\times70=65$.
+\end{example}
+
+\begin{example}[Pole balancing --- two formulations]
+\emph{Episodic}: reward $+1$ for every step before failure; the return is the number of steps until failure. \emph{Continuing with discounting}: reward $-1$ on failure, $0$ otherwise; the return is $-\gamma^{K-1}$ where $K$ is the number of steps before failure. In both, the return is maximised by keeping the pole up as long as possible.
+\end{example}
+
+\section{Unified Notation for Episodic and Continuing Tasks}
+To write one set of equations for both kinds of task, treat episode termination as entering a special \textbf{absorbing state} that transitions only to itself and generates only zero rewards.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[st/.style={circle,draw=navy,fill=navylight,minimum size=9mm,font=\small},abs/.style={rectangle,draw=navy,fill=gold,minimum size=8mm},>={Stealth}]
+\node[st] (s0) {$S_0$}; \node[st,right=1.6cm of s0] (s1) {$S_1$}; \node[st,right=1.6cm of s1] (s2) {$S_2$}; \node[abs,right=1.6cm of s2] (t) {};
+\draw[->,thick] (s0) -- node[above]{$R_1=+1$} (s1);
+\draw[->,thick] (s1) -- node[above]{$R_2=+1$} (s2);
+\draw[->,thick] (s2) -- node[above]{$R_3=+1$} (t);
+\draw[->,thick] (t) edge[loop right] node[right]{$R=0$} (t);
+\end{tikzpicture}
+\caption{An episode as a continuing task: the terminal state becomes absorbing with zero reward.}\end{figure}
+
+The return is then always
+\[ G_t\doteq\sum_{k=t+1}^{T}\gamma^{k-t-1}R_k, \]
+including the possibility that $T=\infty$ or $\gamma=1$ (but not both).
+
+\section{The Markov Property}
+\begin{definition}[Markov state]
+A state signal is \textbf{Markov} if it summarises all relevant past information:
+\[ \Pr\{S_{t+1}=s',R_{t+1}=r\mid S_0,A_0,R_1,\dots,S_t,A_t\}=\Pr\{S_{t+1}=s',R_{t+1}=r\mid S_t,A_t\} \]
+for all $s',r$ and all histories. ``The future is independent of the past given the present.''
+\end{definition}
+
+\begin{itemize}
+\item \textbf{Markov:} the configuration of all pieces in chess or checkers; the position and velocity of a cannon-ball; the current board in Go.
+\item \textbf{Not Markov:} only the position (without velocity) of a pole being balanced; a single frame of an Atari game (velocities are lost --- DQN stacks four frames to recover a near-Markov state); a poker player's own cards (opponents' histories matter).
+\end{itemize}
+Even when the state is only approximately Markov, it is useful to think of it as an approximation to a Markov state: RL methods based on the Markov assumption usually still work well.
+
+\section{Markov Decision Processes}
+\begin{definition}[Finite MDP]
+A reinforcement learning task that satisfies the Markov property with finite $\mathcal S$, $\mathcal A$ and $\mathcal R$ is a \textbf{finite Markov decision process}. Its \textbf{dynamics} are given by the four-argument function
+\[ p(s',r\mid s,a)\doteq\Pr\{S_t=s',R_t=r\mid S_{t-1}=s,A_{t-1}=a\},\qquad \sum_{s'}\sum_{r}p(s',r\mid s,a)=1. \]
+\end{definition}
+From $p$ we can compute everything else:
+\begin{align*}
+\text{state-transition probabilities:}\quad & p(s'\mid s,a)=\textstyle\sum_r p(s',r\mid s,a)\\
+\text{expected reward for state--action:}\quad & r(s,a)=\textstyle\sum_r r\sum_{s'}p(s',r\mid s,a)\\
+\text{expected reward for state--action--next-state:}\quad & r(s,a,s')=\textstyle\sum_r r\,p(s',r\mid s,a)/p(s'\mid s,a)
+\end{align*}
+
+\subsection{Example: the recycling robot}
+A mobile robot collects empty cans. Its battery level is \texttt{high} or \texttt{low}. In each state it can \texttt{search} for cans, \texttt{wait} for someone to bring a can, or (in \texttt{low} only) \texttt{recharge}. Searching from \texttt{high} leaves the battery high with probability $\alpha$; searching from \texttt{low} leaves it low with probability $\beta$, otherwise the battery is depleted, the robot is rescued (reward $-3$) and is recharged to \texttt{high}. $r_{\text{search}}>r_{\text{wait}}$ are the expected numbers of cans.
+
+\begin{center}\small
+\begin{tabular}{llllc}\toprule
+$s$ & $a$ & $s'$ & $p(s'\mid s,a)$ & $r(s,a,s')$\\\midrule
+high & search & high & $\alpha$ & $r_{\text{search}}$\\
+high & search & low & $1-\alpha$ & $r_{\text{search}}$\\
+low & search & high & $1-\beta$ & $-3$\\
+low & search & low & $\beta$ & $r_{\text{search}}$\\
+high & wait & high & $1$ & $r_{\text{wait}}$\\
+low & wait & low & $1$ & $r_{\text{wait}}$\\
+low & recharge & high & $1$ & $0$\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[st/.style={circle,draw=navy,fill=navylight,minimum size=14mm,font=\sffamily\bfseries},ac/.style={circle,fill=navy,inner sep=2pt},>={Stealth},font=\scriptsize]
+\node[st] (h) at (0,0) {high}; \node[st] (l) at (7,0) {low};
+\node[ac,label=above:search] (hs) at (2.4,1.2) {}; \node[ac,label=below:wait] (hw) at (-1.8,-1.6) {};
+\node[ac,label=below:search] (ls) at (4.6,-1.2) {}; \node[ac,label=below:wait] (lw) at (8.8,-1.6) {}; \node[ac,label=above:recharge] (lr) at (3.5,2.2) {};
+\draw[thick] (h) -- (hs); \draw[->,gold!80!black] (hs) to[bend left=15] node[above]{$1-\alpha,\ r_s$} (l); \draw[->,gold!80!black] (hs) to[bend right=40] node[left]{$\alpha,\ r_s$} (h);
+\draw[thick] (h) -- (hw); \draw[->,gold!80!black] (hw) to[bend left=50] node[left]{$1,\ r_w$} (h);
+\draw[thick] (l) -- (ls); \draw[->,gold!80!black] (ls) to[bend left=15] node[below]{$1-\beta,\ -3$} (h); \draw[->,gold!80!black] (ls) to[bend right=40] node[right]{$\beta,\ r_s$} (l);
+\draw[thick] (l) -- (lw); \draw[->,gold!80!black] (lw) to[bend right=50] node[right]{$1,\ r_w$} (l);
+\draw[thick] (l) -- (lr); \draw[->,gold!80!black] (lr) to[bend right=20] node[above]{$1,\ 0$} (h);
+\end{tikzpicture}
+\caption{Transition graph of the recycling robot: state nodes (large) and action nodes (small, filled).}\end{figure}
+
+\begin{example}[Using the dynamics]
+With $\alpha=0.8$, $\beta=0.6$, $r_{\text{search}}=2$, $r_{\text{wait}}=1$: the expected immediate reward of searching when \texttt{low} is $r(\texttt{low},\texttt{search})=0.6(2)+0.4(-3)=0$, whereas waiting gives $1$. A myopic agent ($\gamma=0$) would therefore wait when the battery is low. In Experiment 4 we show that with $\gamma=0.9$ and a fixed policy, the long-run action values tell a different story: \emph{recharge} is best in \texttt{low}.
+\end{example}
+
+\section{Sequential Decision Making with Evaluative Feedback}
+Bandits (Unit I) are MDPs with a single state: actions affect only the immediate reward. In a general MDP an action affects (a) the immediate reward, (b) the next state and hence (c) all future rewards. The feedback is still \emph{evaluative} --- the agent learns only the reward of the action it took --- but credit must now be assigned across time. Three consequences follow:
+\begin{enumerate}
+\item Values must be defined over \emph{returns}, not single rewards: $q_\pi(s,a)=\E_\pi[G_t\mid S_t=s,A_t=a]$.
+\item Values depend on the policy followed \emph{afterwards}; a good action under a bad policy may look poor.
+\item Exploration must be balanced in every state, not just once.
+\end{enumerate}
+
+\section{Learning Action Values}
+\begin{definition}[Action-value function]
+The value of taking action $a$ in state $s$ and following policy $\pi$ thereafter is
+\[ q_\pi(s,a)\doteq\E_\pi\big[G_t\mid S_t=s,A_t=a\big]=\E_\pi\Big[\sum_{k=0}^{\infty}\gamma^kR_{t+k+1}\,\Big|\,S_t=s,A_t=a\Big]. \]
+\end{definition}
+If an agent records, for every visit to $(s,a)$, the return that followed, the sample average of those returns converges to $q_\pi(s,a)$ as the number of visits grows (law of large numbers). This is the basic idea behind Monte Carlo methods (Unit V). Once the action values are known, the agent can improve its policy by choosing $\argmax_a q_\pi(s,a)$ in each state (Unit IV).
+
+\section{Estimating Action Values Incrementally}
+Exactly as for bandits, we avoid storing every return. If $Q_n(s,a)$ is the average of the first $n-1$ returns observed after $(s,a)$ and $G_n$ is the $n$-th,
+\[ Q_{n+1}(s,a)=Q_n(s,a)+\frac{1}{n}\big[G_n-Q_n(s,a)\big]. \]
+For non-stationary situations --- including the very common case where the policy itself is changing during learning --- use a constant step-size $\alpha$:
+\[ Q(s,a)\leftarrow Q(s,a)+\alpha\big[G-Q(s,a)\big]. \]
+Memory is $O(|\mathcal S||\mathcal A|)$ and each update is $O(1)$.
+
+\begin{example}[Incremental estimate by hand]
+Returns observed after $(\texttt{low},\texttt{recharge})$: $12.8,\ 14.1,\ 12.4,\ 13.5$. Sample-average updates from $Q=0$: $Q=12.8$, then $12.8+\frac12(14.1-12.8)=13.45$, then $13.45+\frac13(12.4-13.45)=13.10$, then $13.10+\frac14(13.5-13.10)=13.20$ --- equal to the batch mean $52.8/4=13.2$.
+\end{example}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.72\textwidth]{exp04_action_values.png}
+\caption{Experiment 4: incremental estimates of $q_\pi(s,a)$ for the recycling robot converge to the exact values (dotted) obtained by solving the Bellman system.}\end{figure}
+
+\begin{summarybox}
+\begin{itemize}[leftmargin=12pt]
+\item An RL task is specified by states, actions, rewards and dynamics $p(s',r\mid s,a)$; the agent--environment boundary marks the limit of the agent's control.
+\item Rewards say \emph{what} to achieve; return $G_t=\sum_k\gamma^kR_{t+k+1}$ and $G_t=R_{t+1}+\gamma G_{t+1}$.
+\item Episodic and continuing tasks are unified with an absorbing terminal state.
+\item A state is Markov if it captures all relevant history; a Markov task with finite sets is a finite MDP.
+\item Action values $q_\pi(s,a)=\E_\pi[G_t\mid s,a]$ can be estimated incrementally: $Q\leftarrow Q+\alpha(G-Q)$.
+\end{itemize}
+\end{summarybox}
+
+\section*{Review questions}
+\begin{enumerate}[label=\arabic*.]
+\item Draw the agent--environment interface and label every signal with its time index. \btl{L1}
+\item With $\gamma=0.9$ and rewards $1,0,0,5$ then termination, compute $G_0,\dots,G_3$. \btl{L3}
+\item Is the state ``current position of a car'' Markov for an autonomous-driving task? Justify and suggest a fix. \btl{L4}
+\item Write the transition table for a two-state MDP of your own design and verify it defines valid probability distributions. \btl{L6}
+\item Explain why a constant step size is preferred while the policy is still changing. \btl{L2}
+\end{enumerate}

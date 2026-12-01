@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# =====================================================================
+#  24UADPE315 Reinforcement Learning — course-pack build script
+#  Rebuilds every compiled output in the repository from its sources.
+#
+#  Usage:  ./build.sh            # everything
+#          ./build.sh --no-nb    # skip re-executing notebooks (fast)
+#
+#  Requires: Python 3.10+ (pip install -r requirements.txt), XeLaTeX + latexmk
+#  (TeX Live with tcolorbox, pgf, algorithmicx, mathpazo), Node 18+ with
+#  npm packages `docx` and `pptxgenjs`, and LibreOffice (soffice) for PDF export.
+# =====================================================================
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+export TEXINPUTS=".:$ROOT/common//:"
+export MPLBACKEND=Agg
+RUN_NB=1
+[[ "${1:-}" == "--no-nb" ]] && RUN_NB=0
+
+latex() {   # latex <dir> <file.tex>
+  (cd "$1" && latexmk -xelatex -interaction=nonstopmode -halt-on-error "$2" >/dev/null && latexmk -c "$2" >/dev/null 2>&1 || true)
+  [[ -f "$1/${2%.tex}.pdf" ]] || { echo "  !! LaTeX failed: $1/$2"; exit 1; }
+  echo "  ok  $1/${2%.tex}.pdf"
+}
+
+echo "[1/6] Notebooks (06) — convert scripts to .ipynb and execute"
+if [[ $RUN_NB -eq 1 ]]; then python3 tools/py2nb.py 06_Notebooks/scripts/*.py; else echo "  skipped"; fi
+
+echo "[2/6] Generate LaTeX for question bank, quizzes, assignments, lesson plan, projects, interview, research, career, CIA, lab manual"
+python3 tools/build_docs.py
+
+echo "[3/6] Unit notes (01)"
+for f in 01_Unit_Notes/src/24UADPE315_Notes_*.tex; do latex 01_Unit_Notes/src "$(basename "$f")"; done
+mv -f 01_Unit_Notes/src/*.pdf 01_Unit_Notes/
+
+echo "[4/6] Other LaTeX documents (03, 04, 05, 07–13, docs)"
+for d in 03_Question_Bank 04_Projects 05_Lab_Manual 07_Interview_Preparation 08_Research_Ideas 09_Assignments 10_Career_Launchpad 11_Quizzes 12_Lesson_Plan 13_CIA_Papers docs; do
+  for f in "$d"/*.tex; do [[ -e "$f" ]] && latex "$d" "$(basename "$f")"; done
+done
+
+echo "[5/6] Syllabus (00) DOCX + PDF"
+node tools/build_syllabus.js
+(cd 00_Syllabus && soffice --headless --convert-to pdf 24UADPE315_Syllabus.docx >/dev/null)
+
+echo "[6/6] Presentations (02) PPTX + PDF"
+node tools/build_ppts.js
+(cd 02_Presentations && for f in *.pptx; do soffice --headless --convert-to pdf "$f" >/dev/null; done)
+
+echo "Done. CIA papers in 13_CIA_Papers/ are git-ignored: submit them to the HoD only."

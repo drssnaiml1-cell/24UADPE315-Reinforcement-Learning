@@ -1,0 +1,183 @@
+\chapter{Dynamic Programming}
+\label{ch:unit4}
+
+\begin{infobox}[Unit IV at a glance \quad (9 hours \textbullet\ \co{4} \textbullet\ BTL 3)]
+\textbf{Syllabus.} Policy Evaluation vs.\ Control -- Iterative Policy Evaluation -- Dynamic Programming: Policies -- Evaluation -- Improvement -- Iteration -- Value Iteration -- Asynchronous Dynamic Programming -- Generalized Policy Iteration -- Efficiency of Dynamic Programming.\\[3pt]
+\textbf{Unit outcomes.} The student can (i) distinguish prediction from control; (ii) implement iterative policy evaluation; (iii) prove and apply the policy-improvement theorem; (iv) implement policy iteration and value iteration; (v) explain asynchronous DP, GPI, and the computational cost of DP.\\[3pt]
+\textbf{Lab link.} Experiments 7 and 8.
+\end{infobox}
+
+\textbf{Dynamic programming (DP)} is a collection of algorithms that compute optimal policies given a \emph{perfect model} of the environment as an MDP. Classical DP is of limited practical use because of that assumption and its cost, but it is the theoretical foundation of everything that follows: all RL methods can be viewed as attempts to achieve the same effect as DP with less computation and without a perfect model. The key idea is to use value functions to organise the search for good policies, turning Bellman equations into \emph{update rules}.
+
+\section{Policy Evaluation vs.\ Control}
+\begin{center}\small\begin{tabularx}{\textwidth}{>{\bfseries\color{navy}}p{2.6cm}XX}\toprule
+& \textbf{Prediction (policy evaluation)} & \textbf{Control}\\\midrule
+Input & MDP and a policy $\pi$ & MDP\\
+Output & $v_\pi$ (or $q_\pi$) & $v_*$ and an optimal policy $\pi_*$\\
+Equation used & Bellman \emph{expectation} equation & Bellman \emph{optimality} equation (or expectation + improvement)\\
+DP algorithm & Iterative policy evaluation & Policy iteration, value iteration\\
+\bottomrule\end{tabularx}\end{center}
+
+\section{Iterative Policy Evaluation}
+Turn the Bellman equation into an update. Starting from arbitrary $v_0$ (terminal states $0$):
+\[ v_{k+1}(s)\doteq\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_k(s')\big]\qquad\forall s. \]
+$v_\pi$ is a fixed point of this update, and the sequence $\{v_k\}$ converges to $v_\pi$ as $k\to\infty$ whenever $v_\pi$ exists ($\gamma<1$ or guaranteed termination). Each update is an \textbf{expected update}: it uses all possible successor states, not a sample.
+
+\begin{algorithm}[h]\caption{Iterative policy evaluation (in-place), for estimating $V\approx v_\pi$}
+\begin{algorithmic}[1]
+\State Input $\pi$; threshold $\theta>0$. Initialise $V(s)$ arbitrarily for $s\in\mathcal S$, $V(\text{terminal})=0$
+\Repeat
+  \State $\Delta\gets0$
+  \For{each $s\in\mathcal S$}
+    \State $v\gets V(s)$
+    \State $V(s)\gets\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)[r+\gamma V(s')]$
+    \State $\Delta\gets\max(\Delta,|v-V(s)|)$
+  \EndFor
+\Until{$\Delta<\theta$}
+\end{algorithmic}\end{algorithm}
+
+The in-place version uses new values as soon as they are available; it usually converges faster than the two-array (``synchronous'') version.
+
+\begin{example}[4$\times$4 gridworld (Sutton \& Barto, Ex.\ 4.1)]
+Non-terminal states $1,\dots,14$; the two corners are terminal; reward $-1$ on every transition; $\gamma=1$; equiprobable random policy. Two-array sweeps from $v_0=0$:
+\begin{itemize}
+\item $k=1$: every non-terminal state gets $-1$.
+\item $k=2$: state 1 (next to a terminal): $\frac14[(-1+0)+(-1-1)+(-1-1)+(-1-1)]=-1.75$; interior states: $-2.0$.
+\item $k=3$: state 1: $\frac14[-1+(-1-1.75)+(-1-2)+(-1-2)]=-2.4375\approx-2.4$.
+\item $k\to\infty$: $v_\pi(1)=-14$, $v_\pi(2)=-20$, $v_\pi(3)=-22$, etc.
+\end{itemize}
+The greedy policy with respect to $v_k$ is already optimal from $k=3$ onwards --- long before $v_k$ has converged.
+\end{example}
+
+\section{Policy Improvement}
+Suppose we know $v_\pi$. Would it be better, in some state $s$, to choose $a\neq\pi(s)$ once and then follow $\pi$? The value of doing so is $q_\pi(s,a)$.
+
+\begin{keyidea}[Policy improvement theorem]
+Let $\pi,\pi'$ be deterministic policies such that $q_\pi(s,\pi'(s))\ge v_\pi(s)$ for all $s$. Then $v_{\pi'}(s)\ge v_\pi(s)$ for all $s$. If the first inequality is strict at any state, the second is strict at that state.
+\end{keyidea}
+\textit{Proof sketch.} Repeatedly expand $q_\pi$ and apply the hypothesis:
+\begin{align*}
+v_\pi(s)&\le q_\pi(s,\pi'(s))=\E[R_{t+1}+\gamma v_\pi(S_{t+1})\mid S_t=s,A_t=\pi'(s)]\\
+&\le\E_{\pi'}[R_{t+1}+\gamma q_\pi(S_{t+1},\pi'(S_{t+1}))\mid S_t=s]\\
+&\le\E_{\pi'}[R_{t+1}+\gamma R_{t+2}+\gamma^2v_\pi(S_{t+2})\mid S_t=s]\le\cdots\le v_{\pi'}(s).\qquad\blacksquare
+\end{align*}
+
+The natural improvement is the \textbf{greedy policy}
+\[ \pi'(s)\doteq\argmax_a q_\pi(s,a)=\argmax_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_\pi(s')\big]. \]
+If $\pi'$ is as good as but not better than $\pi$, then $v_{\pi'}=v_\pi$ satisfies the Bellman optimality equation, so both are optimal. Hence policy improvement gives a strictly better policy \emph{except when the original policy is already optimal}.
+
+\section{Policy Iteration}
+Alternate evaluation (E) and improvement (I):
+\[ \pi_0\xrightarrow{E}v_{\pi_0}\xrightarrow{I}\pi_1\xrightarrow{E}v_{\pi_1}\xrightarrow{I}\pi_2\xrightarrow{E}\cdots\xrightarrow{I}\pi_*\xrightarrow{E}v_*. \]
+Each policy is strictly better than the previous one unless it is already optimal, and a finite MDP has only finitely many deterministic policies, so policy iteration converges in a finite (typically very small) number of iterations.
+
+\begin{algorithm}[h]\caption{Policy iteration (using iterative policy evaluation) for $\pi\approx\pi_*$}
+\begin{algorithmic}[1]
+\State \textbf{1. Initialisation:} $V(s)\in\mathbb R$ and $\pi(s)\in\mathcal A(s)$ arbitrarily for all $s$
+\State \textbf{2. Policy evaluation:} run Algorithm 1 for $\pi$ (warm-started from the current $V$)
+\State \textbf{3. Policy improvement:} \textit{policy-stable} $\gets$ true
+\For{each $s\in\mathcal S$}
+  \State \textit{old} $\gets\pi(s)$;\quad $\pi(s)\gets\argmax_a\sum_{s',r}p(s',r\mid s,a)[r+\gamma V(s')]$
+  \State \textbf{if} \textit{old} $\ne\pi(s)$ \textbf{then} \textit{policy-stable} $\gets$ false
+\EndFor
+\State \textbf{if} \textit{policy-stable} \textbf{then} stop and return $V\approx v_*$, $\pi\approx\pi_*$; \textbf{else} go to 2
+\end{algorithmic}\end{algorithm}
+
+\begin{warnbox}[A subtle bug]
+If several actions are tied for the maximum, the loop may switch forever between equally good policies. Break ties consistently (e.g.\ lowest index) or test for stability of the \emph{values}, not the actions.
+\end{warnbox}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.42\textwidth]{exp07_frozenlake4_policy.png}\hfill
+\includegraphics[width=.52\textwidth]{exp07_frozenlake8_policy.png}
+\caption{Experiment 7: policy iteration on slippery FrozenLake converges in two improvement steps (4$\times$4) and finds a policy that steers away from holes, because the ice moves the agent sideways with probability $2/3$.}\end{figure}
+
+\section{Value Iteration}
+Policy evaluation inside policy iteration can be truncated --- even to a single sweep --- without losing convergence. Combining one sweep of evaluation with improvement gives \textbf{value iteration}, which is simply the Bellman optimality equation turned into an update:
+\[ v_{k+1}(s)\doteq\max_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_k(s')\big]. \]
+
+\begin{algorithm}[h]\caption{Value iteration, for estimating $\pi\approx\pi_*$}
+\begin{algorithmic}[1]
+\State Initialise $V(s)$ arbitrarily, $V(\text{terminal})=0$; threshold $\theta>0$
+\Repeat
+  \State $\Delta\gets0$
+  \For{each $s\in\mathcal S$}
+    \State $v\gets V(s)$;\quad $V(s)\gets\max_a\sum_{s',r}p(s',r\mid s,a)[r+\gamma V(s')]$;\quad $\Delta\gets\max(\Delta,|v-V(s)|)$
+  \EndFor
+\Until{$\Delta<\theta$}
+\State Output deterministic $\pi(s)=\argmax_a\sum_{s',r}p(s',r\mid s,a)[r+\gamma V(s')]$
+\end{algorithmic}\end{algorithm}
+
+\begin{keyidea}[Stopping rule]
+If $\|v_{k+1}-v_k\|_\infty<\varepsilon(1-\gamma)/(2\gamma)$, the greedy policy w.r.t.\ $v_{k+1}$ is $\varepsilon$-optimal. A small change between sweeps therefore certifies a near-optimal policy.
+\end{keyidea}
+
+\begin{example}[The gambler's problem (Sutton \& Barto, Ex.\ 4.3)]
+A gambler with capital $s\in\{1,\dots,99\}$ stakes $a\in\{1,\dots,\min(s,100-s)\}$ on a coin flip that comes up heads with probability $p_h=0.4$; heads wins the stake, tails loses it. Reward $+1$ on reaching 100, else $0$; $\gamma=1$. Then $v(s)$ is the probability of winning. Value iteration converges in about twenty sweeps; $v_*(50)=0.4$ (bet everything once), $v_*(25)=0.16=0.4^2$, $v_*(75)=0.64$. The optimal policy is spiky (Figure~\ref{fig:gambler}) --- with an unfair coin it pays to reach 50 or 100 in as few flips as possible.
+\end{example}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.62\textwidth]{exp08_gambler.png}
+\caption{Experiment 8: value-iteration sweeps and the final policy for the gambler's problem.}\label{fig:gambler}\end{figure}
+
+\begin{example}[One value-iteration sweep by hand]
+A three-state chain $s_1\to s_2\to s_3$ (terminal). In $s_1$ and $s_2$, action \texttt{go} moves right with reward $-1$; action \texttt{stay} keeps the state with reward $-2$. $\gamma=1$, $V_0=0$.
+Sweep 1: $V(s_1)=\max(-1+0,-2+0)=-1$; $V(s_2)=\max(-1+0,-2+0)=-1$.
+Sweep 2 (in place): $V(s_1)=\max(-1+V(s_2),\,-2+V(s_1))=\max(-2,-3)=-2$; $V(s_2)=\max(-1,-3)=-1$. Converged: $v_*=(-2,-1,0)$, $\pi_*=$ \texttt{go} everywhere.
+\end{example}
+
+\section{Asynchronous Dynamic Programming}
+Synchronous DP sweeps the entire state set each iteration --- prohibitive if $|\mathcal S|$ is huge. \textbf{Asynchronous DP} updates states in any order, using whatever values of other states happen to be available. Some states may be updated many times before others are updated once. Convergence is still guaranteed provided every state continues to be updated (never ignored after some point).
+\begin{itemize}
+\item \textbf{In-place (Gauss--Seidel)} sweeps: use new values immediately.
+\item \textbf{Prioritised sweeping}: update states with the largest Bellman error first.
+\item \textbf{Real-time DP}: update only the states the agent actually visits while interacting --- focusing computation on relevant parts of the state space.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.68\textwidth]{exp08_async.png}
+\caption{Experiment 8: on a random 400-state MDP the in-place sweep needs about half as many backups as the synchronous sweep; random-order asynchronous updates also converge to the same $v_*$.}\end{figure}
+
+\section{Generalized Policy Iteration (GPI)}
+\textbf{GPI} refers to the general idea of letting policy evaluation and policy improvement processes interact, independent of their granularity. Evaluation makes the value function consistent with the current policy; improvement makes the policy greedy with respect to the current value function. The two compete (each makes the other's target move) yet cooperate: the only joint fixed point is $v_*,\pi_*$.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[>={Stealth},thick]
+\draw[navy] (0,3) -- (7,3) node[right,font=\small]{$v=v_\pi$};
+\draw[gold!80!black] (0,0.2) -- (7,2.8) node[right,font=\small]{$\pi=\mathrm{greedy}(v)$};
+\draw[->,navy!70] (0.3,0.4) -- (0.9,3); \draw[->,gold!70!black] (0.9,3) -- (2.6,1.15);
+\draw[->,navy!70] (2.6,1.15) -- (3.0,3); \draw[->,gold!70!black] (3.0,3) -- (4.6,1.9);
+\draw[->,navy!70] (4.6,1.9) -- (4.9,3); \draw[->,gold!70!black] (4.9,3) -- (6.1,2.45);
+\node[circle,fill=crimson,inner sep=2pt,label={[font=\small]above:$v_*,\pi_*$}] at (7,3) {};
+\node[font=\small] at (0.2,0) {$v_0,\pi_0$};
+\end{tikzpicture}
+\caption{GPI: alternating evaluation (towards the upper line) and improvement (towards the lower line) converges to the optimum.}\end{figure}
+Almost all RL methods are GPI: Monte Carlo control (Unit V), SARSA, Q-learning and actor--critic differ only in how evaluation and improvement are approximated.
+
+\section{Efficiency of Dynamic Programming}
+\begin{itemize}
+\item In the worst case DP finds an optimal policy in time \emph{polynomial} in $n=|\mathcal S|$ and $k=|\mathcal A|$, even though the number of deterministic policies is $k^n$. Direct search is exponentially worse.
+\item Linear programming methods have better worst-case guarantees but become impractical at much smaller sizes than DP.
+\item The \textbf{curse of dimensionality} --- the number of states grows exponentially with the number of state variables --- is a property of the problem, not of DP. With today's computers DP handles MDPs with millions of states; asynchronous methods go further.
+\item In practice policy iteration and value iteration converge much faster than their worst-case bounds, especially when started from good initial values or policies.
+\item \textbf{Bootstrapping}: DP updates estimates on the basis of other estimates --- an idea that Monte Carlo methods drop and TD methods keep.
+\end{itemize}
+
+\begin{summarybox}
+\begin{itemize}[leftmargin=12pt]
+\item DP = Bellman equations turned into update rules; needs a perfect model.
+\item Iterative policy evaluation: $v_{k+1}=T^\pi v_k\to v_\pi$.
+\item Policy improvement theorem $\Rightarrow$ greedy improvement never hurts; policy iteration converges in finitely many steps.
+\item Value iteration: $v_{k+1}=\max_a\sum p[r+\gamma v_k]$ --- one sweep of evaluation + improvement.
+\item Asynchronous DP and GPI generalise the scheme; DP is polynomial in $|\mathcal S|,|\mathcal A|$ but limited by the curse of dimensionality.
+\end{itemize}
+\end{summarybox}
+
+\section*{Review questions}
+\begin{enumerate}[label=\arabic*.]
+\item Compute $v_2$ for state 5 of the 4$\times$4 gridworld under the random policy. \btl{L3}
+\item State and prove the policy improvement theorem. \btl{L4}
+\item Compare policy iteration and value iteration in terms of cost per iteration and number of iterations. \btl{L4}
+\item Why does value iteration's policy often become optimal long before the values converge? \btl{L5}
+\item Design a prioritised-sweeping variant of value iteration and argue why it still converges. \btl{L6}
+\end{enumerate}

@@ -1,0 +1,139 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\renewcommand{\thesection}{\arabic{section}}
+\setdoctype{Question Bank (BTL)}
+\graphicspath{{../06_Notebooks/figures/}}
+\begin{document}
+\rltitlepage{Question Bank}{Unit-wise, CO- and Bloom's-level tagged}{100 questions \textbullet\ COPE315.1--COPE315.5 \textbullet\ Levels L1--L6}
+\section*{How to use this question bank}
+Every question is tagged with its Course Outcome (CO), Bloom's Taxonomy Level (BTL: L1 Remember, L2 Understand, L3 Apply, L4 Analyse, L5 Evaluate, L6 Create) and indicative marks. Unit-wise coverage tables at the end confirm that every CO is assessed at every level from L1 to L6.
+\tableofcontents\clearpage
+\section{Unit I: Reinforcement Learning Primitives}
+\begin{longtable}{@{}p{0.6cm}p{11.3cm}ccc@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{CO} & \textbf{BTL} & \textbf{Marks}\\\midrule\endhead
+U1.1 & Define reinforcement learning. List its two most distinguishing features. & CO1 & L1 & 2\\
+U1.2 & Name the four main sub-elements of a reinforcement learning system. & CO1 & L1 & 2\\
+U1.3 & What is a multi-armed bandit problem? State the objective of the learner. & CO1 & L1 & 2\\
+U1.4 & Write the incremental update rule for the sample-average action-value estimate. & CO1 & L1 & 2\\
+U1.5 & Explain the exploration--exploitation dilemma with an everyday example. & CO1 & L2 & 4\\
+U1.6 & Differentiate between evaluative and instructive feedback. Why does evaluative feedback make exploration necessary? & CO1 & L2 & 4\\
+U1.7 & Compare reinforcement learning with supervised and unsupervised learning in terms of feedback, data and goal. & CO1 & L2 & 6\\
+U1.8 & Explain how a reward signal differs from a value function. Why are actions chosen on the basis of values? & CO1 & L2 & 4\\
+U1.9 & Discuss the limitations and scope of reinforcement learning, including sample efficiency and reward design. & CO1 & L2 & 6\\
+U1.10 & Explain why optimistic initial values encourage exploration and why they fail for non-stationary problems. & CO1 & L2 & 4\\
+U1.11 & A 4-armed bandit with $\varepsilon$-greedy selection ($\varepsilon=0.1$) and $Q_1(a)=0$ observes $A_1=2,R_1=1$; $A_2=1,R_2=-1$; $A_3=2,R_3=-2$; $A_4=2,R_4=2$; $A_5=3,R_5=0$. Compute $Q$ after each step using sample averages and identify which steps were definitely exploratory. & CO1 & L3 & 6\\
+U1.12 & Show that $Q_{n+1}=Q_n+\alpha(R_n-Q_n)$ with constant $\alpha$ is an exponential recency-weighted average. Compute the weight on $R_1$ after 10 rewards for $\alpha=0.2$. & CO1 & L3 & 6\\
+U1.13 & At $t=50$ with $c=1.5$, arms have $(Q,N)=(1.1,30),(0.9,12),(0.4,5),(1.0,3)$. Compute UCB scores and select an action. & CO1 & L3 & 4\\
+U1.14 & A gradient bandit with $k=3$ has $H=(0.5,0,-0.5)$, $\alpha=0.2$, $\bar R=2$. Action 3 is selected and $R=5$. Compute $\pi_t$, the updated preferences and $\pi_{t+1}$. & CO1 & L3 & 6\\
+U1.15 & Write pseudocode for a simple $\varepsilon$-greedy bandit algorithm with constant step size suitable for a non-stationary problem. & CO1 & L3 & 4\\
+U1.16 & Analyse the learning curves of greedy, $\varepsilon=0.01$ and $\varepsilon=0.1$ agents on the 10-armed testbed. Which performs best in the long run and why? & CO1 & L4 & 6\\
+U1.17 & Analyse the role of the baseline in the gradient bandit algorithm. What happens to learning when all true action values are shifted by $+4$ and no baseline is used? & CO1 & L4 & 6\\
+U1.18 & State the stochastic-approximation conditions on step sizes. Analyse which of $\alpha_n=1/n$, $\alpha_n=1/n^2$, $\alpha_n=0.1$ satisfy them and the consequence of each. & CO1 & L4 & 6\\
+U1.19 & Evaluate UCB versus $\varepsilon$-greedy for (a) a stationary 10-armed problem and (b) a large contextual recommendation problem. Justify your recommendation. & CO1 & L5 & 8\\
+U1.20 & Design an exploration strategy for an online news recommender whose article popularity drifts during the day. Specify action-value updates, action selection and how you would evaluate it. & CO1 & L6 & 8\\
+\bottomrule\end{longtable}
+\section{Unit II: Markov Decision Process}
+\begin{longtable}{@{}p{0.6cm}p{11.3cm}ccc@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{CO} & \textbf{BTL} & \textbf{Marks}\\\midrule\endhead
+U2.1 & Define the agent and the environment. Where is the boundary between them drawn? & CO2 & L1 & 2\\
+U2.2 & State the reward hypothesis. & CO2 & L1 & 2\\
+U2.3 & Define the return $G_t$ for episodic and continuing tasks. & CO2 & L1 & 2\\
+U2.4 & State the Markov property for a state signal. & CO2 & L1 & 2\\
+U2.5 & Define a finite Markov decision process and its four-argument dynamics function. & CO2 & L1 & 2\\
+U2.6 & Explain the agent--environment interface with a neat diagram, labelling all signals with time indices. & CO2 & L2 & 4\\
+U2.7 & Explain why the reward should communicate what the agent should achieve rather than how to achieve it, with an example from chess. & CO2 & L2 & 4\\
+U2.8 & Explain how episodic and continuing tasks are unified using an absorbing state. Write the unified expression for the return. & CO2 & L2 & 4\\
+U2.9 & Give two examples each of state signals that are Markov and that are not Markov. Explain how a non-Markov signal can be made approximately Markov. & CO2 & L2 & 6\\
+U2.10 & Explain sequential decision making with evaluative feedback and how it differs from the bandit setting. & CO2 & L2 & 4\\
+U2.11 & With $\gamma=0.9$ and rewards $R_1=2,R_2=-1,R_3=3,R_4=4$ followed by termination, compute $G_0,\dots,G_4$ using the recursive relation. & CO2 & L3 & 4\\
+U2.12 & For $\gamma=0.8$, compute $G_0$ when $R_1=5$ followed by an infinite sequence of $+2$ rewards. & CO2 & L3 & 4\\
+U2.13 & From the dynamics $p(s',r\mid s,a)$ derive expressions for $p(s'\mid s,a)$, $r(s,a)$ and $r(s,a,s')$. & CO2 & L3 & 6\\
+U2.14 & For the recycling robot with $\alpha=0.7,\beta=0.5,r_{\text{search}}=3,r_{\text{wait}}=1$, construct the transition table and compute $r(s,a)$ for every state--action pair. & CO2 & L3 & 6\\
+U2.15 & Formulate pole balancing as (a) an episodic task and (b) a discounted continuing task. Show that maximising the return gives the desired behaviour in both. & CO2 & L3 & 6\\
+U2.16 & Observed returns after $(s,a)$ are $4,7,1,8,5$. Compute the incremental sample-average estimate after each return, and the constant-$\alpha$ estimate with $\alpha=0.5$ starting from 0. & CO2 & L3 & 4\\
+U2.17 & Analyse the effect of the discount factor $\gamma$ on the behaviour of an agent in a maze with reward $-1$ per step versus reward $+1$ only at the exit. & CO2 & L4 & 6\\
+U2.18 & An Atari agent observes single frames. Analyse whether the state is Markov and how the DQN frame-stacking trick addresses the issue. & CO2 & L4 & 6\\
+U2.19 & Evaluate two reward designs for a warehouse robot: (a) $+1$ per item delivered; (b) $+0.1$ per metre travelled towards a shelf. Identify possible reward hacking. & CO2 & L5 & 8\\
+U2.20 & Formulate an MDP (states, actions, dynamics, reward, $\gamma$) for an adaptive traffic-signal controller at a four-way junction. Justify every design choice. & CO2 & L6 & 8\\
+\bottomrule\end{longtable}
+\section{Unit III: Value Functions \& Bellman Equations}
+\begin{longtable}{@{}p{0.6cm}p{11.3cm}ccc@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{CO} & \textbf{BTL} & \textbf{Marks}\\\midrule\endhead
+U3.1 & Define a policy. Distinguish deterministic and stochastic policies. & CO3 & L1 & 2\\
+U3.2 & Define the state-value function $v_\pi$ and the action-value function $q_\pi$. & CO3 & L1 & 2\\
+U3.3 & Write the Bellman expectation equation for $v_\pi$. & CO3 & L1 & 2\\
+U3.4 & Write the Bellman optimality equations for $v_*$ and $q_*$. & CO3 & L1 & 2\\
+U3.5 & When is policy $\pi$ better than or equal to policy $\pi'$? & CO3 & L1 & 2\\
+U3.6 & Explain the relationship between $v_\pi$ and $q_\pi$ with backup diagrams. & CO3 & L2 & 4\\
+U3.7 & Explain why Bellman equations are central to reinforcement learning (four reasons). & CO3 & L2 & 6\\
+U3.8 & Explain why acting greedily with respect to $v_*$ is optimal even though it is a one-step look-ahead. & CO3 & L2 & 4\\
+U3.9 & Derive the Bellman expectation equation for $v_\pi$ starting from the definition of the return. & CO3 & L3 & 6\\
+U3.10 & Derive the Bellman expectation equation for $q_\pi$ and express it in terms of $v_\pi$. & CO3 & L3 & 6\\
+U3.11 & A two-state MDP: from $X$ reward 1, go to $Y$; from $Y$ reward 0, go to $X$ with prob.\ 0.4 or stay with prob.\ 0.6. Solve for $v(X),v(Y)$ with $\gamma=0.8$. & CO3 & L3 & 6\\
+U3.12 & Write the Bellman equation for $v_\pi$ in matrix form and give its closed-form solution. State the computational cost and the condition for invertibility. & CO3 & L3 & 4\\
+U3.13 & In the 5$\times$5 gridworld, verify the value $v_*(\text{A})=24.4$ from the Bellman optimality equation given $v_*(\text{A}')=16.0$ and $\gamma=0.9$. & CO3 & L3 & 4\\
+U3.14 & Write the Bellman optimality equations for the recycling robot (states high/low; actions search/wait/recharge). & CO3 & L3 & 6\\
+U3.15 & Given $q_*$ for a state: $q_*(s,\uparrow)=3.1, q_*(s,\rightarrow)=4.7, q_*(s,\downarrow)=4.7, q_*(s,\leftarrow)=1.0$, write all optimal policies at $s$ and the value $v_*(s)$. & CO3 & L3 & 2\\
+U3.16 & Show that adding a constant $c$ to every reward of a continuing task adds $c/(1-\gamma)$ to every state value. Does this hold for episodic tasks? Analyse. & CO3 & L4 & 6\\
+U3.17 & Analyse why $v_*$ is unique while there may be several optimal policies. & CO3 & L4 & 4\\
+U3.18 & Compare learning $v_*$ and learning $q_*$ for a model-free agent. Which is preferable and why? & CO3 & L5 & 6\\
+U3.19 & Critically evaluate the practical limitations of solving the Bellman optimality equation directly for backgammon. & CO3 & L5 & 6\\
+U3.20 & Construct a small MDP (at most 3 states) in which the optimal policy changes when $\gamma$ changes from 0.5 to 0.95. Verify with the Bellman optimality equations. & CO3 & L6 & 8\\
+\bottomrule\end{longtable}
+\section{Unit IV: Dynamic Programming}
+\begin{longtable}{@{}p{0.6cm}p{11.3cm}ccc@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{CO} & \textbf{BTL} & \textbf{Marks}\\\midrule\endhead
+U4.1 & What is dynamic programming in the context of reinforcement learning? State its key assumption. & CO4 & L1 & 2\\
+U4.2 & Distinguish policy evaluation (prediction) and control. & CO4 & L1 & 2\\
+U4.3 & State the policy improvement theorem. & CO4 & L1 & 2\\
+U4.4 & Define generalised policy iteration. & CO4 & L1 & 2\\
+U4.5 & What is the curse of dimensionality? & CO4 & L1 & 2\\
+U4.6 & Explain iterative policy evaluation and the difference between two-array and in-place updates. & CO4 & L2 & 4\\
+U4.7 & Explain asynchronous dynamic programming. What condition guarantees its convergence? & CO4 & L2 & 4\\
+U4.8 & Explain generalised policy iteration with a neat diagram showing the competing and cooperating processes. & CO4 & L2 & 6\\
+U4.9 & For the 4$\times$4 gridworld (reward $-1$ per step, $\gamma=1$, random policy) compute $v_1$, $v_2$ and $v_3$ for states 1 and 5. & CO4 & L3 & 6\\
+U4.10 & Write the policy iteration algorithm. Explain the termination test and the tie-breaking problem. & CO4 & L3 & 6\\
+U4.11 & Write the value iteration algorithm and explain how the optimal policy is extracted. & CO4 & L3 & 4\\
+U4.12 & Perform two sweeps of value iteration by hand on a 3-state chain where \texttt{go} moves right with reward $-1$ and \texttt{stay} gives $-2$ ($\gamma=1$). & CO4 & L3 & 6\\
+U4.13 & For the gambler's problem with $p_h=0.4$, show that $v_*(50)=0.4$ and $v_*(25)=0.16$. & CO4 & L3 & 4\\
+U4.14 & Implement (pseudocode) policy evaluation for FrozenLake using \texttt{env.unwrapped.P}. & CO4 & L3 & 6\\
+U4.15 & Prove the policy improvement theorem. & CO4 & L4 & 6\\
+U4.16 & Compare policy iteration and value iteration in terms of computation per iteration, number of iterations and practical speed. & CO4 & L4 & 6\\
+U4.17 & Analyse why the optimal FrozenLake policy moves away from the goal in some states. & CO4 & L4 & 4\\
+U4.18 & Evaluate the efficiency of DP relative to direct policy search and linear programming. & CO4 & L5 & 6\\
+U4.19 & Justify the stopping rule $\|v_{k+1}-v_k\|_\infty<\varepsilon(1-\gamma)/2\gamma$ for value iteration. & CO4 & L5 & 6\\
+U4.20 & Design a prioritised-sweeping value-iteration algorithm for a 10\,000-state warehouse MDP. Explain data structures and why it converges. & CO4 & L6 & 8\\
+\bottomrule\end{longtable}
+\section{Unit V: Monte Carlo Methods}
+\begin{longtable}{@{}p{0.6cm}p{11.3cm}ccc@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{CO} & \textbf{BTL} & \textbf{Marks}\\\midrule\endhead
+U5.1 & What are Monte Carlo methods in reinforcement learning? What do they require? & CO5 & L1 & 2\\
+U5.2 & Distinguish first-visit and every-visit Monte Carlo prediction. & CO5 & L1 & 2\\
+U5.3 & Define target policy, behaviour policy and the coverage assumption. & CO5 & L1 & 2\\
+U5.4 & Write the importance-sampling ratio $\rho_{t:T-1}$. & CO5 & L1 & 2\\
+U5.5 & What is an $\varepsilon$-soft policy? & CO5 & L1 & 2\\
+U5.6 & Explain why Monte Carlo control estimates action values rather than state values. & CO5 & L2 & 4\\
+U5.7 & Explain Monte Carlo control with exploring starts and why exploring starts are needed. & CO5 & L2 & 4\\
+U5.8 & Explain the advantages of Monte Carlo methods over dynamic programming. & CO5 & L2 & 4\\
+U5.9 & Two episodes ($\gamma=1$): $A\xrightarrow{2}B\xrightarrow{-1}A\xrightarrow{3}$T and $B\xrightarrow{1}B\xrightarrow{2}A\xrightarrow{0}$T. Compute first-visit and every-visit estimates of $V(A)$ and $V(B)$. & CO5 & L3 & 6\\
+U5.10 & Behaviour $b$ is uniform over 3 actions; target $\pi$ is deterministic. An episode of 4 steps follows $\pi$ throughout with $G_0=2$. Compute $\rho$ and the ordinary and weighted IS estimates after this one episode. & CO5 & L3 & 4\\
+U5.11 & Write the incremental update for weighted importance sampling and show it reduces to the sample average when $\pi=b$. & CO5 & L3 & 4\\
+U5.12 & Write the on-policy first-visit MC control algorithm for $\varepsilon$-soft policies. & CO5 & L3 & 6\\
+U5.13 & Write the off-policy MC control algorithm and explain why the inner loop exits when $A_t\neq\pi(S_t)$. & CO5 & L3 & 6\\
+U5.14 & Formulate Blackjack as an episodic MDP. Why is MC preferable to DP for this problem? & CO5 & L3 & 6\\
+U5.15 & Compare ordinary and weighted importance sampling in terms of bias, variance and behaviour after a single episode. & CO5 & L4 & 6\\
+U5.16 & Analyse why off-policy MC control learns slowly when non-greedy actions are frequent. & CO5 & L4 & 4\\
+U5.17 & Explain discounting-aware importance sampling and analyse why it reduces variance when $\gamma$ is small. & CO5 & L4 & 6\\
+U5.18 & Evaluate the suitability of off-policy evaluation with importance sampling for testing a new treatment policy from hospital records. & CO5 & L5 & 8\\
+U5.19 & Critically evaluate three real-world applications of reinforcement learning, stating the MDP formulation and main risk of each. & CO5 & L5 & 8\\
+U5.20 & Design a Monte Carlo based learning system for dynamic pricing in an e-commerce store, specifying episodes, states, actions, rewards, exploration and evaluation. & CO5 & L6 & 8\\
+\bottomrule\end{longtable}
+\section{Coverage summary}
+\begin{center}\begin{tabular}{lccccccc}\toprule Unit / CO & L1 & L2 & L3 & L4 & L5 & L6 & Total\\\midrule
+Unit I / COPE315.1 & 4 & 6 & 5 & 3 & 1 & 1 & 20\\
+Unit II / COPE315.2 & 5 & 5 & 6 & 2 & 1 & 1 & 20\\
+Unit III / COPE315.3 & 5 & 3 & 7 & 2 & 2 & 1 & 20\\
+Unit IV / COPE315.4 & 5 & 3 & 6 & 3 & 2 & 1 & 20\\
+Unit V / COPE315.5 & 5 & 3 & 6 & 3 & 2 & 1 & 20\\
+\midrule Total & 24 & 20 & 30 & 13 & 8 & 5 & 100\\\bottomrule\end{tabular}\end{center}
+\end{document}

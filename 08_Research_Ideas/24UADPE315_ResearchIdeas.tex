@@ -1,0 +1,25 @@
+\documentclass[11pt,oneside]{article}
+\usepackage{rlpack}
+\renewcommand{\thesection}{\arabic{section}}
+\setdoctype{Research Ideas}
+\graphicspath{{../06_Notebooks/figures/}}
+\begin{document}
+\rltitlepage{Research Ideas}{Topics for student projects and papers, with references}{12 research directions}
+Topic ideas for student projects, final-year projects and papers. Each idea lists a starting reference; students should do a literature survey of 15--20 recent papers (IEEE Xplore, ACM DL, arXiv, Google Scholar) before proposing a contribution.
+\begin{longtable}{@{}p{0.5cm}p{5cm}p{5cm}p{5.3cm}@{}}\toprule No. & Topic & Possible directions & Starting reference\\\midrule\endhead
+1 & \textbf{Non-stationary bandits for dynamic pricing in Indian e-commerce} & Sliding-window and discounted UCB; change-point detection; fairness constraints. & Garivier \& Moulines, ``On upper-confidence bound policies for switching bandit problems,'' ALT 2011.\\
+2 & \textbf{Contextual bandits for agricultural advisory (crop/fertiliser recommendations)} & Linear UCB / Thompson sampling with farmer context; offline evaluation from advisory logs. & Li et al., ``A contextual-bandit approach to personalized news article recommendation,'' WWW 2010.\\
+3 & \textbf{Reward design and reward hacking in RL-based recommender systems} & Measuring misalignment between proxy (clicks) and true utility; constrained MDPs. & Amodei et al., ``Concrete problems in AI safety,'' arXiv:1606.06565, 2016.\\
+4 & \textbf{Variance reduction in off-policy evaluation for healthcare} & Weighted, per-decision and doubly-robust estimators on simulated treatment MDPs. & Jiang \& Li, ``Doubly robust off-policy value evaluation for reinforcement learning,'' ICML 2016.\\
+5 & \textbf{Asynchronous and prioritised DP on GPUs for large planning problems} & Parallel value iteration; prioritisation by Bellman error; scaling studies. & Moore \& Atkeson, ``Prioritized sweeping,'' Machine Learning 13, 1993.\\
+6 & \textbf{Energy-aware RL for data-centre or cloud resource scheduling} & MDP formulation with power and SLA costs; DP baselines vs deep RL. & Mao et al., ``Resource management with deep reinforcement learning,'' HotNets 2016.\\
+7 & \textbf{Traffic-signal control for Indian mixed-traffic junctions} & SUMO simulation; state design under partial observability; MC vs TD comparisons. & Wei et al., ``A survey on traffic signal control methods,'' arXiv:1904.08117, 2019.\\
+8 & \textbf{Explainable policies: extracting decision trees from tabular optimal policies} & Interpretability of $\pi_*$ for gridworlds, inventory and Blackjack. & Bastani et al., ``Verifiable reinforcement learning via policy extraction,'' NeurIPS 2018.\\
+9 & \textbf{Monte Carlo tree search with learned values for board games (e.g.\ Pallanguzhi)} & Combine MC rollouts with value estimates; self-play. & Silver et al., ``Mastering the game of Go without human knowledge,'' Nature 550, 2017.\\
+10 & \textbf{RL from human feedback for small language models in Indian languages} & Preference data collection, reward modelling, PPO/DPO comparison. & Ouyang et al., ``Training language models to follow instructions with human feedback,'' NeurIPS 2022.\\
+11 & \textbf{Safe exploration in robotic manipulation with constrained MDPs} & Lagrangian methods; shielding; sim-to-real. & Garc\'ia \& Fern\'andez, ``A comprehensive survey on safe reinforcement learning,'' JMLR 16, 2015.\\
+12 & \textbf{Benchmarking tabular RL methods on Gymnasium toy-text environments} & Reproducibility study: seeds, hyper-parameters, statistical testing of learning curves. & Henderson et al., ``Deep reinforcement learning that matters,'' AAAI 2018.\\
+\bottomrule\end{longtable}
+\section*{From idea to paper: a six-step path}\begin{enumerate}\item Formulate the problem as a bandit/MDP; state assumptions.\item Survey related work; identify the gap.\item Reproduce a baseline from a paper using the course notebooks as a starting point.\item Propose one clear change; design ablations.\item Run experiments with multiple seeds; report confidence intervals.\item Write in IEEE/Springer format; submit to a student track or a Scopus-indexed conference.\end{enumerate}
+\section*{Responsible research}Cite every source and dataset, respect licences, avoid personal data, disclose AI-tool assistance, and discuss societal risks of deploying RL policies.
+\end{document}

@@ -1,0 +1,118 @@
+% =====================================================================
+%  rlpack.sty — house style for the 24UADPE315 Reinforcement Learning course pack
+%  Department of AI & Data Science, Sanjivani University · navy & gold · XeLaTeX
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{rlpack}[2026/12/01 24UADPE315 course-pack style]
+
+\RequirePackage[a4paper,margin=2.2cm,headheight=28pt]{geometry}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage[sc]{mathpazo}
+\RequirePackage[no-math]{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+
+\RequirePackage{xcolor}
+\definecolor{navy}{HTML}{0B1F4B}
+\definecolor{navy2}{HTML}{1D3A75}
+\definecolor{gold}{HTML}{C9A227}
+\definecolor{goldlight}{HTML}{F6EED3}
+\definecolor{navylight}{HTML}{E8ECF5}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{crimson}{HTML}{B23A48}
+
+\RequirePackage{graphicx,booktabs,tabularx,array,multirow,longtable,enumitem}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{titlesec,fancyhdr,lastpage}
+\RequirePackage{listings}
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{caption}
+\captionsetup{font=small,labelfont={bf,color=navy}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.25}
+
+% ---- course metadata -------------------------------------------------
+\newcommand{\coursecode}{24UADPE315}
+\newcommand{\coursetitle}{Reinforcement Learning}
+\newcommand{\dept}{Department of Artificial Intelligence \& Data Science}
+\newcommand{\univ}{Sanjivani University, Kopargaon}
+\newcommand{\doctype}{Course Pack}
+\newcommand{\setdoctype}[1]{\renewcommand{\doctype}{#1}}
+
+% ---- headings --------------------------------------------------------
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{navy}}{\large\color{gold}\MakeUppercase{\chaptertitlename}\ \thechapter}{4pt}{\Huge}[\vspace{2pt}{\color{gold}\titlerule[1.5pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{14pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{navy}}{\color{gold}\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{navy2}}{\color{gold}\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{navy2}}{}{0em}{}
+
+% ---- header / footer ------------------------------------------------
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{navy}\textbf{\coursecode}\ \ \coursetitle}
+\fancyhead[R]{\sffamily\footnotesize\color{navy}\doctype}
+\fancyfoot[L]{\sffamily\scriptsize\color{navy!70}\univ\ \textbullet\ \dept}
+\fancyfoot[R]{\sffamily\footnotesize\color{navy}\thepage\,/\,\pageref*{LastPage}}
+\renewcommand{\headrule}{{\color{gold}\hrule height 1pt}}
+\renewcommand{\footrule}{{\color{navy!40}\hrule height .4pt}}
+\renewcommand{\headrulewidth}{1pt}\renewcommand{\footrulewidth}{.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\sffamily\footnotesize\color{navy}\thepage\,/\,\pageref*{LastPage}}\renewcommand{\headrulewidth}{0pt}}
+
+% ---- boxes ------------------------------------------------------------
+\tcbset{rlbase/.style={enhanced,breakable,boxrule=0pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+  fonttitle=\sffamily\bfseries\small,before skip=8pt,after skip=8pt}}
+\newtcolorbox{definition}[1][]{rlbase,colback=navylight,colframe=navy,borderline west={3pt}{0pt}{navy},title={Definition\ifx&#1&\else\ --- #1\fi},coltitle=white,colbacktitle=navy}
+\newtcolorbox{keyidea}[1][Key idea]{rlbase,colback=goldlight,borderline west={3pt}{0pt}{gold},title={#1},coltitle=navy,colbacktitle=goldlight,attach title to upper={\ \ }}
+\newtcolorbox{example}[1][]{rlbase,colback=white,colframe=navy!60,boxrule=.6pt,title={Worked Example\ifx&#1&\else\ --- #1\fi},coltitle=navy,colbacktitle=goldlight}
+\newtcolorbox{summarybox}[1][Unit summary]{rlbase,colback=navy,colupper=white,title={#1},coltitle=gold,colbacktitle=navy,fonttitle=\sffamily\bfseries\large}
+\newtcolorbox{infobox}[1][]{rlbase,colback=navylight!60,colframe=navy2,boxrule=.6pt,title={#1},coltitle=white,colbacktitle=navy2}
+\newtcolorbox{warnbox}[1][Common mistake]{rlbase,colback=crimson!6,borderline west={3pt}{0pt}{crimson},title={#1},coltitle=crimson,colbacktitle=crimson!6,attach title to upper={\ \ }}
+
+% ---- code -----------------------------------------------------------------
+\lstdefinestyle{rl}{language=Python,basicstyle=\ttfamily\small,keywordstyle=\color{navy}\bfseries,
+  commentstyle=\color{teal}\itshape,stringstyle=\color{crimson},backgroundcolor=\color{navylight!50},
+  frame=leftline,framerule=2pt,rulecolor=\color{gold},breaklines=true,showstringspaces=false,
+  columns=fullflexible,keepspaces=true,xleftmargin=6pt,numbers=none,
+  literate={ε}{{$\varepsilon$}}1 {γ}{{$\gamma$}}1 {α}{{$\alpha$}}1 {π}{{$\pi$}}1 {ρ}{{$\rho$}}1 {θ}{{$\theta$}}1
+           {→}{{$\to$}}1 {←}{{$\leftarrow$}}1 {↑}{{$\uparrow$}}1 {↓}{{$\downarrow$}}1 {×}{{$\times$}}1
+           {−}{{-}}1 {—}{{---}}1 {–}{{--}}1 {≥}{{$\ge$}}1 {≤}{{$\le$}}1 {≈}{{$\approx$}}1 {·}{{$\cdot$}}1
+           {✓}{{$\checkmark$}}1 {Σ}{{$\Sigma$}}1 {½}{{$\frac12$}}1 {∈}{{$\in$}}1 {“}{{``}}1 {”}{{''}}1 {’}{{'}}1 {…}{{...}}1}
+\lstset{style=rl}
+
+% ---- RL notation -------------------------------------------------------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\vpi}{v_\pi}\newcommand{\qpi}{q_\pi}\newcommand{\vstar}{v_*}\newcommand{\qstar}{q_*}
+\newcommand{\co}[1]{\textsf{\small\color{navy}\colorbox{goldlight}{COPE315.#1}}}
+\newcommand{\btl}[1]{\textsf{\small\color{white}\colorbox{navy2}{#1}}}
+
+% ---- title page ----------------------------------------------------------
+\newcommand{\rltitlepage}[3]{% #1 document title, #2 subtitle, #3 extra line
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.north west) rectangle ([yshift=-9.5cm]current page.north east);
+  \fill[gold] ([yshift=-9.5cm]current page.north west) rectangle ([yshift=-9.8cm]current page.north east);
+  \fill[navy] (current page.south west) rectangle ([yshift=1.6cm]current page.south east);
+  \node[anchor=north west,text=gold,font=\sffamily\bfseries\large] at ([xshift=2.2cm,yshift=-1.8cm]current page.north west) {\MakeUppercase{\univ}};
+  \node[anchor=north west,text=white,font=\sffamily] at ([xshift=2.2cm,yshift=-2.55cm]current page.north west) {\dept};
+  \node[anchor=north west,text=gold,font=\sffamily\bfseries\fontsize{42}{46}\selectfont] at ([xshift=2.2cm,yshift=-4.0cm]current page.north west) {\coursecode};
+  \node[anchor=north west,text=white,font=\sffamily\bfseries\fontsize{26}{30}\selectfont] at ([xshift=2.2cm,yshift=-5.7cm]current page.north west) {\coursetitle};
+  \node[anchor=north west,text=white!85!gold,font=\sffamily\large] at ([xshift=2.2cm,yshift=-7.2cm]current page.north west) {Professional Elective \textbullet\ Theory \textbullet\ L--T--P: 3--0--0 \textbullet\ 3 Credits};
+  \node[anchor=south west,text=white,font=\sffamily\small] at ([xshift=2.2cm,yshift=.55cm]current page.south west) {Course Pack \textbullet\ Regulation 2024 (24U scheme) \textbullet\ github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning};
+\end{tikzpicture}\par
+\vspace*{8.6cm}
+{\sffamily\bfseries\color{navy}\fontsize{30}{36}\selectfont #1\par}
+\vspace{6pt}{\color{gold}\rule{6cm}{2pt}}\par\vspace{10pt}
+{\sffamily\Large\color{navy2} #2\par}
+\vspace{18pt}
+{\large #3\par}
+\vfill
+\end{titlepage}}
+\endinput

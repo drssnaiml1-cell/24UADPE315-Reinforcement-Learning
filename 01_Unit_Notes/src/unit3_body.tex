@@ -1,0 +1,156 @@
+\chapter{Value Functions \& Bellman Equations}
+\label{ch:unit3}
+
+\begin{infobox}[Unit III at a glance \quad (9 hours \textbullet\ \co{3} \textbullet\ BTL 3)]
+\textbf{Syllabus.} Specifying Policies -- Value Functions -- Bellman Equation Derivation -- Why Bellman Equations -- Optimal Policies -- Optimal Value Functions -- Using Optimal Value Functions to Get Optimal Policies.\\[3pt]
+\textbf{Unit outcomes.} The student can (i) represent deterministic and stochastic policies; (ii) define $v_\pi$ and $q_\pi$ and convert between them; (iii) derive the Bellman expectation and optimality equations; (iv) solve small MDPs exactly; (v) extract an optimal policy from $v_*$ or $q_*$.\\[3pt]
+\textbf{Lab link.} Experiments 5 and 6.
+\end{infobox}
+
+\section{Specifying Policies}
+\begin{definition}[Policy]
+A policy is a mapping from states to probabilities of selecting each possible action:
+\[ \pi(a\mid s)\doteq\Pr\{A_t=a\mid S_t=s\},\qquad\sum_{a\in\mathcal A(s)}\pi(a\mid s)=1. \]
+A \textbf{deterministic} policy is written $a=\pi(s)$. Policies are \emph{stationary} (time-independent) in an MDP because the Markov state already contains everything relevant.
+\end{definition}
+\begin{itemize}
+\item \textbf{Tabular}: a table of probabilities, one row per state.
+\item \textbf{$\varepsilon$-greedy} w.r.t.\ $Q$: $\pi(a\mid s)=1-\varepsilon+\varepsilon/|\mathcal A|$ for the greedy action, $\varepsilon/|\mathcal A|$ otherwise.
+\item \textbf{Soft-max (Gibbs)}: $\pi(a\mid s)\propto e^{h(s,a)/\tau}$ with temperature $\tau$.
+\item \textbf{Parameterised} $\pi_\theta(a\mid s)$, e.g.\ a neural network --- the basis of policy-gradient methods.
+\end{itemize}
+
+\section{Value Functions}
+\begin{definition}[State-value and action-value functions]
+\begin{align*}
+v_\pi(s)&\doteq\E_\pi[G_t\mid S_t=s]=\E_\pi\Big[\sum_{k=0}^\infty\gamma^kR_{t+k+1}\,\Big|\,S_t=s\Big],\\
+q_\pi(s,a)&\doteq\E_\pi[G_t\mid S_t=s,A_t=a].
+\end{align*}
+The value of a terminal state is always zero.
+\end{definition}
+The two functions are linked by
+\[ v_\pi(s)=\sum_a\pi(a\mid s)\,q_\pi(s,a),\qquad q_\pi(s,a)=\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_\pi(s')\big]. \]
+
+\section{Bellman Equation Derivation}
+Starting from the recursive return $G_t=R_{t+1}+\gamma G_{t+1}$:
+\begin{align*}
+v_\pi(s)&=\E_\pi[R_{t+1}+\gamma G_{t+1}\mid S_t=s]\\
+&=\sum_a\pi(a\mid s)\sum_{s'}\sum_r p(s',r\mid s,a)\Big[r+\gamma\,\E_\pi[G_{t+1}\mid S_{t+1}=s']\Big]\\
+&=\boxed{\;\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_\pi(s')\big]\;}\qquad\forall s\in\mathcal S.
+\end{align*}
+The second line uses the law of total expectation over $A_t$, $S_{t+1}$ and $R_{t+1}$, and the Markov property: given $S_{t+1}=s'$, the future return does not depend on how we reached $s'$.
+
+Similarly, for action values,
+\[ q_\pi(s,a)=\sum_{s',r}p(s',r\mid s,a)\Big[r+\gamma\sum_{a'}\pi(a'\mid s')\,q_\pi(s',a')\Big]. \]
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[st/.style={circle,draw=navy,fill=white,thick,minimum size=7mm},ac/.style={circle,fill=navy,minimum size=3.5mm,inner sep=0},>={Stealth},font=\scriptsize]
+\node[st] (s) at (0,0) {$s$};
+\foreach \x/\n in {-1.4/a1,1.4/a2}{\node[ac] (\n) at (\x,-1.3) {}; \draw (s)--(\n);}
+\node at (-1.0,-.55) {$\pi$}; \node at (0,-1.3) {$a$};
+\foreach \x/\p [count=\i] in {-2.1/a1,-0.7/a1,0.7/a2,2.1/a2}{\node[st] (n\i) at (\x,-2.7) {$s'$}; \draw (\p)--(n\i);}
+\node at (-1.9,-2.0) {$r$}; \node at (0.25,-2.0) {$p$};
+\node[font=\small\sffamily\bfseries,text=navy] at (0,-3.5) {backup diagram for $v_\pi$};
+\begin{scope}[xshift=6.5cm]
+\node[ac] (sa) at (0,0) {}; \node[left=1mm of sa] {$s,a$};
+\foreach \x [count=\i] in {-1.4,1.4}{\node[st] (m\i) at (\x,-1.3) {$s'$}; \draw (sa)--(m\i);}
+\foreach \x/\p [count=\i] in {-2.1/1,-0.7/1,0.7/2,2.1/2}{\node[ac] (b\i) at (\x,-2.7) {}; \draw (m\p)--(b\i);}
+\node at (-.95,-.5) {$r$}; \node at (-1.95,-2.0) {$\pi$}; \node at (0,-2.7) {$a'$};
+\node[font=\small\sffamily\bfseries,text=navy] at (0,-3.5) {backup diagram for $q_\pi$};
+\end{scope}
+\end{tikzpicture}
+\caption{Backup diagrams: open circles are states, filled circles are state--action pairs. Information flows \emph{up} from successors to the root.}\end{figure}
+
+\subsection{Matrix form}
+For a fixed policy define $P_\pi[s,s']=\sum_a\pi(a\mid s)p(s'\mid s,a)$ and $r_\pi[s]=\sum_a\pi(a\mid s)r(s,a)$. The Bellman equation is the linear system
+\[ v_\pi=r_\pi+\gamma P_\pi v_\pi\quad\Longrightarrow\quad v_\pi=(I-\gamma P_\pi)^{-1}r_\pi, \]
+which has a unique solution for $\gamma<1$ because $I-\gamma P_\pi$ is invertible (the spectral radius of $\gamma P_\pi$ is $\gamma<1$). Cost: $O(|\mathcal S|^3)$.
+
+\begin{example}[Two-state MDP, solved by hand]
+States A and B, one action each, $\gamma=0.5$. From A: reward $2$, go to B. From B: reward $0$, go to A with probability $0.5$ or stay in B with probability $0.5$.
+\[ v(A)=2+0.5\,v(B),\qquad v(B)=0+0.5\,[0.5\,v(A)+0.5\,v(B)]. \]
+From the second: $v(B)=0.25v(A)+0.25v(B)\Rightarrow v(B)=v(A)/3$. Substituting: $v(A)=2+v(A)/6\Rightarrow v(A)=2.4$, $v(B)=0.8$.
+\end{example}
+
+\begin{example}[The 5$\times$5 gridworld (Sutton \& Barto, Ex.\ 3.5)]
+Actions $\{\uparrow,\rightarrow,\downarrow,\leftarrow\}$; moving off the grid leaves the state unchanged with reward $-1$; every action in A yields $+10$ and moves to A$'$; in B $+5$ and moves to B$'$; all other moves give $0$. For the equiprobable random policy and $\gamma=0.9$ the solution is shown in Figure~\ref{fig:vpi}. Check at the centre cell: $v=0.9\times\frac14(2.25+0.36-0.35+0.74)=0.673$ \checkmark.
+\end{example}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.85\textwidth]{exp05_vpi_gridworld.png}
+\caption{Experiment 5: $v_\pi$ for the random policy (left) and geometric convergence of the iterated Bellman backup (right).}\label{fig:vpi}\end{figure}
+
+\section{Why Bellman Equations?}
+\begin{enumerate}
+\item \textbf{Consistency condition.} They express a relationship every value function must satisfy --- the value of a state equals the expected immediate reward plus the discounted value of the successor. Any candidate function can be tested against it.
+\item \textbf{Computation.} They turn a sum over infinitely long futures into a one-step look-ahead. Solving them exactly (linear algebra) or iteratively (dynamic programming, Unit IV) gives the value function.
+\item \textbf{Learning targets.} Model-free methods replace the expectation by samples: Monte Carlo uses $G_t$; temporal-difference learning uses $R_{t+1}+\gamma V(S_{t+1})$ --- both are estimates of the right-hand side.
+\item \textbf{Contraction.} The Bellman operator $(T^\pi v)(s)=\sum_a\pi\sum p[r+\gamma v(s')]$ satisfies $\|T^\pi u-T^\pi v\|_\infty\le\gamma\|u-v\|_\infty$, guaranteeing a unique fixed point and convergence of repeated backups from any start.
+\end{enumerate}
+
+\section{Optimal Policies}
+\begin{definition}[Policy ordering]
+$\pi\ge\pi'$ if and only if $v_\pi(s)\ge v_{\pi'}(s)$ for \emph{all} $s\in\mathcal S$.
+\end{definition}
+\begin{keyidea}[Existence theorem]
+For any finite MDP there is always at least one policy that is better than or equal to all others --- an \textbf{optimal policy} $\pi_*$. All optimal policies share the same value functions, and there is always a \emph{deterministic} optimal policy.
+\end{keyidea}
+
+\section{Optimal Value Functions}
+\[ v_*(s)\doteq\max_\pi v_\pi(s),\qquad q_*(s,a)\doteq\max_\pi q_\pi(s,a)=\E\big[R_{t+1}+\gamma v_*(S_{t+1})\mid S_t=s,A_t=a\big]. \]
+Because $v_*$ is the value of a policy, it satisfies a Bellman equation; because it is optimal, that equation can be written without reference to any policy:
+\begin{keyidea}[Bellman optimality equations]
+\begin{align*}
+v_*(s)&=\max_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_*(s')\big],\\
+q_*(s,a)&=\sum_{s',r}p(s',r\mid s,a)\Big[r+\gamma\max_{a'}q_*(s',a')\Big].
+\end{align*}
+\end{keyidea}
+These are $|\mathcal S|$ \emph{non-linear} equations (because of the max) in $|\mathcal S|$ unknowns; they have a unique solution, which can be found by value iteration (Unit IV) or linear programming.
+
+\begin{example}[Recycling robot optimality equations]
+Writing $h,l$ for the states and $s,w,re$ for the actions:
+\begin{align*}
+v_*(h)&=\max\big\{r_s+\gamma[\alpha v_*(h)+(1-\alpha)v_*(l)],\ \ r_w+\gamma v_*(h)\big\},\\
+v_*(l)&=\max\big\{\beta r_s-3(1-\beta)+\gamma[(1-\beta)v_*(h)+\beta v_*(l)],\ \ r_w+\gamma v_*(l),\ \ \gamma v_*(h)\big\}.
+\end{align*}
+For any choice of $\alpha,\beta,\gamma,r_s,r_w$ there is exactly one pair $(v_*(h),v_*(l))$ satisfying both.
+\end{example}
+
+\section{Using Optimal Value Functions to Get Optimal Policies}
+\begin{itemize}
+\item \textbf{From $v_*$ (needs the model):} any policy that is \emph{greedy} with respect to $v_*$ is optimal:
+\[ \pi_*(s)\in\argmax_a\sum_{s',r}p(s',r\mid s,a)\big[r+\gamma v_*(s')\big]. \]
+A one-step search suffices because $v_*$ already accounts for all future consequences.
+\item \textbf{From $q_*$ (model-free):} $\pi_*(s)\in\argmax_a q_*(s,a)$ --- no look-ahead and no knowledge of the dynamics required. This is why many model-free algorithms (Q-learning) learn action values.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.85\textwidth]{exp06_vstar_policy.png}
+\caption{Experiment 6: $v_*$ for the gridworld and the optimal (greedy) policy. Several arrows in a cell mean several actions are optimal.}\end{figure}
+
+\begin{example}[Reading the figure]
+From the top-left cell (value $22.0$) the optimal action is $\rightarrow$ into A (value $24.4$). Check with the optimality equation: moving right gives reward $0$ and $\gamma v_*(A)=0.9\times24.4=21.96\approx22.0$ \checkmark. In A every action is optimal because all give $+10$ and A$'$: $v_*(A)=10+0.9\,v_*(A')=10+0.9\times16.0=24.4$ \checkmark.
+\end{example}
+
+\begin{warnbox}[Limits of solving the optimality equation directly]
+It requires (1) an accurate model of the dynamics, (2) enough computation (backgammon has $\approx10^{20}$ states), and (3) the Markov property. In practice we settle for approximate solutions --- the subject of the rest of RL.
+\end{warnbox}
+
+\begin{summarybox}
+\begin{itemize}[leftmargin=12pt]
+\item Policy $\pi(a\mid s)$; values $v_\pi(s)=\E_\pi[G_t\mid s]$, $q_\pi(s,a)=\E_\pi[G_t\mid s,a]$.
+\item Bellman expectation: $v_\pi(s)=\sum_a\pi\sum_{s',r}p[r+\gamma v_\pi(s')]$ --- linear; matrix solution $(I-\gamma P_\pi)^{-1}r_\pi$.
+\item Optimal policy exists, is shared value-wise, and can be deterministic.
+\item Bellman optimality: $v_*(s)=\max_a\sum p[r+\gamma v_*(s')]$, $q_*(s,a)=\sum p[r+\gamma\max_{a'}q_*(s',a')]$ --- non-linear.
+\item Greedy w.r.t.\ $v_*$ (with model) or $q_*$ (no model) is optimal.
+\end{itemize}
+\end{summarybox}
+
+\section*{Review questions}
+\begin{enumerate}[label=\arabic*.]
+\item Derive the Bellman equation for $q_\pi$ starting from its definition. \btl{L3}
+\item Write $v_\pi$ in terms of $q_\pi$ and $\pi$, and $q_\pi$ in terms of $v_\pi$ and $p$. \btl{L2}
+\item Solve the two-state example for $\gamma=0.9$. \btl{L3}
+\item Explain why a greedy policy with respect to $v_*$ is optimal even though it looks only one step ahead. \btl{L4}
+\item Adding a constant $c$ to all rewards in a continuing task: show that every $v_\pi$ shifts by $c/(1-\gamma)$ and the optimal policy is unchanged. \btl{L5}
+\end{enumerate}
