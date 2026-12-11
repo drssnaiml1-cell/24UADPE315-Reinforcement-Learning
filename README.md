@@ -558,7 +558,7 @@ Found an error or have a suggestion? [Open an issue](https://github.com/drssnaim
 <p align="center">
   <img src="docs/assets/sanjivani_logo.png" alt="Sanjivani University" width="180"><br>
   <b>Dr S. Satyanarayana</b>, Ph.D., PDF (AI), FARSC<br>
-  Professor &amp; Advisor, AI &amp; Data Science, Sanjivani University, Kopargaon<br>
+  Professor &amp; Research Supervisor, AI &amp; Data Science, Sanjivani University, Kopargaon<br>
   <a href="https://scholar.google.com/citations?user=4Oo8gqoAAAAJ">Google Scholar</a> · <a href="https://github.com/drssnaiml1-cell">GitHub</a><br>
   <sub>© 2026 Dr S. Satyanarayana · Content CC BY 4.0 · Code MIT · Academic Year 2026–27</sub>
 </p>

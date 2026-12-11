@@ -35,7 +35,7 @@ COVER = r"""
 \node[fill=gold,rounded corners=3pt,text=navy,font=\sffamily\bfseries,inner sep=6pt] at ([yshift=-15.8cm]current page.north) {For TY B.Tech -- Artificial Intelligence \& Data Science Students};
 \node[text=gold,font=\sffamily\footnotesize] at ([yshift=-17.3cm]current page.north) {PREPARED BY};
 \node[text=white,font=\sffamily\bfseries\Large] at ([yshift=-18.0cm]current page.north) {Dr.\ S.\ Satyanarayana, Ph.D., PDF (AI)};
-\node[text=white,font=\sffamily\small,align=center] at ([yshift=-18.85cm]current page.north) {Professor \& Advisor, Department of AI \& DS\\Sanjivani University, Kopargaon};
+\node[text=white,font=\sffamily\small,align=center] at ([yshift=-18.85cm]current page.north) {Professor \& Research Supervisor, Department of AI \& DS\\Sanjivani University, Kopargaon};
 \node[fill=white,rounded corners=4pt,text width=11cm,inner sep=10pt,font=\sffamily\small,anchor=north] at ([yshift=-20.4cm]current page.north) {%
 \textbf{\color{navy}STUDENT DETAILS}\par\medskip
 \begin{tabular}{@{}p{3.2cm}p{7.2cm}@{}}
