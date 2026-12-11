@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>24UADPE315 Reinforcement Learning — Interactive Demos</title>
-<meta name="description" content="Interactive demos for 24UADPE315 Reinforcement Learning, Sanjivani University: value iteration on a gridworld and a multi-armed bandit simulator.">
+<meta name="description" content="Interactive demos for 24UADPE315 Reinforcement Learning, Sanjivani University: value iteration on a gridworld, a multi-armed bandit simulator and the Universal ERP subject-material checklist.">
 <style>
   :root { --navy:#0B1F4B; --navy2:#1D3A75; --gold:#C9A227; --goldl:#F6EED3; --crim:#B23A48; --ink:#1A1A1A; --mute:#3F4A5A; --bg:#F7F8FC; }
   * { box-sizing:border-box; }
@@ -30,6 +30,32 @@
   footer { text-align:center; color:var(--mute); padding:22px; font-size:14px; }
   table.links { border-collapse:collapse; width:100%; } table.links td { padding:6px 8px; border-bottom:1px solid #E3E7F0; }
   table.links a { color:var(--navy); font-weight:bold; }
+  /* ---- Universal ERP checklist ---- */
+  .erp-head { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:8px 18px; margin:10px 0 14px; }
+  .erp-head label { font-weight:bold; color:var(--navy); font-size:14px; } .erp-head input { width:100%; font-family:inherit; font-size:15px; padding:5px 7px; border:1px solid #C8CFDF; border-radius:6px; }
+  .erp-grid { display:grid; grid-template-columns:2fr 1fr; gap:18px; } @media (max-width:900px) { .erp-grid { grid-template-columns:1fr; } }
+  .erp-h { background:var(--navy); color:#fff; display:inline-block; padding:1px 8px; border-radius:4px; margin-right:8px; font-weight:bold; }
+  .erp-list { display:grid; grid-template-columns:1fr 1fr; gap:7px; } @media (max-width:640px) { .erp-list { grid-template-columns:1fr; } }
+  .erp-std { display:grid; gap:7px; }
+  .erp-item { display:flex; align-items:center; gap:10px; padding:7px 10px; border:1px solid #D5DAE6; border-radius:8px; background:#fff; cursor:pointer;
+              opacity:0; transform:translateY(12px); transition:background .25s, border-color .25s; }
+  .erp-in .erp-item { animation:erpIn .45s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes erpIn { to { opacity:1; transform:none; } }
+  .erp-item.done { background:#E8ECF5; border-color:var(--navy2); } .erp-item.lock { background:var(--goldl); border-color:var(--gold); cursor:default; }
+  .erp-code { background:var(--navy); color:var(--gold); font-weight:bold; border-radius:4px; padding:2px 0; width:38px; text-align:center; flex:none; }
+  .erp-txt { flex:1; line-height:1.15; } .erp-txt b { color:var(--navy); } .erp-txt small { color:var(--mute); }
+  .erp-cnt { width:52px; font-family:inherit; font-size:15px; text-align:center; border:1px solid #C8CFDF; border-radius:5px; padding:2px; }
+  .erp-box { width:24px; height:24px; flex:none; border-radius:50%; border:2px solid var(--gold); display:grid; place-items:center; background:#fff; }
+  .erp-box svg { width:15px; height:15px; } .erp-box path { fill:none; stroke:var(--gold); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:20; stroke-dashoffset:20; transition:stroke-dashoffset .35s ease; }
+  .done .erp-box { background:var(--navy); } .done .erp-box path { stroke-dashoffset:0; }
+  .lock .erp-box { background:var(--crim); border-color:var(--crim); color:#fff; font-size:12px; }
+  .erp-flow { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 6px; }
+  .erp-step { flex:1; min-width:140px; background:var(--navy); color:#fff; border:2px solid var(--gold); border-radius:10px; padding:8px 10px; font-weight:bold; position:relative; transition:transform .3s, box-shadow .3s; }
+  .erp-step span { background:var(--gold); color:var(--navy); border-radius:50%; display:inline-block; width:22px; height:22px; text-align:center; line-height:22px; margin-right:6px; }
+  .erp-step.on { transform:translateY(-4px); box-shadow:0 6px 14px rgba(201,162,39,.45); } .erp-step small { display:block; font-weight:normal; color:#F3D774; font-size:12.5px; margin-top:3px; }
+  .erp-bar { height:22px; background:#E8ECF5; border:1px solid #D5DAE6; border-radius:11px; overflow:hidden; margin-top:6px; }
+  .erp-bar div { height:100%; width:0; background:linear-gradient(90deg,var(--gold),#F3D774); transition:width .6s ease; }
+  @media print { header, nav, footer, section.card:not(#erp), #erp .erp-actions { display:none !important; } .erp-item { opacity:1 !important; transform:none !important; } section.card { box-shadow:none; border:none; } }
 </style>
 </head>
 <body>
@@ -38,7 +64,7 @@
   <div><h1>24UADPE315 · Reinforcement Learning — Interactive Demos</h1>
   <p>Course Professor: Dr S. Satyanarayana, Ph.D., PDF (AI), FARSC · Department of AI &amp; DS, Sanjivani University</p></div>
 </header>
-<nav><a href="#vi">Value iteration (Units III–IV)</a><a href="#bandit">Bandit lab (Unit I)</a><a href="#materials">Course materials</a>
+<nav><a href="#vi">Value iteration (Units III–IV)</a><a href="#bandit">Bandit lab (Unit I)</a><a href="#erp">ERP checklist</a><a href="#materials">Course materials</a>
 <a href="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning">GitHub repository</a></nav>
 <main>
 
@@ -79,6 +105,33 @@
       <div class="stat" id="bstat">Press “Run” to simulate.</div>
     </div>
   </div>
+</section>
+
+<section class="card" id="erp">
+  <h2>Universal ERP checklist · Subject material submission</h2>
+  <p class="sub"><span class="tag f">Form AIDS/ERP/SM-01</span><span class="tag a">Any course</span>Click a row to tick it. The readiness bar updates as you go. Press <b>Blank template</b> to fill the form for another course, or <b>Print</b> to get a paper copy for signatures.</p>
+  <div class="erp-head">
+    <div><label for="erp-fac">Faculty</label><input id="erp-fac"></div>
+    <div><label for="erp-code">Course code &amp; title</label><input id="erp-code"></div>
+    <div><label for="erp-ay">A.Y. / Semester</label><input id="erp-ay"></div>
+    <div><label for="erp-repo">GitHub repository</label><input id="erp-repo"></div>
+    <div><label for="erp-tag">Release tag / commit</label><input id="erp-tag"></div>
+    <div><label for="erp-ref">ERP Ref. No.</label><input id="erp-ref" placeholder="assigned by ERP"></div>
+  </div>
+  <div class="erp-grid">
+    <div><p><span class="erp-h">B</span><b style="color:var(--navy)">Material register — one row per folder</b></p><div class="erp-list" id="erp-mat"></div></div>
+    <div><p><span class="erp-h">C</span><b style="color:var(--navy)">GitHub standards</b></p><div class="erp-std" id="erp-std"></div></div>
+  </div>
+  <p style="margin-top:16px"><span class="erp-h">D</span><b style="color:var(--navy)">Submission workflow — the proper way</b></p>
+  <div class="erp-flow" id="erp-flow"></div>
+  <div class="stat"><b>Submission readiness:</b> <span id="erp-stat">—</span><div class="erp-bar"><div id="erp-fill"></div></div></div>
+  <div class="erp-actions">
+    <button id="erp-load">Load 24UADPE315 (filled)</button><button class="alt" id="erp-blank">Blank template</button><button class="alt" id="erp-print">Print</button>
+  </div>
+  <table class="links" style="margin-top:12px">
+    <tr><td>One-page form, blank template (any course)</td><td><a href="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/blob/main/docs/erp/ERP_Subject_Material_Submission_Template.pdf">PDF</a> · <a href="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/blob/main/docs/erp/ERP_Subject_Material_Submission_Template.tex">LaTeX</a> · <a href="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/blob/main/docs/erp/ERP_Submission_Template.md">Markdown</a></td></tr>
+    <tr><td>Filled form for 24UADPE315 Reinforcement Learning</td><td><a href="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/blob/main/docs/erp/ERP_Submission_24UADPE315_Filled.pdf">PDF</a> · <a href="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/blob/main/docs/erp/ERP_Submission_24UADPE315_Filled.tex">LaTeX</a> · <a href="https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning/blob/main/docs/erp/ERP_Submission_24UADPE315_Filled.md">Markdown</a></td></tr>
+  </table>
 </section>
 
 <section class="card" id="materials">
@@ -188,6 +241,57 @@ document.getElementById("brun").onclick = () => {
     plot();
   }, 30);
 };
+
+// ---------------- Universal ERP checklist (Form AIDS/ERP/SM-01) ----------------
+const ERP_MAT = [
+  ["00","Syllabus","Official template, COs + BTL, CO–PO/PSO",2],["01","Unit Notes","Per unit + complete volume",6],
+  ["02","Presentations","One deck per unit",5],["03","Question Bank","Unit-wise, CO, BTL L1–L6",100],
+  ["04","Projects","Problem, dataset, rubric",8],["05","Lab Manual","Aim, algorithm, code, output, viva",10],
+  ["06","Notebooks / Code","One executed file per experiment",11],["07","Interview Prep","Concept Q&A + coding",33],
+  ["08","Research Ideas","Topics with references",12],["09","Assignments","Unit-wise, CO + BTL, due dates",5],
+  ["10","Career Launchpad","Certifications, hackathons",1],["11","Quizzes","Unit quizzes + answer key",5],
+  ["12","Lesson Plan","Week-wise lectures",15],["13","CIA Papers & Keys","HoD / Exam Cell only — never pushed",3,"lock"],
+  ["14","README & Build","README, LICENSE, build script",5],["15+","Enrichment (optional)","Cheat sheet, CO attainment …",7]];
+const ERP_STD = ["Folders numbered NN_Component","File names CourseCode_Component_Unit.ext","Source shipped with every compiled file",
+  "README links every folder; logo on top",".gitignore hides CIA papers, keys, solutions","No student names, roll numbers or marks",
+  "Notebooks executed; requirements.txt given","Content original; sources and licence stated","CI / validate.py passes",
+  "Release tagged v1.0-AY-Sem; ZIP kept"];
+const ERP_FLOW = [["Prepare","build every item, source + PDF"],["Organise","numbered folders, standard names"],["Commit & Push","git commit · git push"],
+  ["Verify","CI green, links open"],["Tag Release","v1.0-2026-27-Odd"],["ERP Upload","repo URL + tag · HoD approves"]];
+const ERP_FILLED = { fac:"Dr S. Satyanarayana, Ph.D., PDF (AI), FARSC", code:"24UADPE315 · Reinforcement Learning", ay:"2026–27 · Odd",
+  repo:"github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning", tag:"v1.0-2026-27-Odd (tag at submission) / 7cf24c3", std:[1,1,1,1,1,1,1,1,1,0] };
+const tickSVG = '<svg viewBox="0 0 16 16"><path d="M3 8.5 L6.5 12 L13 4.5"/></svg>';
+function erpRow(parent, html, lock, delay) {
+  const d = document.createElement("div"); d.className = "erp-item" + (lock ? " lock" : ""); d.style.animationDelay = delay + "s";
+  d.innerHTML = html + `<div class="erp-box">${lock ? "🔒" : tickSVG}</div>`;
+  if (!lock) d.addEventListener("click", e => { if (e.target.tagName !== "INPUT") { d.classList.toggle("done"); erpUpdate(); } });
+  parent.appendChild(d); return d;
+}
+const matEl = document.getElementById("erp-mat"), stdEl = document.getElementById("erp-std");
+const matRows = ERP_MAT.map((m, i) => erpRow(matEl, `<span class="erp-code">${m[0]}</span><span class="erp-txt"><b>${m[1]}</b><br><small>${m[2]}</small></span><input class="erp-cnt" type="number" min="0" title="Count" value="${m[3]}">`, m[4] === "lock", i * 0.06));
+const stdRows = ERP_STD.map((t, i) => erpRow(stdEl, `<span class="erp-txt">${t}</span>`, false, 0.4 + i * 0.07));
+document.getElementById("erp-flow").innerHTML = ERP_FLOW.map((f, i) => `<div class="erp-step"><span>${i+1}</span>${f[0]}<small>${f[1]}</small></div>`).join("");
+const steps = [...document.querySelectorAll(".erp-step")]; let stepOn = 0;
+setInterval(() => { steps.forEach((s, i) => s.classList.toggle("on", i === stepOn)); stepOn = (stepOn + 1) % steps.length; }, 1100);
+function erpUpdate() {
+  const rows = [...matRows, ...stdRows], total = rows.length, done = rows.filter(r => r.classList.contains("done") || r.classList.contains("lock")).length;
+  const pct = Math.round(100 * done / total);
+  document.getElementById("erp-fill").style.width = pct + "%";
+  document.getElementById("erp-stat").textContent = `${done} / ${total} items · ${pct}%` + (pct === 100 ? " · ready to submit ✓" : "");
+}
+function erpLoad(filled) {
+  const f = filled ? ERP_FILLED : { fac:"", code:"", ay:"", repo:"", tag:"", std:ERP_STD.map(() => 0) };
+  ["fac","code","ay","repo","tag"].forEach(k => document.getElementById("erp-" + k).value = f[k]);
+  matRows.forEach((r, i) => { if (!r.classList.contains("lock")) r.classList.toggle("done", filled); r.querySelector("input").value = filled ? ERP_MAT[i][3] : ""; });
+  stdRows.forEach((r, i) => r.classList.toggle("done", !!f.std[i]));
+  erpUpdate();
+}
+document.getElementById("erp-load").onclick = () => erpLoad(true);
+document.getElementById("erp-blank").onclick = () => erpLoad(false);
+document.getElementById("erp-print").onclick = () => window.print();
+erpLoad(true);
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { document.getElementById("erp").classList.add("erp-in"); o.disconnect(); } }), { threshold: 0.12 })
+  .observe(document.getElementById("erp"));
 </script>
 </body>
 </html>

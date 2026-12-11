@@ -1,0 +1,111 @@
+% =====================================================================
+%  Universal ERP Format — Subject Material Submission (GitHub)
+%  Department of AI & Data Science, Sanjivani University
+%  One page · A4 portrait · navy & gold · Times · compile with XeLaTeX
+%  Works for any course: replace the blank lines, tick the boxes.
+% =====================================================================
+\documentclass[8pt]{extarticle}
+\usepackage[a4paper,margin=1.0cm,top=0.8cm,bottom=0.8cm]{geometry}
+\usepackage{fontspec}\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{xcolor,tabularx,booktabs,array,amssymb,colortbl,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{../assets/}{../../common/}{./}}
+\definecolor{navy}{HTML}{0B1F4B}\definecolor{gold}{HTML}{C9A227}
+\definecolor{light}{HTML}{E8ECF5}\definecolor{goldlight}{HTML}{F6EED3}
+\pagestyle{empty}\setlength{\parindent}{0pt}\renewcommand{\arraystretch}{1.12}
+\newcommand{\no}{$\square$}
+\newcommand{\blank}[1]{\rule{#1}{.4pt}}
+\newcommand{\sect}[2]{\par\vspace{3pt}{\colorbox{navy}{\color{white}\bfseries\ #1\ }\ \ \bfseries\color{navy}\MakeUppercase{#2}}\par\vspace{2pt}}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\begin{document}
+% ---------------- header ----------------
+\begin{tabularx}{\textwidth}{@{}p{4.3cm}X>{\raggedleft\arraybackslash}p{4.9cm}@{}}
+\raisebox{-0.75\height}{\includegraphics[width=4.1cm]{sanjivani_logo.png}} &
+{\large\bfseries\color{navy}Sanjivani University, Kopargaon}\newline
+Department of Artificial Intelligence \& Data Science\newline
+{\bfseries\color{navy}SUBJECT MATERIAL SUBMISSION}\newline{\bfseries\color{navy}Universal ERP Format · GitHub} &
+\textbf{Form No.:} AIDS/ERP/SM-01 \ Rev.\ 1.0\newline
+\textbf{ERP Ref.\ No.:} \blank{2.4cm}\newline
+\textbf{A.Y.:} \blank{1.3cm}\ \ \textbf{Sem:} \no\ Odd \no\ Even\newline
+\textbf{Date:} \blank{1.5cm}\ \ \textbf{Release:} v\blank{0.8cm}
+\end{tabularx}
+{\color{gold}\rule{\textwidth}{1.6pt}}
+
+% ---------------- A ----------------
+\sect{A}{Faculty \& Course Record}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.6cm}X>{\bfseries}p{2.6cm}X}
+Faculty Name & \blank{5.5cm} & Employee ID & \blank{5.5cm}\\
+Designation & \blank{5.5cm} & Official Email & \blank{5.5cm}\\
+Course Code & \blank{5.5cm} & Course Title & \blank{5.5cm}\\
+Scheme & \no\ 24U \no\ 26U \no\ Other \blank{1cm} & L--T--P / Credits & \blank{2cm} / \blank{1cm}\\
+Category & \no\,PCC \no\,PEC \no\,OEC \no\,BSC \no\,ESC \no\,MDM \no\,VSEC & Course Type & \no\ Theory \no\ Theory+Lab \no\ Lab\\
+Class / Division & \no\ FY \no\ SY \no\ DSY \no\ TY \no\ Final \ Div \blank{0.6cm} & Programme & \no\ B.Tech AI\&DS \no\ B.Tech AI\&ML \no\ Other\\
+GitHub Repo URL & \multicolumn{3}{l}{https://github.com/\blank{5cm}/\blank{5cm} \quad \no\ Public \no\ Private}\\
+Release Tag / Commit & \blank{5.5cm} & Co-faculty (if any) & \blank{5.5cm}\\
+\end{tabularx}
+
+% ---------------- B ----------------
+\sect{B}{Material Register --- one row per folder, tick when pushed}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{0.5cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}Xp{1.75cm}>{\centering\arraybackslash}p{0.8cm}>{\centering\arraybackslash}p{1.3cm}p{2.3cm}@{}}
+\toprule\rowcolor{light} Code & Component \& folder & Minimum content & Format & Count & D\,/\,P\,/\,NA & Remarks\\\midrule
+00 & \textbf{Syllabus}\newline{\scriptsize\color{navy}\texttt{00\_Syllabus}} & Official template, COs + BTL, CO--PO/PSO & DOCX + PDF & \blank{.5cm} & \no\ \no\ \no & \\
+01 & \textbf{Unit Notes}\newline{\scriptsize\color{navy}\texttt{01\_Unit\_Notes}} & Per unit + complete volume & PDF + source & \blank{.5cm} & \no\ \no\ \no & \\
+02 & \textbf{Presentations}\newline{\scriptsize\color{navy}\texttt{02\_Presentations}} & One deck per unit & PPTX + PDF & \blank{.5cm} & \no\ \no\ \no & \\
+03 & \textbf{Question Bank}\newline{\scriptsize\color{navy}\texttt{03\_Question\_Bank}} & Unit-wise, CO, BTL L1--L6, marks & PDF + source & \blank{.5cm} & \no\ \no\ \no & \\
+04 & \textbf{Projects}\newline{\scriptsize\color{navy}\texttt{04\_Projects}} & Problem, dataset, outcome, rubric & PDF & \blank{.5cm} & \no\ \no\ \no & \\
+05 & \textbf{Lab Manual}\newline{\scriptsize\color{navy}\texttt{05\_Lab\_Manual}} & Aim, theory, algorithm, code, output, viva & PDF + source & \blank{.5cm} & \no\ \no\ \no & \\
+06 & \textbf{Notebooks / Code}\newline{\scriptsize\color{navy}\texttt{06\_Notebooks}} & One executed file per experiment & IPYNB / PY & \blank{.5cm} & \no\ \no\ \no & \\
+07 & \textbf{Interview Prep}\newline{\scriptsize\color{navy}\texttt{07\_Interview\_Preparation}} & Concept Q\&A + coding problems & PDF & \blank{.5cm} & \no\ \no\ \no & \\
+08 & \textbf{Research Ideas}\newline{\scriptsize\color{navy}\texttt{08\_Research\_Ideas}} & Topics with references & PDF & \blank{.5cm} & \no\ \no\ \no & \\
+09 & \textbf{Assignments}\newline{\scriptsize\color{navy}\texttt{09\_Assignments}} & Unit-wise, CO + BTL, due dates & PDF & \blank{.5cm} & \no\ \no\ \no & \\
+10 & \textbf{Career Launchpad}\newline{\scriptsize\color{navy}\texttt{10\_Career\_Launchpad}} & Certifications, hackathons, journals & PDF & \blank{.5cm} & \no\ \no\ \no & \\
+11 & \textbf{Quizzes}\newline{\scriptsize\color{navy}\texttt{11\_Quizzes}} & Unit quizzes + answer key & PDF / IPYNB & \blank{.5cm} & \no\ \no\ \no & \\
+12 & \textbf{Lesson Plan}\newline{\scriptsize\color{navy}\texttt{12\_Lesson\_Plan}} & Week-wise lectures + assessments & PDF & \blank{.5cm} & \no\ \no\ \no & \\
+\rowcolor{goldlight}13 & \textbf{CIA Papers \& Keys}\newline{\scriptsize\color{navy}\texttt{13\_CIA\_Papers} (README only)} & \textbf{Confidential} — HoD / Exam Cell only, never pushed & PDF & \blank{.5cm} & \no\ \no\ \no & Git-ignored\\
+14 & \textbf{README \& Build}\newline{\scriptsize\color{navy}repository root} & README, LICENSE, requirements, build script & MD / SH & \blank{.5cm} & \no\ \no\ \no & \\
+15+ & \textbf{Enrichment (optional)}\newline{\scriptsize\color{navy}\texttt{15\_\dots} onward} & Cheat sheet, CO attainment, job roles, \dots & Any & \blank{.5cm} & \no\ \no\ \no & \\
+\bottomrule
+\end{tabularx}\par
+{\scriptsize Status boxes: \textbf{Done} \textbar\ \textbf{Partial} \textbar\ \textbf{N/A}. \quad Count = number of files / units / items in the folder.}
+
+% ---------------- C ----------------
+\sect{C}{GitHub Standards Checklist}
+\begin{tabularx}{\textwidth}{XX}
+\no\ Folders numbered \texttt{NN\_Component} exactly as in Section B & \no\ File names: \texttt{CourseCode\_Component\_Unit.ext} (no spaces)\\
+\no\ Every compiled file ships with its source (.tex/.pptx/.docx/.py) & \no\ \texttt{README.md} links every folder; logo + course header on top\\
+\no\ \texttt{.gitignore} excludes CIA papers, keys, solutions, build files & \no\ No student names, roll numbers, marks or other personal data\\
+\no\ Notebooks executed; outputs saved; \texttt{requirements.txt} given & \no\ Content original; books, datasets \& images cited; licence stated\\
+\no\ CI / validation passes (green tick on last commit) & \no\ Release tagged \texttt{v1.0-AY-Sem}; ZIP of release kept as backup\\
+\end{tabularx}
+
+% ---------------- D ----------------
+\sect{D}{Submission Workflow — the proper way}
+\begin{tikzpicture}[node distance=0.28cm,
+  st/.style={draw=navy,fill=light,rounded corners=2pt,minimum width=2.62cm,minimum height=1.02cm,align=center,font=\scriptsize,text width=2.5cm},
+  num/.style={circle,fill=gold,text=navy,font=\scriptsize\bfseries,inner sep=1pt,minimum size=11pt},
+  ar/.style={-{Stealth[length=4pt]},navy,thick}]
+\node[st](s1){\textbf{Prepare}\\ build all items of Sec.\ B, source + PDF};
+\node[st,right=of s1](s2){\textbf{Organise}\\ numbered folders, standard file names};
+\node[st,right=of s2](s3){\textbf{Commit \& Push}\\ \texttt{git commit -m "Add Unit N notes"}};
+\node[st,right=of s3](s4){\textbf{Verify}\\ CI green, links open, nothing confidential};
+\node[st,right=of s4](s5){\textbf{Tag Release}\\ \texttt{v1.0-2026-27-Odd} on GitHub};
+\node[st,right=of s5](s6){\textbf{ERP Upload}\\ enter repo URL + tag; HoD approves};
+\foreach \i in {1,...,6}{\node[num] at (s\i.north west){\i};}
+\foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5,s5/s6}{\draw[ar](\a)--(\b);}
+\end{tikzpicture}\par
+{\scriptsize Updates after approval: commit the change, record it in \texttt{CHANGELOG.md}, tag \texttt{v1.1}, and resubmit this form with the new tag.}
+
+% ---------------- E ----------------
+\sect{E}{Declaration, Verification \& ERP Entry}
+I declare that the subject material listed above is original, complete, prepared to the prescribed syllabus and department OBE guidelines, pushed to the repository and release stated in Section A, and that confidential assessment material has been given only to the HoD / Examination Cell.\par\vspace{2pt}
+\textbf{HoD decision:} \no\ Approved \quad \no\ Approved with minor changes \quad \no\ Revise and resubmit by \blank{2.2cm} \quad \textbf{Remarks:} \blank{4.6cm}\par\vspace{0.6cm}
+\begin{tabularx}{\textwidth}{CCCC}
+\blank{3.9cm} & \blank{3.9cm} & \blank{3.9cm} & \blank{3.9cm}\\
+\bfseries Faculty & \bfseries Course Coordinator & \bfseries Head of Department & \bfseries ERP / IQAC Entry\\
+Signature \& date & Signature \& date & Signature, seal \& date & Entered by, ERP ID \& date\\
+\end{tabularx}
+\vfill
+{\color{gold}\rule{\textwidth}{0.8pt}}\par
+{\scriptsize\color{navy} Form AIDS/ERP/SM-01 \textbullet\ Department of AI \& Data Science, Sanjivani University \hfill One form per course per semester \textbullet\ Retain the signed copy in the course file}
+\end{document}
