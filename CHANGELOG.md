@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Experiment 11 (Bridge: TD(0), SARSA and Q-learning) in the lab manual, with experiment list and roadmap updated.
 - `CONTRIBUTING.md`, issue forms for content errors, code bugs and suggestions, and a pull-request template.
 ### Fixed
+- Course professor's designation corrected to "Professor & Research Supervisor" (was "Professor & Advisor") in the README, the lab-manual cover (generator, .tex and PDF), the course-pack submission sheet (Form AIDS/CP/01) and the filled ERP form (Form AIDS/ERP/SM-01).
 - Assignment sheet now asks for submission through a private GitHub Classroom repository, matching the course policies (previously said "public repository").
 
 ## [1.0.0] — 2026-12-01

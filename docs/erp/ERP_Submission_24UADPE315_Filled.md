@@ -13,7 +13,7 @@
 |---|---|---|---|
 | **ERP Ref. No.** | `________` | **Academic Year / Sem** | 2026-27 / ☒ Odd ☐ Even · Date 11-12-2026 |
 | **Faculty Name** | Dr S. Satyanarayana, Ph.D., PDF (AI), FARSC | **Employee ID** | `________` |
-| **Designation** | Professor & Advisor, AI & Data Science | **Official Email** | ssatyanarayanaset@sanjivani.edu.in |
+| **Designation** | Professor & Research Supervisor, AI & Data Science | **Official Email** | ssatyanarayanaset@sanjivani.edu.in |
 | **Course Code** | **24UADPE315** | **Course Title** | **Reinforcement Learning** |
 | **Scheme** | ☒ 24U ☐ 26U ☐ Other | **L–T–P / Credits** | 3-0-0 / 3 |
 | **Category** | ☐ PCC ☒ PEC ☐ OEC ☐ BSC ☐ ESC ☐ MDM ☐ VSEC | **Course Type** | ☒ Theory ☐ Theory+Lab ☐ Lab |
