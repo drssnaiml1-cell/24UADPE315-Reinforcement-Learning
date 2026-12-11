@@ -52,6 +52,10 @@ REQUIRED = {
     "21 CO attainment": ["21_CO_Attainment/24UADPE315_CO_Attainment.xlsx", "21_CO_Attainment/24UADPE315_Course_Exit_Survey.pdf"],
     "Interactive demos": ["docs/index.html", "docs/assets/sanjivani_logo.png"],
     "GitHub Classroom": [".github/classroom/autograding.json", "docs/GITHUB_CLASSROOM.md"],
+    "Universal ERP checklist": ["docs/assets/erp_checklist_animated.svg", "tools/build_erp_checklist.py",
+                                "docs/erp/ERP_Subject_Material_Submission_Template.pdf", "docs/erp/ERP_Subject_Material_Submission_Template.tex",
+                                "docs/erp/ERP_Submission_24UADPE315_Filled.pdf", "docs/erp/ERP_Submission_24UADPE315_Filled.tex",
+                                "docs/erp/ERP_Submission_Template.md", "docs/erp/ERP_Submission_24UADPE315_Filled.md"],
     "README graphics": ["docs/assets/stats_animated.svg", "docs/assets/skill_outcome_animated.svg", "docs/assets/student_journey_animated.svg",
                         "docs/assets/syllabus_mindmap_animated.svg", "docs/assets/learning_pathway_animated.svg", "docs/assets/teaching_plan_animated.svg", "docs/assets/assessment_scheme_animated.svg", "docs/assets/ai_ml_dl_rl_animated.svg"]
                        + [f"docs/assets/animations/{g}.gif" for g in ("exp01_eps_greedy_curves", "exp02_ucb_bars", "exp05_policy_evaluation",
