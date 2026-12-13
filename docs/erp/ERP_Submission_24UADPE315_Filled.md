@@ -26,7 +26,7 @@
 |:-:|---|---|---|---|:-:|:-:|---|
 | 00 | Syllabus | `00_Syllabus` | Official template, COs + BTL, CO–PO/PSO | DOCX + PDF | 2 | ☒ Done | Official format |
 | 01 | Unit Notes | `01_Unit_Notes` | Per unit + complete volume | PDF + source | 6 | ☒ Done | 5 units + full volume (53 pp.) |
-| 02 | Presentations | `02_Presentations` | One deck per unit | PPTX + PDF | 5 | ☒ Done | PPTX + PDF |
+| 02 | Presentations | `02_Presentations` | One deck per unit | Beamer (LaTeX) + PDF | 5 | ☒ Done | Beamer source + PDF |
 | 03 | Question Bank | `03_Question_Bank` | Unit-wise, CO, BTL L1–L6, marks | PDF + source | 100 | ☒ Done | 20 per unit; .tex + .json |
 | 04 | Projects | `04_Projects` | Problem, dataset, outcome, rubric | PDF | 8 | ☒ Done | Rubric + CO map |
 | 05 | Lab Manual | `05_Lab_Manual` | Aim, theory, algorithm, code, output, viva | PDF + source | 10 | ☒ Done | + Exp 11 (optional) |
@@ -39,7 +39,7 @@
 | 12 | Lesson Plan | `12_Lesson_Plan` | Week-wise lectures + assessments | PDF | 15 | ☒ Done | 15 weeks, 45 lectures |
 | 13 | CIA Papers & Keys 🔒 | `13_CIA_Papers` (README only) | **HoD / Exam Cell only — never pushed** | PDF | 3 | ☒ Done | CIA-1, CIA-2, ETA model — to HoD |
 | 14 | README & Build | repository root | README, LICENSE, requirements, build script | MD / SH | 5 | ☒ Done | MIT + CC BY 4.0 |
-| 15+ | Enrichment (optional) | `15_…` onward | Cheat sheet, CO attainment, job roles … | Any | 7 | ☒ Done | Folders 15–21 |
+| 15+ | Enrichment (optional) | `15_…` onward | Cheat sheet, CO attainment, job roles … | Any | 8 | ☒ Done | Folders 15–22 |
 
 ### C · GitHub standards checklist
 

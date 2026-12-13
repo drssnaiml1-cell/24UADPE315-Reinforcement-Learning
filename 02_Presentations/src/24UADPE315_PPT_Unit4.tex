@@ -1,0 +1,609 @@
+%% =====================================================================
+%%  24UADPE315 Reinforcement Learning -- Unit IV: Dynamic Programming
+%%  Dr S Satyanarayana Ph.D., PDF(AI), FARSC
+%%  Professor & Research Supervisor, Department of AI & DS, Sanjivani University
+%%  Build: cd 02_Presentations/src && TEXINPUTS=.:../../common//: latexmk -pdf 24UADPE315_PPT_Unit4.tex
+%% =====================================================================
+\documentclass[aspectratio=169,11pt,xcolor=table,t]{beamer}
+\usepackage{rlbeamer}
+\renewcommand{\DeckLabel}{RL $\cdot$ Unit IV}
+\graphicspath{{../../06_Notebooks/figures/}}
+\title{24UADPE315 Unit IV: Dynamic Programming}
+\author{Dr S Satyanarayana}
+
+%% 4x4 grid of 16 values (row-major from top-left); #1 = list of 16 values, #2 = caption
+\newcommand{\gridfour}[2]{%
+\begin{tikzpicture}[scale=0.36]
+  \foreach \v [count=\i from 0] in {#1}{%
+    \pgfmathtruncatemacro{\r}{div(\i,4)}\pgfmathtruncatemacro{\c}{mod(\i,4)}%
+    \pgfmathtruncatemacro{\sh}{min(60,abs(\v)*3)}%
+    \fill[gold!\sh] (\c,-\r) rectangle ++(1,1);
+    \node[font=\tiny] at (\c+0.5,-\r+0.5) {\v};}
+  \fill[slate!45] (0,0) rectangle (1,1); \fill[slate!45] (3,-3) rectangle (4,-2);
+  \draw[navy!60] (0,-3) grid (4,1);
+  \node[font=\tiny\bfseries,text=navy] at (2,-3.55) {#2};
+\end{tikzpicture}}
+
+\begin{document}
+
+\unittitleframe{Unit IV \;$\cdot$\; 09 Hours \;$\cdot$\; COPE315.4}{Dynamic Programming}{Policy evaluation, policy improvement, policy iteration, value iteration, asynchronous DP and generalised policy iteration}
+
+\section{Unit Roadmap}
+\begin{frame}{Unit IV Roadmap}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\num/\head/\body/\c in {
+    0/01/Prediction/{Policy evaluation vs control; iterative policy evaluation}/navy2,
+    1/02/Improvement/{Policy improvement theorem and policy iteration}/golddk,
+    2/03/Value Iteration/{Truncated evaluation, optimality backup, stopping rules}/navy2,
+    3/04/Efficiency/{Asynchronous DP, generalised policy iteration, cost of DP}/golddk,
+    4/05/Application \& Production/{Predictive maintenance, planning service, careers}/navy2}{
+    \node[fill=\c,rounded corners=3pt,minimum width=2.82cm,minimum height=4.5cm] (c\i) at (\i*3.02,0) {};
+    \node[circle,fill=white,text=\c,font=\large\bfseries,minimum size=0.95cm] at ([yshift=-0.72cm]c\i.north) {\num};
+    \node[nohyph,text=white,font=\small\bfseries,text width=2.6cm,align=center] at ([yshift=-1.7cm]c\i.north) {\head};
+    \draw[white,line width=1pt] ([xshift=-0.5cm,yshift=-2.2cm]c\i.north) -- ([xshift=0.5cm,yshift=-2.2cm]c\i.north);
+    \node[nohyph,text=white,text width=2.6cm,align=center,anchor=north,font=\scriptsize] at ([yshift=-2.35cm]c\i.north) {\body};}
+\end{tikzpicture}
+\keyidea{Dynamic programming turns the Bellman equations into \textbf{update rules} and sweeps them until the values stop changing.}
+\end{frame}
+
+\begin{frame}{Learning Outcomes and Where This Unit Fits}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{defbox}[COPE315.4 -- after this unit you can]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \btl{L1} Distinguish prediction (evaluation) from control.
+\item \btl{L2} State the policy improvement theorem and explain why it works.
+\item \btl{L3} Run sweeps of iterative policy evaluation and value iteration by hand.
+\item \btl{L3} Carry out policy iteration until the policy is stable.
+\item \btl{L4} Compare policy iteration, value iteration and asynchronous DP.
+\item \btl{L5} Decide when DP is practical and when it is not.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.45\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize,node distance=0.32cm]
+  \node[lbox,text width=4.6cm] (p) {\textbf{Unit III}\\Bellman expectation and optimality equations};
+  \node[nbox,text width=4.6cm,below=of p] (u) {\textbf{Unit IV (this unit)}\\Solve them by DP (model known)};
+  \node[box,text width=4.6cm,below=of u] (n) {\textbf{Unit V}\\Monte Carlo: learn without a model};
+  \draw[arr] (p)--(u); \draw[arr] (u)--(n);
+\end{tikzpicture}\par
+\vspace{3pt}
+\begin{notebox}\textbf{Lab:} Exp 7 (policy iteration, FrozenLake), Exp 8 (value iteration, gambler, async DP) \;$\cdot$\; \textbf{Assessment:} Assignment 4, PS2, Quiz 4\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{01}{Prediction: Policy Evaluation}{How good is a given policy? Sweep the Bellman equation until it holds everywhere.}
+
+\termframe{Term 1 \;$\cdot$\; Policy Evaluation (the Prediction Problem)}{Definition -- iterative policy evaluation}
+{Compute $v_\pi$ for a \textbf{given} policy $\pi$ by turning the Bellman expectation equation into an update and applying it to every state, sweep after sweep:
+\[ v_{k+1}(s)=\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)\,[r+\gamma\,v_k(s')] \]
+$v_k\rightarrow v_\pi$ as $k\rightarrow\infty$. \textbf{Control} (finding a better policy) comes next.}
+{\begin{tikzpicture}[font=\tiny]
+  \foreach \k/\x in {0/0,1/1.25,2/2.5,3/3.75}{\node[box,minimum width=1.0cm] (v\k) at (\x,0) {$v_\k$};}
+  \node (vd) at (4.85,0) {$\cdots$}; \node[nbox] (vp) at (5.75,0) {$v_\pi$};
+  \foreach \a/\b in {v0/v1,v1/v2,v2/v3,v3/vd,vd/vp}{\draw[arr,line width=0.6pt] (\a)--(\b);}
+  \node[lbl] at (2.9,-0.45) {each arrow = one sweep over all states};
+\end{tikzpicture}}
+{\textbf{Stop} when $\max_s|v_{k+1}(s)-v_k(s)|<\theta$ (e.g.\ $\theta=10^{-6}$).}
+{Top 10 Examples: ``How Good Is This Policy?''}
+{\ex{\sA}{Win rate of the current engine's strategy}
+\ex{\sB}{Safety score of the current driving policy}
+\ex{\sC}{Success rate of the current grasp routine}
+\ex{\sD}{Area cleaned by the current route plan}
+\ex{\sE}{Expected return of today's trading rules}
+\ex{\sF}{Expected rating of the current model's replies}
+\ex{\sG}{Average score of the current game bot}
+\ex{\sH}{Long-term value of the current ranking}
+\ex{\sI}{Yearly cost of the current thermostat rules}
+\ex{\sJ}{On-time rate of the current flight plan}}
+
+\ipoframe{Iterative Policy Evaluation: Input $\rightarrow$ Process $\rightarrow$ Output}
+{GridWorld + Random Policy}
+{\textbf{4$\times$4 GridWorld} (Sutton \& Barto Ex.\ 4.1):\\[3pt]
+\par\centering
+\begin{tikzpicture}[scale=0.42,font=\tiny]
+  \foreach \i in {0,...,15}{\pgfmathtruncatemacro{\r}{div(\i,4)}\pgfmathtruncatemacro{\c}{mod(\i,4)}\node at (\c+0.5,-\r+0.5) {\i};}
+  \fill[slate!45] (0,0) rectangle (1,1); \fill[slate!45] (3,-3) rectangle (4,-2);
+  \node at (0.5,0.5) {T}; \node at (3.5,-2.5) {T};
+  \draw[navy] (0,-3) grid (4,1);
+\end{tikzpicture}\par
+\raggedright{\tiny
+$\bullet$ states 1--14; two terminal corners\\
+$\bullet$ reward $-1$ on every move; $\gamma=1$\\
+$\bullet$ off-grid move: stay in place\\
+$\bullet$ $\pi$: up/right/down/left, each $\tfrac14$}}
+{Sweep the Bellman Update}
+{Start with $v_0=0$. For every state:
+\[ v_{k+1}(s)=\tfrac14\sum_a\big[-1+v_k(s')\big] \]
+{\tiny\textbf{$k=1$:} every state $\rightarrow-1$.\\[2pt]
+\textbf{$k=2$, state 1} (next to T):\\ $\tfrac14[(-1{+}0)+3(-1{-}1)]=-1.75$\\[2pt]
+\textbf{$k=3$, state 1:}\\ $\tfrac14[-1+(-1{-}1.75)+2(-1{-}2)]=-2.44$}\\[3pt]
+{\tiny\color{slate}\texttt{rlcourse.dp.evaluate\_iterative}}}
+{Converged $v_\pi$}
+{\par\centering
+\gridfour{0,-14,-20,-22,-14,-18,-20,-20,-20,-20,-18,-14,-22,-20,-14,0}{$k=\infty$}\par
+\raggedright\vspace{3pt}
+{\tiny $v_\pi(1)=-14$: under random moves it takes 14 steps on average to reach a terminal from state 1. Tested: $-14,-20,-22$.}}
+{Policy evaluation outputs a \textbf{number for every state} -- how much reward the policy will collect from there.}
+
+\begin{frame}{Watching the Sweeps Converge}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.66\textwidth}
+\par\centering
+\begin{tikzpicture}
+  \node at (0,0) {\gridfour{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}{$k=0$}};
+  \node at (3.3,0) {\gridfour{0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0}{$k=1$}};
+  \node at (6.6,0) {\gridfour{0,-1.8,-2.0,-2.0,-1.8,-2.0,-2.0,-2.0,-2.0,-2.0,-2.0,-1.8,-2.0,-2.0,-1.8,0}{$k=2$}};
+  \node at (0,-2.75) {\gridfour{0,-2.4,-2.9,-3.0,-2.4,-2.9,-3.0,-2.9,-2.9,-3.0,-2.9,-2.4,-3.0,-2.9,-2.4,0}{$k=3$}};
+  \node at (3.3,-2.75) {\gridfour{0,-6.1,-8.4,-9.0,-6.1,-7.7,-8.4,-8.4,-8.4,-8.4,-7.7,-6.1,-9.0,-8.4,-6.1,0}{$k=10$}};
+  \node at (6.6,-2.75) {\gridfour{0,-14,-20,-22,-14,-18,-20,-20,-20,-20,-18,-14,-22,-20,-14,0}{$k=\infty$}};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{workbox}[What to notice]
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Values spread outward from the terminals, one step per sweep.
+\item The \textbf{greedy} policy w.r.t.\ $v_k$ is already optimal from $k=3$ -- long before $v_k$ converges.
+\item In-place updates (one array) usually converge faster than two arrays.
+\end{itemize}
+\end{workbox}
+\begin{notebox}$k=2$ exact values: $-1.75$ next to a terminal, $-2.00$ elsewhere.\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{02}{Policy Improvement and Policy Iteration}{Act greedily with respect to your values -- you can only get better.}
+
+\termframe{Term 2 \;$\cdot$\; Policy Improvement}{Definition -- policy improvement theorem}
+{If for all states $q_\pi(s,\pi'(s))\ge v_\pi(s)$, then $\pi'$ is at least as good as $\pi$: $v_{\pi'}(s)\ge v_\pi(s)$ for all $s$. The \textbf{greedy} policy
+\[ \pi'(s)=\arg\max_a\sum_{s',r}p(s',r\mid s,a)[r+\gamma v_\pi(s')] \]
+satisfies this. If it does not improve, $\pi$ is already \textbf{optimal}.}
+{\begin{tikzpicture}[font=\tiny]
+  \node[box,text width=1.4cm] (a) {old policy $\pi$};
+  \node[nbox,right=0.35cm of a,text width=1.2cm] (b) {evaluate $v_\pi$};
+  \node[gbox,right=0.35cm of b,text width=1.3cm] (c) {greedy $\pi'$};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+  \node[lbl,below=0.15cm of b] {$v_{\pi'}\ge v_\pi$ everywhere};
+\end{tikzpicture}}
+{Greedy improvement is guaranteed safe: it never makes any state worse.}
+{Top 10 Examples: ``Be Greedy w.r.t.\ What You Know''}
+{\ex{\sA}{Switch to the move with the best evaluation}
+\ex{\sB}{Take the lane change that scores higher}
+\ex{\sC}{Use the grasp with the higher success value}
+\ex{\sD}{Re-plan the route using measured values}
+\ex{\sE}{Shift to the action with higher $q$}
+\ex{\sF}{Prefer replies the critic rates higher}
+\ex{\sG}{Pick the button with the best $q$ here}
+\ex{\sH}{Re-rank by long-term value, not clicks}
+\ex{\sI}{Pre-cool when its value beats waiting}
+\ex{\sJ}{Choose the altitude with the best value}}
+
+\ipoframe{Policy Improvement in Action: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Values of the Random Policy}
+{$v_\pi$ for the 4$\times$4 GridWorld (from policy evaluation):\\[3pt]
+\par\centering
+\gridfour{0,-14,-20,-22,-14,-18,-20,-20,-20,-20,-18,-14,-22,-20,-14,0}{$v_\pi$, random policy}\par
+\raggedright{\tiny The random policy wanders: average 14--22 steps to finish.}}
+{Greedy One-Step Look-ahead}
+{For each state compare all four moves:
+\[ q(s,a)=-1+v_\pi(s') \]
+{\tiny\textbf{State 1} (top row, 2nd cell):\\
+left $\rightarrow$ T: $-1+0=\mathbf{-1}$\\
+down $\rightarrow$ 5: $-1-18=-19$\\
+right $\rightarrow$ 2: $-1-20=-21$\\
+up (wall): $-1-14=-15$\\[2pt]
+$\Rightarrow\pi'(1)=$ \textbf{left}}}
+{Improved Policy}
+{\par\centering
+\begin{tikzpicture}[scale=0.5,font=\scriptsize]
+  \fill[slate!45] (0,0) rectangle (1,1); \fill[slate!45] (3,-3) rectangle (4,-2);
+  \foreach \c/\r/\t in {1/0/$\leftarrow$,2/0/$\leftarrow$,3/0/$\swarrow$,0/1/$\uparrow$,1/1/$\nwarrow$,2/1/$\swarrow$,3/1/$\downarrow$,0/2/$\uparrow$,1/2/$\nearrow$,2/2/$\searrow$,3/2/$\downarrow$,0/3/$\nearrow$,1/3/$\rightarrow$,2/3/$\rightarrow$}{\node[text=navy2] at (\c+0.5,-\r+0.5) {\t};}
+  \node at (0.5,0.5) {T}; \node at (3.5,-2.5) {T};
+  \draw[navy] (0,-3) grid (4,1);
+\end{tikzpicture}\par
+\raggedright\vspace{3pt}
+{\tiny Diagonal arrows = ties between two moves. One improvement step already gives the \textbf{optimal} policy: shortest path to the nearest terminal.}}
+{One greedy step turned a \textbf{random walk} into a \textbf{shortest-path} policy.}
+
+\termframe{Term 3 \;$\cdot$\; Policy Iteration}{Definition -- policy iteration}
+{Alternate \textbf{full policy evaluation} and \textbf{greedy improvement}:
+\[ \pi_0\xrightarrow{E}v_{\pi_0}\xrightarrow{I}\pi_1\xrightarrow{E}v_{\pi_1}\xrightarrow{I}\pi_2\cdots\xrightarrow{I}\pi_*\xrightarrow{E}v_* \]
+A finite MDP has finitely many deterministic policies and each step strictly improves until stable, so policy iteration \textbf{ends in a finite number of iterations} -- often very few.}
+{\begin{tikzpicture}[font=\tiny]
+  \node[nbox,minimum width=1.6cm] (e) at (0,0) {Evaluate $v_\pi$};
+  \node[gbox,minimum width=1.6cm] (i) at (2.9,0) {Improve $\pi$};
+  \draw[arr] (e.north east) to[bend left=30] (i.north west);
+  \draw[arr] (i.south west) to[bend left=30] (e.south east);
+  \node[box,fill=green2!12] (st) at (1.45,-1.05) {stop when $\pi$ stops changing};
+\end{tikzpicture}}
+{\textbf{Experiment 7} runs policy iteration on FrozenLake 4$\times$4 and 8$\times$8 (slippery ice).}
+{Top 10 Examples: Evaluate, Improve, Repeat}
+{\ex{\sA}{Self-play: evaluate engine, improve, repeat}
+\ex{\sB}{Test the driving policy, fix weak spots, re-test}
+\ex{\sC}{Measure grasps, keep the best, re-measure}
+\ex{\sD}{Simulate the route, improve, simulate again}
+\ex{\sE}{Back-test rules, revise, back-test again}
+\ex{\sF}{Score replies, fine-tune, score again}
+\ex{\sG}{Evaluate bot, update policy, evaluate again}
+\ex{\sH}{A/B test ranking, update, test again}
+\ex{\sI}{Simulate a month, adjust rules, re-simulate}
+\ex{\sJ}{Fly simulations, improve plan, re-fly}}
+
+\ipoframe{Policy Iteration on a Machine: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Maintenance MDP}
+{{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}llll@{}}
+\rowcolor{navy!12}\textbf{State} & \textbf{Action} & \textbf{Reward} & \textbf{Next}\\
+Good & run & $+10$ & G 0.8, W 0.2\\
+Good & repair & $-5$ & G 1.0\\
+Worn & run & $+4$ & W 1.0\\
+Worn & repair & $-5$ & G 1.0\\
+\end{tabular}}\\[4pt]
+{\tiny $\gamma=0.9$. Start: $\pi_0$ = \textbf{run} in both states.}}
+{Evaluate, Improve, Repeat}
+{{\tiny\textbf{Iteration 1 -- evaluate $\pi_0$:}\\
+$v(W)=4/(1-0.9)=40$\\
+$v(G)=10+0.9(0.8v(G)+0.2\cdot40)\Rightarrow61.43$\\[2pt]
+\textbf{Improve:}\\
+Worn: run $4+0.9(40)=40$; repair $-5+0.9(61.43)=\mathbf{50.29}$\\
+Good: run $\mathbf{61.43}$; repair $50.29$\\
+$\Rightarrow\pi_1$ = (run, \textbf{repair})\\[3pt]
+\textbf{Iteration 2 -- evaluate $\pi_1$:}\\
+$v(G)=77.12$, $v(W)=64.41$\\
+\textbf{Improve:} no change $\Rightarrow$ stable}}
+{Optimal Policy}
+{{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}lcc@{}}
+\rowcolor{navy!12}\textbf{State} & \textbf{$v_*$} & \textbf{$\pi_*$}\\
+Good & \textbf{77.12} & run\\ Worn & \textbf{64.41} & repair\\
+\end{tabular}}\\[5pt]
+{\tiny Only \textbf{two iterations} were needed. Repairing pays because a good machine earns 10 per step instead of 4.}\\[4pt]
+{\tiny\textbf{Exp 7} applies the same loop to FrozenLake 4$\times$4 and 8$\times$8 (slippery ice) with \texttt{rlcourse.dp.policy\_iteration}.}}
+{Policy iteration converges in \textbf{very few} iterations, each of which needs a full evaluation.}
+
+%% =====================================================================
+\partslide{03}{Value Iteration}{Do not wait for evaluation to finish: improve after every single sweep.}
+
+\termframe{Term 4 \;$\cdot$\; Value Iteration}{Definition -- value iteration}
+{Truncate policy evaluation to \textbf{one sweep} and combine it with improvement -- i.e.\ turn the \textbf{Bellman optimality equation} into an update:
+\[ v_{k+1}(s)=\max_a\sum_{s',r}p(s',r\mid s,a)\,[r+\gamma\,v_k(s')] \]
+Stop when the largest change is below $\theta$, then output the greedy policy $\pi(s)=\arg\max_a\sum p[r+\gamma v(s')]$.}
+{\begin{tikzpicture}[font=\tiny]
+  \node[circle,draw=navy,fill=white,line width=0.8pt,minimum size=4.5mm] (s) at (0,0) {$s$};
+  \foreach \x/\n in {-0.9/1,0.9/2}{\node[circle,fill=navy2,minimum size=2.6mm,inner sep=0pt] (a\n) at (\x,-0.8) {};\draw[navy] (s)--(a\n);
+    \foreach \d in {-0.35,0.35}{\node[circle,draw=navy,fill=white,minimum size=3.2mm,inner sep=0pt] (n) at (\x+\d,-1.55) {};\draw[navy] (a\n)--(n);}}
+  \draw[golddk,line width=1pt] (-0.55,-0.4) arc (220:320:0.7); \node[text=golddk,font=\scriptsize\bfseries] at (0,-0.36) {max};
+\end{tikzpicture}}
+{Policy iteration: few, costly iterations. Value iteration: many cheap sweeps. Both reach $\pi_*$.}
+{Top 10 Examples: ``Take the Best, Then Look Again''}
+{\ex{\sA}{Endgame tables built backwards from mate}
+\ex{\sB}{Route costs refined street by street}
+\ex{\sC}{Best reach-and-grasp sequence planning}
+\ex{\sD}{Cost-to-dock map refined each pass}
+\ex{\sE}{Option pricing by backward induction}
+\ex{\sF}{Best next token by look-ahead search}
+\ex{\sG}{Level solved backwards from the goal}
+\ex{\sH}{Long-term value refined from user models}
+\ex{\sI}{Hour-by-hour cooling plan for tomorrow}
+\ex{\sJ}{Energy-optimal flight path planning}}
+
+\begin{frame}{Worked Example: One Value-Iteration Sweep by Hand}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.46\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=2mm]}]
+  \node[circle,fill=navy2,text=white,minimum size=8mm] (s1) at (0,0) {$s_1$};
+  \node[circle,fill=navy2,text=white,minimum size=8mm] (s2) at (2.3,0) {$s_2$};
+  \node[rectangle,fill=golddk,text=white,minimum size=8mm] (s3) at (4.6,0) {$s_3$};
+  \draw[->,navy,line width=0.9pt] (s1)--node[above]{go, $-1$}(s2);
+  \draw[->,navy,line width=0.9pt] (s2)--node[above]{go, $-1$}(s3);
+  \draw[->,navy] (s1) to[loop below,looseness=6] node[below]{stay, $-2$} (s1);
+  \draw[->,navy] (s2) to[loop below,looseness=6] node[below]{stay, $-2$} (s2);
+  \node[below=0.15cm of s3,text=golddk] {terminal};
+\end{tikzpicture}\par
+\vspace{6pt}
+{\scriptsize $\gamma=1$, $V_0=0$, in-place updates.}
+\end{column}
+\begin{column}{0.51\textwidth}
+\begin{workbox}[Sweeps]
+\textbf{Sweep 1:}\\
+$V(s_1)=\max(-1+0,\,-2+0)=-1$\\
+$V(s_2)=\max(-1+0,\,-2+0)=-1$\\[3pt]
+\textbf{Sweep 2 (in place):}\\
+$V(s_1)=\max(-1+V(s_2),\,-2+V(s_1))=\max(-2,-3)=\mathbf{-2}$\\
+$V(s_2)=\max(-1+0,\,-2-1)=\mathbf{-1}$\\[3pt]
+\textbf{Sweep 3:} no change $\Rightarrow$ converged.
+\end{workbox}
+\begin{notebox}$v_*=(-2,-1,0)$; greedy policy: \textbf{go} in every state.\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{Value Iteration on the Machine: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Same Maintenance MDP}
+{{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}lll@{}}
+\rowcolor{navy!12}\textbf{State} & \textbf{run} & \textbf{repair}\\
+Good & $+10$; G .8, W .2 & $-5$; G\\
+Worn & $+4$; W & $-5$; G\\
+\end{tabular}}\\[4pt]
+{\tiny $\gamma=0.9$; start $V(G)=V(W)=0$.}\\[4pt]
+{\tiny Update both states with a \textbf{max} every sweep.}}
+{Optimality Backups}
+{{\tiny
+$V(G)\leftarrow\max\{10+0.9[0.8V(G)+0.2V(W)],$\\ \hspace*{4.2em}$-5+0.9V(G)\}$\\[3pt]
+$V(W)\leftarrow\max\{4+0.9V(W),\;-5+0.9V(G)\}$}\\[5pt]
+{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}cccc@{}}
+\rowcolor{navy!12}\textbf{Sweep} & \textbf{$V(G)$} & \textbf{$V(W)$} & \textbf{Worn}\\
+0 & 0 & 0 & --\\ 1 & 10 & 4 & run\\ 2 & 17.92 & 7.60 & run\\ 3 & 24.27 & 11.13 & \textbf{repair}\\ $\infty$ & 77.12 & 64.41 & repair\\
+\end{tabular}}}
+{Values + Policy}
+{\par\centering
+\begin{tikzpicture}\node[fill=navy2,rounded corners=3pt,text=white,minimum width=3.5cm,minimum height=1.0cm,align=center]{\tiny optimal policy\\{\small\bfseries\color{goldlt}run when Good,}\\{\small\bfseries\color{goldlt}repair when Worn}};\end{tikzpicture}\par
+\raggedright\vspace{4pt}
+{\tiny Same answer as policy iteration (77.12, 64.41). The greedy action in Worn flips to repair at sweep 3 -- but the \emph{values} need many more sweeps to converge.}}
+{Value iteration finds the \textbf{policy} long before the \textbf{values} have converged -- stopping rules matter.}
+
+\begin{frame}{The Gambler's Problem (Experiment 8)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{defbox}[Problem]
+A gambler with capital $s\in\{1,\dots,99\}$ stakes $a\le\min(s,100-s)$ on a coin that lands heads with $p_h=0.4$. Heads wins the stake; tails loses it. Reward $+1$ only on reaching 100; $\gamma=1$. So $v(s)$ = probability of winning.
+\end{defbox}
+\begin{workbox}[Results of value iteration]
+$v_*(25)=\mathbf{0.16}=0.4^2$\\
+$v_*(50)=\mathbf{0.40}$ (bet everything once)\\
+$v_*(75)=\mathbf{0.64}$\\[2pt]
+The optimal policy is spiky: with an unfair coin, reach 50 or 100 in as few flips as possible.
+\end{workbox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\par\centering
+\includegraphics[height=5.4cm]{exp08_gambler.png}\\
+{\tiny\color{slate}Exp 8: value estimates over sweeps (top) and the final policy (bottom).}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{04}{Efficiency: Asynchronous DP and GPI}{Update states in any order, and see every RL method as evaluation and improvement working together.}
+
+\begin{frame}{Asynchronous Dynamic Programming}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{defbox}[Definition]
+Update states \textbf{in any order}, using whatever values are available, without full sweeps. Convergence still holds if every state keeps being updated. Variants:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{In-place} sweeps (one array).
+\item \textbf{Prioritised} sweeping: update states with the largest Bellman error first.
+\item \textbf{Real-time} DP: update the states the agent actually visits.
+\end{itemize}
+\end{defbox}
+\begin{notebox}Lets DP focus computation where it matters and interleave with real experience.\end{notebox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\par\centering
+\includegraphics[width=\linewidth]{exp08_async.png}\\
+{\tiny\color{slate}Exp 8: synchronous vs asynchronous (in-place, random order) value iteration -- same answer, fewer updates.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\termframe{Term 5 \;$\cdot$\; Generalised Policy Iteration (GPI)}{Definition -- GPI}
+{The general idea of letting \textbf{evaluation} (make $v$ consistent with $\pi$) and \textbf{improvement} (make $\pi$ greedy w.r.t.\ $v$) interact, at any granularity. They compete in the short term but cooperate in the long term: the only stable point is $v_*$, $\pi_*$. \textbf{Almost every RL method is GPI.}}
+{\begin{tikzpicture}[font=\tiny]
+  \draw[navy2,line width=1.2pt] (0,1.6) -- (4.2,1.6) node[right]{$v=v_\pi$};
+  \draw[golddk,line width=1.2pt] (0,0.2) -- (4.2,1.55) node[right,yshift=-6pt]{$\pi=$ greedy$(v)$};
+  \draw[-{Stealth[length=1.5mm]},ink] (0.3,0.5) -- (0.9,1.58); \draw[-{Stealth[length=1.5mm]},ink] (0.9,1.58) -- (1.5,0.69);
+  \draw[-{Stealth[length=1.5mm]},ink] (1.5,0.69) -- (2.1,1.58); \draw[-{Stealth[length=1.5mm]},ink] (2.1,1.58) -- (2.7,1.07);
+  \draw[-{Stealth[length=1.5mm]},ink] (2.7,1.07) -- (3.2,1.58); \fill[green2] (4.15,1.58) circle (0.09); \node[below,text=green2] at (4.0,1.35) {$v_*,\pi_*$};
+\end{tikzpicture}}
+{Policy iteration, value iteration, Monte Carlo control (Unit V), SARSA and Q-learning (Unit VI) are all GPI.}
+{Top 10 Examples: Evaluate $\leftrightarrow$ Improve in Real Systems}
+{\ex{\sA}{AlphaZero: self-play evaluates, search improves}
+\ex{\sB}{Fleet data evaluates; updates improve the driver}
+\ex{\sC}{Trial grasps evaluate; learner improves}
+\ex{\sD}{Runs evaluate routes; planner improves}
+\ex{\sE}{Live P\&L evaluates; strategy update improves}
+\ex{\sF}{Reward model evaluates; PPO step improves}
+\ex{\sG}{Episodes evaluate; DQN target improves}
+\ex{\sH}{Engagement evaluates; ranker improves}
+\ex{\sI}{Bills evaluate; schedule tuning improves}
+\ex{\sJ}{Flight logs evaluate; planner improves}}
+
+\begin{frame}{Efficiency of Dynamic Programming}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[How expensive is DP?]
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item One sweep costs $O(|\mathcal S|^2|\mathcal A|)$ (or $O(|\mathcal S||\mathcal A|\times$branching$)$).
+\item DP finds an optimal policy in time \textbf{polynomial} in $|\mathcal S|$ and $|\mathcal A|$ -- exponentially faster than searching all $|\mathcal A|^{|\mathcal S|}$ deterministic policies.
+\item The \textbf{curse of dimensionality}: $|\mathcal S|$ grows exponentially with the number of state variables.
+\end{itemize}
+\end{defbox}
+\begin{notebox}In practice DP handles millions of states on today's computers; asynchronous DP and good initial values help further.\end{notebox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\par\centering
+\includegraphics[width=\linewidth]{exp08_scaling.png}\\
+{\tiny\color{slate}Exp 8: run time of value iteration as the number of states grows.}\\[4pt]
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{1.9cm}XX@{}}
+\rowcolor{navy2}\textcolor{white}{} & \textcolor{white}{\bfseries Policy iter.} & \textcolor{white}{\bfseries Value iter.}\\
+Iterations & few & many\\
+Cost each & full evaluation & one sweep\\
+Best when & small, smooth MDPs & large MDPs, early stopping\\
+\end{tabularx}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{05}{Application \& Production}{Plan maintenance with DP, then run the planner as a guarded service.}
+
+\begin{frame}{Application: Predictive Maintenance}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{tikzpicture}[font=\small]
+  \foreach \i/\t/\b/\c in {
+    0/Good/{Run: $+10$, stays good 0.8, wears 0.2. Repair: $-5$, back to good.}/navy2,
+    1/Worn/{Run: $+4$, stays worn. Repair: $-5$, back to good. $\gamma=0.9$.}/golddk,
+    2/Question/{When should we repair? Solve with value iteration or policy iteration.}/navy2}{
+    \node[draw=\c,line width=0.8pt,rounded corners=3pt,fill=white,minimum width=7.0cm,minimum height=1.55cm] (k\i) at (0,-\i*1.72) {};
+    \fill[\c,rounded corners=3pt] (k\i.north west) rectangle ([xshift=1.7cm]k\i.south west);
+    \node[text=white,font=\small\bfseries] at ([xshift=0.85cm]k\i.west) {\t};
+    \node[nohyph,anchor=west,text width=5.0cm,align=left,font=\scriptsize] at ([xshift=1.85cm]k\i.west) {\b};}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}cXXc@{}}
+\rowcolor{navy2}\textcolor{white}{\bfseries Sweep} & \textcolor{white}{\bfseries $V(\text{Good})$} & \textcolor{white}{\bfseries $V(\text{Worn})$} & \textcolor{white}{\bfseries Worn}\\
+0 & 0 & 0 & --\\
+1 & $\max(10,-5)=10$ & $\max(4,-5)=4$ & run\\
+2 & $\max(17.92,4)=17.92$ & $\max(7.6,4)=7.6$ & run\\
+3 & 24.27 & $\max(10.84,11.13)=11.13$ & repair\\
+$\infty$ & 77.12 & 64.41 & repair\\
+\end{tabularx}
+\keyidea{Optimal: \textbf{run when good, repair when worn}. The value of repairing takes many sweeps to propagate.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Production: A Planning Service and Its Checklist}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\t/\b/\c in {0/Historical data/{Logs of states, actions and outcomes}/navy2,1/Estimate model/{$\hat p(s'\mid s,a)$, $\hat r(s,a)$}/golddk,2/DP solver/{Policy / value iteration with guards}/navy2,3/{Validate, deploy}/{Simulate, compare with old policy, monitor}/golddk}{
+    \node[fill=\c,rounded corners=3pt,minimum width=3.3cm,minimum height=1.3cm] (k\i) at (\i*3.75,0) {};
+    \node[text=white,font=\small\bfseries] at ([yshift=-0.32cm]k\i.north) {\t};
+    \node[nohyph,text=white,text width=3.1cm,align=center] at ([yshift=-0.85cm]k\i.north) {\b};}
+  \foreach \i/\j in {0/1,1/2,2/3}{\draw[-{Stealth[length=2.5mm]},ink,line width=1.2pt] (k\i.east) -- (k\j.west);}
+\end{tikzpicture}\par
+\vspace{8pt}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{6.0cm}X@{}}
+\rowcolor{navy2}\textcolor{white}{Practice} & \textcolor{white}{\bfseries Why}\\
+Convergence guards (maximum number of sweeps) & Fail loudly, never hang in production\\
+Vectorised backups $R+\gamma PV$ & 10--100$\times$ faster than Python loops\\
+Validate by simulation before deployment & Experiment 7 found the 100-step limit this way\\
+Tests: 4$\times$4 values $-14,-20,-22$; gambler 0.16 / 0.40 / 0.64 & \texttt{tests/test\_rlcourse.py}; PS2 autograder\\
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Top 10 Real-World Uses of Dynamic Programming}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\t/\b/\c in {
+    0/Inventory policies/{Optimal ordering levels for retail and supply chains}/navy2,
+    1/Shortest paths/{Bellman--Ford routing in networks and maps}/golddk,
+    2/Speech \& text decoding/{Viterbi algorithm finds the most likely sequence}/navy2,
+    3/DNA alignment/{Needleman--Wunsch aligns genetic sequences}/golddk,
+    4/Machine maintenance/{When to repair or replace equipment}/navy2,
+    5/Energy storage/{When to charge and discharge batteries}/golddk,
+    6/Airline revenue/{Seat pricing as departure approaches}/navy2,
+    7/Chess endgames/{Tablebases solved backwards from mate}/golddk,
+    8/Motion planning/{Cost-to-go maps for robots and drones}/navy2,
+    9/Option pricing/{Binomial trees use backward induction}/golddk}{
+    \pgfmathsetmacro{\cx}{mod(\i,5)*3.02}
+    \pgfmathsetmacro{\cy}{-floor(\i/5)*3.0}
+    \node[fill=white,draw=\c,line width=0.8pt,rounded corners=3pt,minimum width=2.88cm,minimum height=2.8cm] (k\i) at (\cx,\cy) {};
+    \fill[\c,rounded corners=3pt] ([yshift=-0.85cm]k\i.north west) rectangle (k\i.north east);
+    \fill[\c] ([yshift=-0.85cm]k\i.north west) rectangle ([yshift=-0.65cm]k\i.north east);
+    \node[circle,fill=white,text=\c,font=\scriptsize\bfseries,minimum size=5.5mm,inner sep=0pt] at ([xshift=0.36cm,yshift=-0.43cm]k\i.north west) {\the\numexpr\i+1\relax};
+    \node[nohyph,text=white,font=\scriptsize\bfseries,text width=2.05cm,align=left,anchor=west,inner sep=0pt] at ([xshift=0.72cm,yshift=-0.43cm]k\i.north west) {\t};
+    \node[nohyph,text width=2.62cm,align=left,anchor=north west,font=\scriptsize,inner sep=0pt] at ([xshift=0.13cm,yshift=-1.0cm]k\i.north west) {\b};}
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Careers: Who Uses Unit IV Skills Every Day}
+\small
+\renewcommand{\arraystretch}{1.5}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{4.2cm}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\rowcolor{navy2}\textcolor{white}{Role} & \textcolor{white}{\bfseries How DP is used} & \textcolor{white}{\bfseries Unit IV skill}\\
+Operations-Research RL Scientist & Inventory, pricing and scheduling plans & Value / policy iteration\\
+Supply-Chain Analyst & Optimal reorder and maintenance policies & Policy evaluation, improvement\\
+Robotics Planning Engineer & Cost-to-go maps, motion planning & Value iteration, async DP\\
+Quantitative Researcher & Backward induction for pricing and execution & Bellman optimality backups\\
+RL Research Scientist & GPI view of every new algorithm & Generalised policy iteration\\
+\end{tabularx}
+\keyidea{Interview favourite: ``Policy iteration vs value iteration -- which and why?'' -- you can now answer with numbers.}
+\end{frame}
+
+%% =====================================================================
+\section{Wrap-Up}
+\begin{frame}{Unit IV Cheat Sheet}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Prediction]
+Iterative evaluation:\\ $v_{k+1}(s)=\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)[r+\gamma v_k(s')]$\\[3pt]
+Stop: $\max_s|v_{k+1}(s)-v_k(s)|<\theta$
+\end{defbox}
+\begin{defbox}[Improvement]
+$\pi'(s)=\arg\max_a\sum_{s',r}p(s',r\mid s,a)[r+\gamma v_\pi(s')]$\\[3pt]
+Theorem: $q_\pi(s,\pi'(s))\ge v_\pi(s)\;\forall s\Rightarrow v_{\pi'}\ge v_\pi$
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Control]
+Policy iteration: $\pi_0\xrightarrow{E}v_{\pi_0}\xrightarrow{I}\pi_1\xrightarrow{E}\cdots\pi_*$\\[3pt]
+Value iteration:\\ $v_{k+1}(s)=\max_a\sum_{s',r}p(s',r\mid s,a)[r+\gamma v_k(s')]$\\[3pt]
+GPI: evaluation $\leftrightarrow$ improvement until both stable
+\end{defbox}
+\begin{notebox}\textbf{Code:} \texttt{rlcourse/dp.py} (\texttt{evaluate\_iterative}, \texttt{policy\_iteration}, \texttt{value\_iteration}) \;$\cdot$\; \textbf{Lab:} Exp 7, Exp 8\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Practice Questions}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Foundation and application]\small
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \btl{L1} Distinguish prediction from control in DP.
+\item \btl{L2} State the policy improvement theorem in your own words.
+\item \btl{L3} Compute $v_2$ for state 5 (row 2, column 2) of the 4$\times$4 GridWorld.
+\item \btl{L3} Run two value-iteration sweeps on the three-state chain with stay reward $-3$.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Analysis and evaluation]\small
+\begin{enumerate}\setlength{\itemsep}{4pt}\setcounter{enumi}{4}
+\item \btl{L4} Why does policy iteration need so few iterations?
+\item \btl{L4} In the maintenance problem, change repair cost to $-15$. Is repair still optimal when worn?
+\item \btl{L5} When would you choose asynchronous DP over full sweeps?
+\item \btl{L6} Design a DP planner for battery charging in a solar home.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{References}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}>{\leavevmode\color{golddk}\bfseries}p{0.5cm}X@{}}
+{[1]} & R.\ S.\ Sutton and A.\ G.\ Barto, \textit{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018 -- Chapter 4.\\
+{[2]} & R.\ A.\ Howard, \textit{Dynamic Programming and Markov Processes}, MIT Press, 1960. (Policy iteration)\\
+{[3]} & D.\ P.\ Bertsekas, \textit{Dynamic Programming and Optimal Control}, 4th ed., Athena Scientific, 2017.\\
+{[4]} & A.\ G.\ Barto, S.\ J.\ Bradtke and S.\ P.\ Singh, ``Learning to act using real-time dynamic programming,'' \textit{Artificial Intelligence}, 72, 1995.\\
+{[5]} & Course materials: Unit IV notes, Experiments 7--8, \texttt{rlcourse/dp.py}, Problem Set 2.\\
+\end{tabularx}
+\end{frame}
+
+\thankyouframe
+
+\end{document}

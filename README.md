@@ -64,7 +64,7 @@
 
 <img src="docs/assets/unit1_three_layer.svg" alt="Unit I at three levels: Foundation, Application, Production / Development" width="100%">
 
-📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit1.pdf) · 🎞️ [PPT](02_Presentations/24UADPE315_PPT_Unit1.pptx) ([PDF](02_Presentations/24UADPE315_PPT_Unit1.pdf)) · 🧪 [Exp 1](06_Notebooks/24UADPE315_Exp01_Bandit_Testbed.ipynb) [2](06_Notebooks/24UADPE315_Exp02_UCB_Gradient_Nonstationary.ipynb) · 📝 [Assignment 1](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS1](18_Problem_Sets/24UADPE315_PS1.pdf) · 🧩 [Quiz 1](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit1.pdf) · 🎞️ [Slides (PDF)](02_Presentations/24UADPE315_PPT_Unit1.pdf) · [LaTeX](02_Presentations/src/24UADPE315_PPT_Unit1.tex) · 🧪 [Exp 1](06_Notebooks/24UADPE315_Exp01_Bandit_Testbed.ipynb) [2](06_Notebooks/24UADPE315_Exp02_UCB_Gradient_Nonstationary.ipynb) · 📝 [Assignment 1](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS1](18_Problem_Sets/24UADPE315_PS1.pdf) · 🧩 [Quiz 1](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
 </details>
 
 <details>
@@ -80,7 +80,7 @@
 
 <img src="docs/assets/unit2_three_layer.svg" alt="Unit II at three levels: Foundation, Application, Production / Development" width="100%">
 
-📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit2.pdf) · 🎞️ [PPT](02_Presentations/24UADPE315_PPT_Unit2.pptx) ([PDF](02_Presentations/24UADPE315_PPT_Unit2.pdf)) · 🧪 [Exp 3](06_Notebooks/24UADPE315_Exp03_MDP_Gridworld_Returns.ipynb) [4](06_Notebooks/24UADPE315_Exp04_Recycling_Robot_Action_Values.ipynb) · 📝 [Assignment 2](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS1](18_Problem_Sets/24UADPE315_PS1.pdf) · 🧩 [Quiz 2](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit2.pdf) · 🎞️ [Slides (PDF)](02_Presentations/24UADPE315_PPT_Unit2.pdf) · [LaTeX](02_Presentations/src/24UADPE315_PPT_Unit2.tex) · 🧪 [Exp 3](06_Notebooks/24UADPE315_Exp03_MDP_Gridworld_Returns.ipynb) [4](06_Notebooks/24UADPE315_Exp04_Recycling_Robot_Action_Values.ipynb) · 📝 [Assignment 2](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS1](18_Problem_Sets/24UADPE315_PS1.pdf) · 🧩 [Quiz 2](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
 </details>
 
 <details>
@@ -96,7 +96,7 @@
 
 <img src="docs/assets/unit3_three_layer.svg" alt="Unit III at three levels: Foundation, Application, Production / Development" width="100%">
 
-📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit3.pdf) · 🎞️ [PPT](02_Presentations/24UADPE315_PPT_Unit3.pptx) ([PDF](02_Presentations/24UADPE315_PPT_Unit3.pdf)) · 🧪 [Exp 5](06_Notebooks/24UADPE315_Exp05_Bellman_Expectation.ipynb) [6](06_Notebooks/24UADPE315_Exp06_Optimal_Values_Policies.ipynb) · 📝 [Assignment 3](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS2](18_Problem_Sets/24UADPE315_PS2.pdf) · 🧩 [Quiz 3](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit3.pdf) · 🎞️ [Slides (PDF)](02_Presentations/24UADPE315_PPT_Unit3.pdf) · [LaTeX](02_Presentations/src/24UADPE315_PPT_Unit3.tex) · 🧪 [Exp 5](06_Notebooks/24UADPE315_Exp05_Bellman_Expectation.ipynb) [6](06_Notebooks/24UADPE315_Exp06_Optimal_Values_Policies.ipynb) · 📝 [Assignment 3](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS2](18_Problem_Sets/24UADPE315_PS2.pdf) · 🧩 [Quiz 3](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
 </details>
 
 <details>
@@ -112,7 +112,7 @@
 
 <img src="docs/assets/unit4_three_layer.svg" alt="Unit IV at three levels: Foundation, Application, Production / Development" width="100%">
 
-📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit4.pdf) · 🎞️ [PPT](02_Presentations/24UADPE315_PPT_Unit4.pptx) ([PDF](02_Presentations/24UADPE315_PPT_Unit4.pdf)) · 🧪 [Exp 7](06_Notebooks/24UADPE315_Exp07_Policy_Iteration_FrozenLake.ipynb) [8](06_Notebooks/24UADPE315_Exp08_Value_Iteration_Gambler_Async.ipynb) · 📝 [Assignment 4](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS2](18_Problem_Sets/24UADPE315_PS2.pdf) · 🧩 [Quiz 4](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit4.pdf) · 🎞️ [Slides (PDF)](02_Presentations/24UADPE315_PPT_Unit4.pdf) · [LaTeX](02_Presentations/src/24UADPE315_PPT_Unit4.tex) · 🧪 [Exp 7](06_Notebooks/24UADPE315_Exp07_Policy_Iteration_FrozenLake.ipynb) [8](06_Notebooks/24UADPE315_Exp08_Value_Iteration_Gambler_Async.ipynb) · 📝 [Assignment 4](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS2](18_Problem_Sets/24UADPE315_PS2.pdf) · 🧩 [Quiz 4](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
 </details>
 
 <details>
@@ -128,7 +128,7 @@
 
 <img src="docs/assets/unit5_three_layer.svg" alt="Unit V at three levels: Foundation, Application, Production / Development" width="100%">
 
-📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit5.pdf) · 🎞️ [PPT](02_Presentations/24UADPE315_PPT_Unit5.pptx) ([PDF](02_Presentations/24UADPE315_PPT_Unit5.pdf)) · 🧪 [Exp 9](06_Notebooks/24UADPE315_Exp09_MC_Prediction_ES_Blackjack.ipynb) [10](06_Notebooks/24UADPE315_Exp10_OffPolicy_MC_Importance_Sampling.ipynb) · 📝 [Assignment 5](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS3](18_Problem_Sets/24UADPE315_PS3.pdf) · 🧩 [Quiz 5](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
+📄 [Notes](01_Unit_Notes/24UADPE315_Notes_Unit5.pdf) · 🎞️ [Slides (PDF)](02_Presentations/24UADPE315_PPT_Unit5.pdf) · [LaTeX](02_Presentations/src/24UADPE315_PPT_Unit5.tex) · 🧪 [Exp 9](06_Notebooks/24UADPE315_Exp09_MC_Prediction_ES_Blackjack.ipynb) [10](06_Notebooks/24UADPE315_Exp10_OffPolicy_MC_Importance_Sampling.ipynb) · 📝 [Assignment 5](09_Assignments/24UADPE315_Assignments_All_Units.pdf) · 🧮 [PS3](18_Problem_Sets/24UADPE315_PS3.pdf) · 🧩 [Quiz 5](11_Quizzes/24UADPE315_Quizzes_All_Units.pdf)
 </details>
 
 <details>
@@ -327,7 +327,7 @@ Play with the algorithms in the browser — no installation: **[drssnaiml1-cell.
 |:-:|---|---|---|
 | 00 | [**Syllabus**](00_Syllabus) | Official format: objectives, COs + BTL, CO–PO/PSO, units with hours, books, TLA scheme, assessment tables | `DOCX` · `PDF` |
 | 01 | [**Unit notes**](01_Unit_Notes) | 5 units at Foundation · Application · Production level, plus a complete volume: derivations, worked examples, figures, review questions | `LaTeX` · `PDF` |
-| 02 | [**Presentations**](02_Presentations) | One deck per unit in the three-tier structure | `PPTX` · `PDF` |
+| 02 | [**Presentations**](02_Presentations) | One detailed Beamer deck per unit (30–38 slides): input → process → output slides for every algorithm, definitions with diagrams and 10 real examples, worked examples from the notes, lab results, application and production, careers, practice questions | `LaTeX` · `PDF` |
 | 03 | [**BTL question bank**](03_Question_Bank) | 100 questions, 20 per unit, tagged by CO, Bloom's level L1–L6 and marks | `LaTeX` · `PDF` · `JSON` |
 | 04 | [**Projects**](04_Projects) | 8 mini / course projects with dataset, expected outcome, CO mapping and rubric | `LaTeX` · `PDF` |
 | 05 | [**Lab manual**](05_Lab_Manual) | Department-format manual: 10 syllabus experiments + optional Experiment 11 (TD bridge) | `LaTeX` · `PDF` |
@@ -348,7 +348,7 @@ Play with the algorithms in the browser — no installation: **[drssnaiml1-cell.
 | 21 | [**CO attainment**](21_CO_Attainment) | Live-formula workbook (marks → CO → PO attainment, gap and action plan) + course-exit survey | `XLSX` · `PDF` |
 | 22 | [**Lecture 01: RL Foundations**](22_Lecture01_RL_Foundations) | 48-slide Beamer deck for the first class: AI vs ML vs DL vs RL (input → process → output), RL in modern LLMs, top 10 applications, 13 core terms with diagrams and 10 examples each, RL careers (jobs, sector-wise demand, salaries) | `LaTeX` · `PDF` |
 
-All documents use **Times New Roman**, the **navy-and-gold** colour scheme and the Sanjivani University logo (the Lecture 01 deck uses a saffron–white–green tricolour theme on white).
+All documents use **Times New Roman**, the **navy-and-gold** colour scheme and the Sanjivani University logo (the unit decks and the Lecture 01 deck use a saffron–white–green tricolour theme on white, from `common/rlbeamer.sty`).
 
 ---
 
@@ -495,7 +495,7 @@ Course policies (honour code, AI-tool use, accommodations): [`docs/COURSE_POLICI
 24UADPE315-Reinforcement-Learning/
 ├── 00_Syllabus/                 official syllabus (.docx/.pdf)
 ├── 01_Unit_Notes/               5 units + complete volume, src/ LaTeX
-├── 02_Presentations/            unit decks (.pptx/.pdf)
+├── 02_Presentations/            unit decks (Beamer .pdf), src/ LaTeX
 ├── 03_Question_Bank/            100 BTL questions (.tex/.pdf/.json)
 ├── 04_Projects/                 8 projects
 ├── 05_Lab_Manual/               department-format lab manual
@@ -523,7 +523,7 @@ Course policies (honour code, AI-tool use, accommodations): [`docs/COURSE_POLICI
 ```
 </details>
 
-File names follow `24UADPE315_<Component>_<Unit>` — e.g. `24UADPE315_Notes_Unit3.pdf`, `24UADPE315_PPT_Unit5.pptx`.
+File names follow `24UADPE315_<Component>_<Unit>` — e.g. `24UADPE315_Notes_Unit3.pdf`, `24UADPE315_PPT_Unit5.pdf`.
 
 ---
 

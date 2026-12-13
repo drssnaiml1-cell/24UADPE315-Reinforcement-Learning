@@ -1,5 +1,6 @@
 // Build one PowerPoint deck per unit for 24UADPE315 Reinforcement Learning.
-// Usage (repo root): node tools/build_ppts.js   -> 02_Presentations/24UADPE315_PPT_UnitN.pptx
+// Usage (repo root): node tools/build_ppts.js   -> decks for modules 15, 16, 17 and 19
+// (Unit decks in 02_Presentations are LaTeX Beamer since Dec 2026; set BUILD_LEGACY_UNIT_PPTX=1 for the old PPTX.)
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 // Optional: write the navy/gold palette into the deck's theme (needs the pptx helper; decks are complete without it).
@@ -140,6 +141,7 @@ async function build(unit, deck, outFile) {
 }
 
 (async () => {
-  for (const [u, d] of Object.entries(DECKS)) await build(u, withTiers(u, d));
+  // Unit decks (02_Presentations) are now LaTeX Beamer: see 02_Presentations/src and build.sh step [6a].
+  if (process.env.BUILD_LEGACY_UNIT_PPTX) for (const [u, d] of Object.entries(DECKS)) await build(u, withTiers(u, d));
   for (const d of EXTRA) await build(null, d, path.join(ROOT, d.out));
 })();
