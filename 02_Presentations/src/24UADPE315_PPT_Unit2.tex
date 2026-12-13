@@ -1,0 +1,665 @@
+%% =====================================================================
+%%  24UADPE315 Reinforcement Learning -- Unit II: Markov Decision Process
+%%  Dr S Satyanarayana Ph.D., PDF(AI), FARSC
+%%  Professor & Research Supervisor, Department of AI & DS, Sanjivani University
+%%  Build: cd 02_Presentations/src && TEXINPUTS=.:../../common//: latexmk -pdf 24UADPE315_PPT_Unit2.tex
+%% =====================================================================
+\documentclass[aspectratio=169,11pt,xcolor=table,t]{beamer}
+\usepackage{rlbeamer}
+\renewcommand{\DeckLabel}{RL $\cdot$ Unit II}
+\graphicspath{{../../06_Notebooks/figures/}}
+\title{24UADPE315 Unit II: Markov Decision Process}
+\author{Dr S Satyanarayana}
+
+\begin{document}
+
+\unittitleframe{Unit II \;$\cdot$\; 09 Hours \;$\cdot$\; COPE315.2}{Markov Decision Process}{The agent--environment interface, rewards and returns, the Markov property, finite MDPs and learning action values}
+
+\section{Unit Roadmap}
+\begin{frame}{Unit II Roadmap}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\num/\head/\body/\c in {
+    0/01/The Interface/{Agent, environment, state, action, reward and the boundary between them}/navy2,
+    1/02/Goals \& Returns/{Reward hypothesis, episodic and continuing tasks, discounting, unified notation}/golddk,
+    2/03/Markov Property \& MDPs/{Markov states, finite MDPs, dynamics $p(s',r\mid s,a)$, recycling robot}/navy2,
+    3/04/Evaluative Feedback/{Sequential decisions, learning and incrementally estimating action values}/golddk,
+    4/05/Application \& Production/{Traffic-signal case, environment API, careers}/navy2}{
+    \node[fill=\c,rounded corners=3pt,minimum width=2.82cm,minimum height=4.5cm] (c\i) at (\i*3.02,0) {};
+    \node[circle,fill=white,text=\c,font=\large\bfseries,minimum size=0.95cm] at ([yshift=-0.72cm]c\i.north) {\num};
+    \node[nohyph,text=white,font=\small\bfseries,text width=2.6cm,align=center] at ([yshift=-1.7cm]c\i.north) {\head};
+    \draw[white,line width=1pt] ([xshift=-0.5cm,yshift=-2.2cm]c\i.north) -- ([xshift=0.5cm,yshift=-2.2cm]c\i.north);
+    \node[nohyph,text=white,text width=2.6cm,align=center,anchor=north,font=\scriptsize] at ([yshift=-2.35cm]c\i.north) {\body};}
+\end{tikzpicture}
+\keyidea{Unit I had one situation. Unit II lets actions \textbf{change the situation} -- the MDP is the mathematical home of every RL algorithm.}
+\end{frame}
+
+\begin{frame}{Learning Outcomes and Where This Unit Fits}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{defbox}[COPE315.2 -- after this unit you can]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \btl{L1} Define state, action, reward, return and discount factor.
+\item \btl{L2} Explain the Markov property and when a state signal has it.
+\item \btl{L3} Compute discounted returns for episodic and continuing tasks.
+\item \btl{L3} Formalise a real problem as a finite MDP with $p(s',r\mid s,a)$.
+\item \btl{L4} Derive $r(s,a)$ and $p(s'\mid s,a)$ from the four-argument dynamics.
+\item \btl{L5} Judge a reward design and a choice of $\gamma$ for a real task.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.45\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize,node distance=0.32cm]
+  \node[lbox,text width=4.6cm] (p) {\textbf{Unit I}\\Bandits: one state, explore vs exploit};
+  \node[nbox,text width=4.6cm,below=of p] (u) {\textbf{Unit II (this unit)}\\Many states: the MDP framework};
+  \node[box,text width=4.6cm,below=of u] (n) {\textbf{Unit III}\\Value functions and Bellman equations};
+  \draw[arr] (p)--(u); \draw[arr] (u)--(n);
+\end{tikzpicture}\par
+\vspace{3pt}
+\begin{notebox}\textbf{Lab:} Exp 3 (MDP GridWorld, returns), Exp 4 (recycling robot, action values) \;$\cdot$\; \textbf{Assessment:} Assignment 2, PS1, Quiz 2\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{01}{The Agent--Environment Interface}{Everything the agent cannot change at will is the environment.}
+
+\begin{frame}{The Interface, Step by Step}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[Definition -- the interface]
+At discrete times $t=0,1,2,\dots$ the agent observes a state $S_t\in\mathcal S$, selects an action $A_t\in\mathcal A(s)$, and one step later receives a reward $R_{t+1}\in\mathcal R\subset\mathbb R$ and finds itself in $S_{t+1}$. The interaction produces a \textbf{trajectory}:
+\[ S_0,A_0,R_1,S_1,A_1,R_2,S_2,A_2,R_3,\dots \]
+\end{defbox}
+\begin{notebox}\textbf{The boundary rule:} the agent--environment boundary is the limit of the agent's \emph{absolute control}, not of its knowledge. A robot's motors and even its reward computation belong to the environment.\end{notebox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \node[nbox,minimum width=2.4cm,minimum height=0.7cm] (ag) at (0,1.5) {AGENT};
+  \node[gbox,minimum width=2.4cm,minimum height=0.7cm] (en) at (0,0) {ENVIRONMENT};
+  \draw[arr] (ag.east) -- ++(0.45,0) |- (en.east);
+  \draw[arr] ([yshift=0.12cm]en.west) -- ++(-0.45,0) |- ([yshift=0.12cm]ag.west);
+  \draw[garr] ([yshift=-0.12cm]en.west) -- ++(-0.8,0) |- ([yshift=-0.12cm]ag.west);
+  \node[anchor=west] at (1.7,0.75) {$A_t$};
+  \node[anchor=east] at (-1.7,0.75) {$S_{t+1}$};
+  \node[anchor=east,text=golddk] at (-2.05,0.25) {$R_{t+1}$};
+\end{tikzpicture}\\[6pt]
+\begin{workbox}[Example -- pick-and-place robot]
+\textbf{State:} joint angles, velocities, camera and force readings.\\
+\textbf{Action:} voltage to each motor (fast, low-level).\\
+\textbf{Reward:} $+1$ per object placed; small penalty for jerky motion.
+\end{workbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{Designing an RL Problem: Input $\rightarrow$ Process $\rightarrow$ Output}
+{A Real Task Description}
+{\textbf{Task brief} from a warehouse manager:\\[3pt]
+{\tiny\itshape ``A mobile robot must bring parcels from the shelves to the packing desk. It should be quick, never hit people, and go to charge before its battery dies.''}\\[5pt]
+{\tiny\textbf{What we know:} map of 40 aisles, battery level 0--100\%, people detected by LiDAR, 1 decision every 0.5 s.}}
+{Five Design Questions}
+{\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Time step:} how often does the agent decide?
+\item \textbf{State:} what must it know to decide well?
+\item \textbf{Actions:} what can it control directly?
+\item \textbf{Reward:} what outcome do we want (not how)?
+\item \textbf{Episode or continuing?} and which $\gamma$?
+\end{enumerate}
+{\tiny\color{slate}Check: is the state Markov? Is every action really under the agent's control?}}
+{Formal Interface Spec}
+{{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}>{\bfseries}l>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\rowcolor{navy!12}Item & Choice\\
+Step & 0.5 s\\
+State & cell, heading, battery, parcel?, nearby people\\
+Actions & forward, left, right, stop, dock\\
+Reward & $+10$ delivery, $-1$/step, $-100$ collision, $-50$ empty battery\\
+Task & continuing, $\gamma=0.99$\\
+\end{tabular}}}
+{The \textbf{output} of problem design is a precise $(\mathcal S,\mathcal A,R,\gamma)$ -- the input to every algorithm in Units III--V.}
+
+%% =====================================================================
+\partslide{02}{Goals, Rewards and Returns}{Say \emph{what} you want achieved -- the reward -- and let the agent discover \emph{how}.}
+
+\termframe{Term 1 \;$\cdot$\; The Reward Signal and the Reward Hypothesis}{Definition -- reward hypothesis}
+{All of what we mean by goals and purposes can be thought of as the maximisation of the \textbf{expected value of the cumulative sum} of a received scalar signal -- the reward. Rewards must say \textbf{what} to achieve, not \textbf{how} to achieve it.}
+{\begin{tikzpicture}[font=\tiny]
+  \node[box,fill=red2!10,text width=2.4cm] (b) {\textbf{Bad:} reward a chess agent for capturing pieces};
+  \node[box,fill=green2!12,text width=2.4cm,right=0.35cm of b] (g) {\textbf{Good:} reward only for winning ($+1$/$-1$/0)};
+  \node[lbl,below=0.12cm of b,text width=2.4cm] {it learns to grab pieces and lose the game};
+  \node[lbl,below=0.12cm of g,text width=2.4cm] {it learns whatever actually wins};
+\end{tikzpicture}}
+{Sub-goals in the reward (``capture pieces'') can be achieved at the expense of the real goal.}
+{Top 10 Examples: Rewards That State the Goal}
+{\ex{\sA}{$+1$ win, $-1$ loss, $0$ draw -- nothing else}
+\ex{\sB}{$+$ arrival, $-$ collision, $-$ discomfort}
+\ex{\sC}{$+1$ per correct placement}
+\ex{\sD}{$+$ area cleaned, $-$ battery fully drained}
+\ex{\sE}{Risk-adjusted profit, not number of trades}
+\ex{\sF}{Human preference score of the whole reply}
+\ex{\sG}{Game score or level completed}
+\ex{\sH}{Long-term satisfaction, not raw clicks}
+\ex{\sI}{$-$ energy cost $-$ comfort violations}
+\ex{\sJ}{$+$ on-time delivery, $-$ crash, $-$ energy}}
+
+\termframe{Term 2 \;$\cdot$\; Episodic and Continuing Tasks}{Definition -- task types}
+{\textbf{Episodic:} interaction breaks into episodes ending in a \textbf{terminal state} at time $T$; then the environment resets. Return $G_t=R_{t+1}+R_{t+2}+\dots+R_T$.\\[2pt]
+\textbf{Continuing:} interaction goes on without limit ($T=\infty$); returns must be \textbf{discounted} to stay finite.}
+{\begin{tikzpicture}[font=\tiny]
+  \foreach \i in {0,1,2}{\node[circle,fill=navy2,text=white,minimum size=5mm,inner sep=0pt] (e\i) at (\i*0.9,0) {$s_\i$};}
+  \node[rectangle,fill=golddk,text=white,minimum size=5mm] (eT) at (2.9,0) {T};
+  \draw[arr] (e0)--(e1); \draw[arr] (e1)--(e2); \draw[arr] (e2)--(eT);
+  \node[lbl] at (1.4,-0.45) {episodic: ends, then resets};
+  \foreach \i in {0,1,2,3}{\node[circle,fill=navy2,text=white,minimum size=5mm,inner sep=0pt] (c\i) at (\i*0.9,-1.15) {$s_\i$};}
+  \node (cd) at (3.65,-1.15) {$\cdots$};
+  \draw[arr] (c0)--(c1); \draw[arr] (c1)--(c2); \draw[arr] (c2)--(c3); \draw[arr] (c3)--(cd);
+  \node[lbl] at (1.4,-1.6) {continuing: never ends};
+\end{tikzpicture}}
+{\textbf{Unified notation:} treat episode termination as entering an \textbf{absorbing state} that loops to itself with reward 0.}
+{Top 10 Examples: Episodic or Continuing?}
+{\ex{\sA}{Episodic -- one game}
+\ex{\sB}{Episodic -- one trip}
+\ex{\sC}{Episodic -- one pick-and-place attempt}
+\ex{\sD}{Episodic -- one run until docking}
+\ex{\sE}{Continuing -- the market never ``ends''}
+\ex{\sF}{Episodic -- one prompt, one reply}
+\ex{\sG}{Episodic -- one life or one level}
+\ex{\sH}{Continuing -- users keep returning}
+\ex{\sI}{Continuing -- climate control runs all year}
+\ex{\sJ}{Episodic -- one delivery flight}}
+
+\begin{frame}{Returns and Discounting}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[Definition -- discounted return]
+\[ G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\dots=\sum_{k=0}^{\infty}\gamma^kR_{t+k+1} \]
+with discount rate $0\le\gamma\le1$. The key \textbf{recursive} form, used in every later unit:
+\[ G_t=R_{t+1}+\gamma\,G_{t+1} \]
+If $\gamma<1$ and rewards are bounded, $G_t$ is finite. For a constant reward $+1$: $G_t=\dfrac{1}{1-\gamma}$.
+\end{defbox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\tiny,xscale=0.55,yscale=1.6]
+  \draw[slate!60] (0,0) -- (10.5,0);
+  \foreach \g/\c/\o in {0.9/navy2/0,0.5/golddk/0.3}{
+    \foreach \k in {0,...,9}{\pgfmathsetmacro{\h}{\g^\k}\fill[\c] (\k+\o+0.15,0) rectangle (\k+\o+0.42,\h);}}
+  \foreach \k in {0,...,9}{\node[below] at (\k+0.43,0) {\k};}
+  \node[anchor=west] at (4.5,1.0) {\tikz\fill[navy2](0,0)rectangle(0.2,0.12); $\gamma^k$, $\gamma=0.9$};
+  \node[anchor=west] at (4.5,0.78) {\tikz\fill[golddk](0,0)rectangle(0.2,0.12); $\gamma^k$, $\gamma=0.5$};
+  \node at (5.2,-0.3) {steps into the future $k$};
+\end{tikzpicture}\\[4pt]
+\begin{workbox}[Infinite constant sequence]
+$\gamma=0.9$, $R_1=2$, then $7,7,7,\dots$ forever:\\
+$G_1=\dfrac{7}{1-0.9}=\mathbf{70}$, \quad $G_0=2+0.9\times70=\mathbf{65}$
+\end{workbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{Computing Returns: Input $\rightarrow$ Process $\rightarrow$ Output}
+{One Episode of Rewards}
+{\textbf{Episode} with $T=5$ and $\gamma=0.5$:\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}cc@{}}
+\rowcolor{navy!12}\textbf{Step} & \textbf{Reward}\\
+$R_1$ & $-1$\\ $R_2$ & 2\\ $R_3$ & 6\\ $R_4$ & 3\\ $R_5$ & 2 (then terminal)\\
+\end{tabular}}\\[4pt]
+{\tiny Question: what is the return from every time step?}}
+{Work Backwards}
+{\textbf{Recursion} $G_t=R_{t+1}+\gamma G_{t+1}$, starting from $G_T=0$:\\[3pt]
+{\tiny
+$G_5=0$\\
+$G_4=2+0.5(0)=2$\\
+$G_3=3+0.5(2)=4$\\
+$G_2=6+0.5(4)=8$\\
+$G_1=2+0.5(8)=6$\\
+$G_0=-1+0.5(6)=2$}\\[4pt]
+{\tiny\color{slate}One pass, $O(T)$ -- this is how Monte Carlo methods (Unit V) compute returns.}}
+{Return at Every Step}
+{{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}cccccc@{}}
+\rowcolor{navy!12}$G_0$ & $G_1$ & $G_2$ & $G_3$ & $G_4$ & $G_5$\\
+\textbf{2} & 6 & 8 & 4 & 2 & 0\\
+\end{tabular}}\\[6pt]
+{\tiny Tested in \texttt{tests/test\_rlcourse.py}: \texttt{returns} $=[2,6,8,4,2]$.}\\[4pt]
+\includegraphics[width=\linewidth]{exp03_returns.png}\\
+{\tiny\color{slate}Exp 3: return distribution of a random policy -- smaller $\gamma$, smaller and less variable returns.}}
+{Returns turn a \textbf{sequence of rewards} into a \textbf{single number per time step} -- the target that every value function predicts.}
+
+\termframe{Term 3 \;$\cdot$\; The Discount Factor and the Effective Horizon}{Definition -- discount factor $\gamma$}
+{$\gamma$ sets the present value of future rewards: a reward $k$ steps ahead is worth $\gamma^{k}$ times its face value. \textbf{Effective horizon} $\approx\dfrac{1}{1-\gamma}$ steps. $\gamma=0$: myopic (only $R_{t+1}$ matters); $\gamma\rightarrow1$: far-sighted.}
+{\begin{tikzpicture}[font=\scriptsize]
+  \draw[slate,line width=0.8pt] (0,0) -- (5.6,0);
+  \foreach \x/\g/\h in {0.4/0.5/2,1.7/0.9/10,3.2/0.99/100,4.9/0.999/1000}{\fill[gold] (\x,0) circle (0.08); \node[above] at (\x,0.05) {$\gamma{=}\g$}; \node[below,text=navy2] at (\x,-0.05) {\h\ steps};}
+\end{tikzpicture}}
+{Choose $\gamma$ so the horizon covers the delay between an action and its consequence.}
+{Top 10 Examples: How Far Ahead Must the Agent Look?}
+{\ex{\sA}{$\approx$1 (episodic): a win 60 moves later counts}
+\ex{\sB}{0.99: braking now avoids a crash seconds later}
+\ex{\sC}{0.95: a good grasp pays off at placement}
+\ex{\sD}{0.99: return to the dock before the battery dies}
+\ex{\sE}{0.999 for investing, lower for intraday trading}
+\ex{\sF}{1.0: the reward arrives only at the end of the reply}
+\ex{\sG}{0.99: Atari agents (DQN used 0.99)}
+\ex{\sH}{0.9--0.99: next-week return visits matter}
+\ex{\sI}{0.95: pre-cool now for the 4 PM peak}
+\ex{\sJ}{0.99: conserve battery for the return leg}}
+
+\begin{frame}{Pole Balancing: One Task, Two Formulations}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.36\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[slate,line width=1pt] (-1.8,0) -- (1.8,0);
+  \fill[navy2,rounded corners=2pt] (-0.6,0.05) rectangle (0.6,0.45);
+  \fill[ink] (-0.35,0.05) circle (0.09); \fill[ink] (0.35,0.05) circle (0.09);
+  \draw[golddk,line width=3pt] (0,0.45) -- (0.55,2.3);
+  \draw[dashed,slate] (0,0.45) -- (0,2.4); \draw[slate] (0,1.3) arc (90:73:0.9); \node at (0.22,1.55) {$\theta$};
+  \draw[arr] (-0.7,0.25) -- (-1.4,0.25); \draw[arr] (0.7,0.25) -- (1.4,0.25);
+  \node[below] at (0,-0.15) {push left / right};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.61\textwidth}
+\small
+\renewcommand{\arraystretch}{1.5}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{2.2cm}XX@{}}
+\rowcolor{navy2}\textcolor{white}{} & \textcolor{white}{\bfseries Episodic} & \textcolor{white}{\bfseries Continuing, discounted}\\
+Reward & $+1$ every step before failure & $-1$ on failure, 0 otherwise\\
+Return & number of steps until failure & $-\gamma^{K-1}$ ($K$ steps to failure)\\
+Best behaviour & keep the pole up as long as possible & keep the pole up as long as possible\\
+\end{tabularx}
+\keyidea{Different reward designs can encode the \textbf{same goal} -- check that the optimal behaviour is what you actually want.}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{03}{The Markov Property and MDPs}{The present state summarises everything about the past that matters for the future.}
+
+\termframe{Term 4 \;$\cdot$\; The Markov Property}{Definition -- Markov state}
+{A state signal has the \textbf{Markov property} if the next state and reward depend only on the current state and action:
+\[ \Pr\{S_{t+1},R_{t+1}\mid S_t,A_t\} \] \[ =\Pr\{S_{t+1},R_{t+1}\mid S_0,A_0,\dots,S_t,A_t\} \]
+The state need not be the raw observation: we \textbf{construct} it so that it is (nearly) Markov.}
+{\begin{tikzpicture}[font=\tiny]
+  \node[box,text width=1.5cm] (h) {whole history $S_0,A_0,\dots,S_t$};
+  \node[nbox,text width=1.4cm,right=0.45cm of h] (s) {state $S_t$ (summary)};
+  \node[gbox,text width=1.3cm,right=0.45cm of s] (f) {future $S_{t+1},R_{t+1}$};
+  \draw[arr] (h)--node[above]{compress}(s); \draw[arr] (s)--(f);
+\end{tikzpicture}}
+{\textbf{Test:} if knowing more of the past would change your prediction, the state is not Markov.}
+{Top 10 Examples: Making the State Markov}
+{\ex{\sA}{Board + castling + en-passant rights}
+\ex{\sB}{Add speeds of nearby cars to the camera image}
+\ex{\sC}{Joint angles \emph{and} joint velocities}
+\ex{\sD}{Add a map of cleaned areas (memory)}
+\ex{\sE}{Add recent returns, volatility, positions}
+\ex{\sF}{Full prompt + every token so far}
+\ex{\sG}{Stack the last 4 frames (motion)}
+\ex{\sH}{Add an embedding of watch history}
+\ex{\sI}{Temperature, time of day and forecast}
+\ex{\sJ}{Position, velocity, attitude, wind estimate}}
+
+\begin{frame}{Finite Markov Decision Processes}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\begin{defbox}[Definition -- finite MDP]
+An RL task with the Markov property and finite $\mathcal S$, $\mathcal A$, $\mathcal R$. It is fully described by its \textbf{dynamics}:
+\[ p(s',r\mid s,a)=\Pr\{S_t{=}s',R_t{=}r\mid S_{t-1}{=}s,A_{t-1}{=}a\} \]
+with $\sum_{s'}\sum_r p(s',r\mid s,a)=1$ for every $(s,a)$.
+\end{defbox}
+\begin{defbox}[Everything else follows from $p$]
+State transitions: $p(s'\mid s,a)=\sum_r p(s',r\mid s,a)$\\[2pt]
+Expected reward: $r(s,a)=\sum_r r\sum_{s'}p(s',r\mid s,a)$\\[2pt]
+Expected reward on a transition: $r(s,a,s')=\dfrac{\sum_r r\,p(s',r\mid s,a)}{p(s'\mid s,a)}$
+\end{defbox}
+\end{column}
+\begin{column}{0.44\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\tiny,>={Stealth[length=1.8mm]}]
+  \node[circle,fill=navy2,text=white,minimum size=7mm] (s) at (0,0) {$s$};
+  \node[circle,fill=gold,minimum size=3mm,inner sep=0pt] (a) at (0,-1.0) {};
+  \node[right=1pt of a] {action $a$};
+  \node[circle,fill=navy2,text=white,minimum size=6mm] (s1) at (-1.4,-2.2) {$s'_1$};
+  \node[circle,fill=navy2,text=white,minimum size=6mm] (s2) at (0,-2.2) {$s'_2$};
+  \node[circle,fill=navy2,text=white,minimum size=6mm] (s3) at (1.4,-2.2) {$s'_3$};
+  \draw[->,navy,line width=0.8pt] (s)--(a);
+  \draw[->,navy] (a)--node[left]{$p_1,r_1$}(s1); \draw[->,navy] (a)--node[right=-1pt,pos=0.6]{$p_2,r_2$}(s2); \draw[->,navy] (a)--node[right]{$p_3,r_3$}(s3);
+  \node[lbl] at (0,-2.8) {$p_1+p_2+p_3=1$};
+\end{tikzpicture}\par
+\vspace{3pt}
+\begin{notebox}MDP $=\langle\mathcal S,\mathcal A,p,\gamma\rangle$. Units III and IV assume $p$ is \textbf{known} (planning); Unit V learns \textbf{without} it.\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\termframe{Term 5 \;$\cdot$\; Transition Dynamics $p(s',r\mid s,a)$}{Definition -- dynamics}
+{The probability of landing in $s'$ with reward $r$ after taking $a$ in $s$. It captures \textbf{uncertainty} (slips, opponents, markets) and \textbf{consequences} (rewards). A deterministic environment puts probability 1 on a single $(s',r)$.}
+{\begin{tikzpicture}[font=\tiny]
+  \node[box] (in) {$(s,a)$};
+  \node[nbox,right=0.35cm of in] (m) {$p(\cdot\mid s,a)$};
+  \node[box,anchor=west,fill=green2!12] (o1) at ([xshift=0.9cm,yshift=0.5cm]m.east) {$s'_1$, $r=+1$};
+  \node[box,anchor=west] (o2) at ([xshift=0.9cm,yshift=-0.5cm]m.east) {$s'_2$, $r=-1$};
+  \draw[arr] (in)--(m); \draw[arr] (m.east)--node[above,sloped]{0.7}(o1.west); \draw[arr] (m.east)--node[below,sloped]{0.3}(o2.west);
+\end{tikzpicture}}
+{In practice $p$ is often unknown or too large to write down -- then we learn from samples (Unit V).}
+{Top 10 Examples: What $p(s',r\mid s,a)$ Describes}
+{\ex{\sA}{Opponent's reply distribution after your move}
+\ex{\sB}{Where other cars will be after you brake}
+\ex{\sC}{Chance the object slips from the gripper}
+\ex{\sD}{Wheel slip on carpet vs tile}
+\ex{\sE}{Price move and P\&L after a buy order}
+\ex{\sF}{Deterministic: prefix + token; reward from judge}
+\ex{\sG}{Game engine: enemy moves, random drops}
+\ex{\sH}{Chance the user clicks, skips or leaves}
+\ex{\sI}{Room temperature after one hour of cooling}
+\ex{\sJ}{Drift caused by wind gusts}}
+
+\begin{frame}{Worked Example: The Recycling Robot MDP}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.22}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}ccccX@{}}
+\rowcolor{navy2}\textcolor{white}{\bfseries $s$} & \textcolor{white}{\bfseries $a$} & \textcolor{white}{\bfseries $s'$} & \textcolor{white}{\bfseries $p(s'\mid s,a)$} & \textcolor{white}{\bfseries $r(s,a,s')$}\\
+high & search & high & $\alpha$ & $r_{\text{search}}$\\
+high & search & low & $1-\alpha$ & $r_{\text{search}}$\\
+low & search & high & $1-\beta$ & $-3$ (rescued)\\
+low & search & low & $\beta$ & $r_{\text{search}}$\\
+high & wait & high & 1 & $r_{\text{wait}}$\\
+low & wait & low & 1 & $r_{\text{wait}}$\\
+low & recharge & high & 1 & 0\\
+\end{tabularx}\par
+\vspace{3pt}
+{\tiny $r_{\text{search}}>r_{\text{wait}}$: searching finds more cans but drains the battery; running flat means a rescue ($-3$).}
+\end{column}
+\begin{column}{0.45\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\tiny,>={Stealth[length=1.8mm]}]
+  \node[circle,fill=navy2,text=white,minimum size=1.1cm,font=\scriptsize\bfseries] (h) at (0,0) {high};
+  \node[circle,fill=gold,minimum size=1.1cm,font=\scriptsize\bfseries] (l) at (3.4,0) {low};
+  \draw[->,navy,line width=0.8pt] (h) to[bend left=25] node[above]{search, $1-\alpha$} (l);
+  \draw[->,navy,line width=0.8pt] (l) to[bend left=25] node[below,align=center]{recharge (1, $r{=}0$)\\search, $1-\beta$, $r{=}-3$} (h);
+  \draw[->,navy,line width=0.8pt] (h) to[loop above,looseness=6] node[above]{search $\alpha$; wait 1} (h);
+  \draw[->,navy,line width=0.8pt] (l) to[loop above,looseness=6] node[above]{search $\beta$; wait 1} (l);
+\end{tikzpicture}\par
+\vspace{4pt}
+\begin{notebox}Check: in every $(s,a)$ row group the probabilities sum to 1 -- e.g.\ (high, search): $\alpha+(1-\alpha)=1$.\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{Using the Dynamics: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Robot Parameters}
+{\textbf{Numbers} for the recycling robot:\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}ll@{}}
+\rowcolor{navy!12}\textbf{Parameter} & \textbf{Value}\\
+$\alpha$ (stay high when searching) & 0.8\\
+$\beta$ (stay low when searching) & 0.6\\
+$r_{\text{search}}$ & 2\\
+$r_{\text{wait}}$ & 1\\
+rescue penalty & $-3$\\
+\end{tabular}}\\[4pt]
+{\tiny Question: in state \texttt{low}, which action looks best?}}
+{Expected Immediate Reward}
+{$r(s,a)=\sum_{s'}p(s'\mid s,a)\,r(s,a,s')$\\[4pt]
+{\tiny
+$r(\text{high},\text{search})=0.8(2)+0.2(2)=2$\\[2pt]
+$r(\text{low},\text{search})=0.6(2)+0.4(-3)=\mathbf{0}$\\[2pt]
+$r(\text{low},\text{wait})=1(1)=\mathbf{1}$\\[2pt]
+$r(\text{low},\text{recharge})=1(0)=\mathbf{0}$}\\[5pt]
+{\tiny\color{slate}A myopic agent ($\gamma=0$) maximises only this number.}}
+{Two Different Answers}
+{{\tiny\textbf{Myopic} ($\gamma=0$): \textbf{wait} in low (1 $>$ 0).}\\[4pt]
+{\tiny\textbf{Far-sighted} ($\gamma=0.9$, Exp 4, fixed policy):}\\[2pt]
+{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}lc@{}}
+\rowcolor{navy!12}\textbf{Action in low} & \textbf{$q_\pi$}\\
+recharge & \textbf{13.2}\\ wait & 12.5\\ search & 12.2\\
+\end{tabular}}\\[4pt]
+{\tiny Recharging earns nothing now but returns the robot to \texttt{high}, where searching pays 2 per step.}}
+{Immediate reward and long-term value can \textbf{disagree} -- that is why Unit III builds value functions.}
+
+\begin{frame}{Seeing an MDP Run (Experiment 3)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.4\textwidth}
+\par\centering
+\includegraphics[height=5.3cm]{exp03_trajectory.png}
+\end{column}
+\begin{column}{0.57\textwidth}
+\begin{defbox}[What Experiment 3 does]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Builds a GridWorld as a \texttt{TabularMDP} with explicit $p(s',r\mid s,a)$.
+\item Validates it: every row of $p$ sums to 1, rewards are in range, terminal states absorb.
+\item Rolls out a random policy and draws the trajectory.
+\item Computes $G_t$ backwards for every step and compares $\gamma=1,\,0.9,\,0.7$.
+\end{enumerate}
+\end{defbox}
+\begin{workbox}[Results from the run]
+Mean return from state 9 under the random policy: $-20.36$ ($\gamma=1$), $-7.23$ ($\gamma=0.9$), $-3.12$ ($\gamma=0.7$).
+\end{workbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{04}{Learning from Evaluative Feedback}{From bandits to sequences: estimate how good each action is in each state.}
+
+\begin{frame}{Sequential Decision Making with Evaluative Feedback}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[From Unit I to Unit II]
+In a bandit, $q_*(a)$ is the expected \textbf{immediate} reward. In an MDP, an action also changes the next state, so we need the expected \textbf{return}:
+\[ q_\pi(s,a)=\mathbb E_\pi\big[G_t\mid S_t{=}s,A_t{=}a\big] \]
+It is estimated exactly like a bandit value -- by averaging observed returns -- but separately for every $(s,a)$ pair.
+\end{defbox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.42}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{1.7cm}XX@{}}
+\rowcolor{navy2}\textcolor{white}{} & \textcolor{white}{\bfseries Bandit (Unit I)} & \textcolor{white}{\bfseries MDP (Unit II)}\\
+States & one & many\\
+Action affects & reward only & reward and next state\\
+Value & $q_*(a)$ & $q_\pi(s,a)$\\
+Target & $R_t$ & $G_t$\\
+Update & $Q\mathrel{+}=\tfrac1n(R-Q)$ & $Q(s,a)\mathrel{+}=\tfrac1n(G-Q)$\\
+\end{tabularx}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{Incremental Action Value: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Observed Returns}
+{Returns observed after taking \textbf{recharge} in state \textbf{low} (four visits):\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}cc@{}}
+\rowcolor{navy!12}\textbf{Visit $n$} & \textbf{Return $G$}\\
+1 & 12.8\\ 2 & 14.1\\ 3 & 12.4\\ 4 & 13.5\\
+\end{tabular}}\\[4pt]
+{\tiny Start from $Q=0$; step size $1/n$.}}
+{Incremental Updates}
+{$Q\leftarrow Q+\tfrac1n\,[G-Q]$\\[4pt]
+{\tiny
+$n=1$: $0+1(12.8-0)=12.8$\\[2pt]
+$n=2$: $12.8+\tfrac12(14.1-12.8)=13.45$\\[2pt]
+$n=3$: $13.45+\tfrac13(12.4-13.45)=13.10$\\[2pt]
+$n=4$: $13.10+\tfrac14(13.5-13.10)=13.20$}\\[5pt]
+{\tiny\color{slate}Constant memory: only $Q$ and $n$ are stored.}}
+{Estimate of $q_\pi(\text{low},\text{recharge})$}
+{\centering
+\begin{tikzpicture}\node[fill=navy2,rounded corners=3pt,text=white,minimum width=3.5cm,minimum height=0.9cm,align=center]{\tiny estimate after 4 returns\\{\normalsize\bfseries\color{goldlt}$Q=13.20$}};\end{tikzpicture}\par
+\raggedright\vspace{3pt}
+{\tiny Equal to the batch mean $52.8/4=13.2$.}\\[3pt]
+\includegraphics[width=\linewidth]{exp04_action_values.png}\\
+{\tiny\color{slate}Exp 4: incremental estimates converge to the exact $q_\pi$ (dotted).}}
+{The \textbf{bandit update of Unit I} becomes, unchanged, the action-value update for every state of an MDP.}
+
+%% =====================================================================
+\partslide{05}{Application \& Production}{Formalise a city problem as an MDP, then ship the environment as tested code.}
+
+\begin{frame}{Application: Adaptive Traffic-Signal Control}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tikzpicture}[font=\small]
+  \foreach \i/\t/\b/\c in {
+    0/State/{Queue length per approach, current phase, time in phase -- makes it nearly Markov.}/navy2,
+    1/Action \& reward/{Keep or switch phase; reward $=-$(total queue) per step.}/golddk,
+    2/Discount \& risk/{$\gamma=0.95$ ($\approx$20-step horizon); penalise very long waits so no approach starves.}/navy2}{
+    \node[draw=\c,line width=0.8pt,rounded corners=3pt,fill=white,minimum width=7.1cm,minimum height=1.55cm] (k\i) at (0,-\i*1.72) {};
+    \fill[\c,rounded corners=3pt] (k\i.north west) rectangle ([xshift=1.9cm]k\i.south west);
+    \node[nohyph,text=white,font=\small\bfseries,text width=1.7cm,align=center] at ([xshift=0.95cm]k\i.west) {\t};
+    \node[nohyph,anchor=west,text width=4.9cm,align=left,font=\scriptsize] at ([xshift=2.05cm]k\i.west) {\b};}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{workbox}[Problem 1 -- is this a valid transition table?]
+Machine \textbf{good} + \textbf{run}: stays good 0.8, becomes worn 0.2, reward 10.\\
+Machine \textbf{worn} + \textbf{repair}: good with probability 1.0, reward $-5$.\\
+Each $(s,a)$ row sums to 1 $\Rightarrow$ \textbf{valid} $p(s'\mid s,a)$.
+\end{workbox}
+\begin{workbox}[Problem 2 -- choose $\gamma$]
+Effective horizon $\approx1/(1-\gamma)$:\\
+$\gamma=0.9\Rightarrow10$ steps; \;$\gamma=0.99\Rightarrow100$ steps.\\
+A signal decision affects queues for about 20 cycles $\Rightarrow\gamma\approx0.95$.
+\end{workbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Production: The Environment as an API Contract}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\t/\b/\c in {0/reset(seed)/{Returns $s_0$ reproducibly}/navy2,1/step(a)/{Returns $(s',r,\textit{done})$ from $p(s',r\mid s,a)$}/golddk,2/Contract tests/{Rows sum to 1, reward range, termination, seeding}/navy2,3/Versioning/{Any change in reward or dynamics is a new version}/golddk}{
+    \node[fill=\c,rounded corners=3pt,minimum width=3.3cm,minimum height=1.3cm] (k\i) at (\i*3.75,0) {};
+    \node[text=white,font=\small\bfseries] at ([yshift=-0.32cm]k\i.north) {\t};
+    \node[nohyph,text=white,text width=3.1cm,align=center] at ([yshift=-0.85cm]k\i.north) {\b};}
+  \foreach \i/\j in {0/1,1/2,2/3}{\draw[-{Stealth[length=2.5mm]},ink,line width=1.2pt] (k\i.east) -- (k\j.west);}
+\end{tikzpicture}\par
+\vspace{8pt}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{5.0cm}X@{}}
+\rowcolor{navy2}\textcolor{white}{Practice} & \textcolor{white}{\bfseries Why}\\
+Validate the model on construction & \texttt{TabularMDP} rejects bad shapes, rows that do not sum to 1, and $\gamma\notin[0,1]$\\
+Gymnasium-compatible interface & Agents and environments become interchangeable\\
+Document the Markov assumptions & Reviewers can spot missing state information\\
+Tests: returns $[2,6,8,4,2]$ & \texttt{tests/test\_rlcourse.py}; PS1 autograder\\
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Top 10 Real-World Problems Modelled as MDPs}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\t/\b/\c in {
+    0/Inventory control/{State: stock level; action: order quantity; reward: profit minus holding cost}/navy2,
+    1/Traffic signals/{State: queues; action: phase; reward: minus waiting time}/golddk,
+    2/Robot navigation/{State: pose and map; action: motion; reward: reach goal safely}/navy2,
+    3/Treatment planning/{State: patient indicators; action: dose; reward: health outcome}/golddk,
+    4/Dialogue systems/{State: conversation so far; action: reply; reward: task success}/navy2,
+    5/Battery storage/{State: charge and price; action: charge or sell; reward: revenue}/golddk,
+    6/Cloud auto-scaling/{State: load and servers; action: add or remove; reward: SLA minus cost}/navy2,
+    7/Ad bidding/{State: budget and time left; action: bid; reward: conversions}/golddk,
+    8/Machine maintenance/{State: wear level; action: run or repair; reward: output minus repairs}/navy2,
+    9/Board games/{State: position; action: move; reward: win or lose}/golddk}{
+    \pgfmathsetmacro{\cx}{mod(\i,5)*3.02}
+    \pgfmathsetmacro{\cy}{-floor(\i/5)*3.0}
+    \node[fill=white,draw=\c,line width=0.8pt,rounded corners=3pt,minimum width=2.88cm,minimum height=2.8cm] (k\i) at (\cx,\cy) {};
+    \fill[\c,rounded corners=3pt] ([yshift=-0.85cm]k\i.north west) rectangle (k\i.north east);
+    \fill[\c] ([yshift=-0.85cm]k\i.north west) rectangle ([yshift=-0.65cm]k\i.north east);
+    \node[circle,fill=white,text=\c,font=\scriptsize\bfseries,minimum size=5.5mm,inner sep=0pt] at ([xshift=0.36cm,yshift=-0.43cm]k\i.north west) {\the\numexpr\i+1\relax};
+    \node[nohyph,text=white,font=\scriptsize\bfseries,text width=2.05cm,align=left,anchor=west,inner sep=0pt] at ([xshift=0.72cm,yshift=-0.43cm]k\i.north west) {\t};
+    \node[nohyph,text width=2.62cm,align=left,anchor=north west,font=\scriptsize,inner sep=0pt] at ([xshift=0.13cm,yshift=-1.0cm]k\i.north west) {\b};}
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Careers: Who Uses Unit II Skills Every Day}
+\small
+\renewcommand{\arraystretch}{1.5}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{4.2cm}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\rowcolor{navy2}\textcolor{white}{Role} & \textcolor{white}{\bfseries How MDP modelling is used} & \textcolor{white}{\bfseries Unit II skill}\\
+RL Environment Engineer & Builds tasks, rewards and graders for AI agents & State, action, reward design\\
+Operations-Research Scientist & Inventory, routing and scheduling as MDPs & Dynamics $p(s',r\mid s,a)$\\
+Robotics Engineer & Defines robot states, actions and safety penalties & Markov state construction\\
+Autonomous-Driving Engineer & Chooses horizons and penalties for planning & Discounting, horizons\\
+Simulation Engineer & Writes environments that agents train in & \texttt{reset}/\texttt{step} API, contract tests\\
+\end{tabularx}
+\keyidea{Most RL projects succeed or fail at \textbf{problem formulation} -- the skill this unit teaches.}
+\end{frame}
+
+%% =====================================================================
+\section{Wrap-Up}
+\begin{frame}{Unit II Cheat Sheet}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Returns]
+Episodic: $G_t=R_{t+1}+R_{t+2}+\dots+R_T$\\[3pt]
+Discounted: $G_t=\sum_{k=0}^{\infty}\gamma^kR_{t+k+1}$\\[3pt]
+Recursive: $G_t=R_{t+1}+\gamma G_{t+1}$\\[3pt]
+Constant reward $c$: $G=c/(1-\gamma)$; horizon $\approx1/(1-\gamma)$
+\end{defbox}
+\begin{defbox}[Markov property]
+$\Pr\{S_{t+1},R_{t+1}\mid S_t,A_t\}=\Pr\{S_{t+1},R_{t+1}\mid \text{history}\}$
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Finite MDP]
+Dynamics: $p(s',r\mid s,a)$, \;$\sum_{s',r}p=1$\\[3pt]
+$p(s'\mid s,a)=\sum_r p(s',r\mid s,a)$\\[3pt]
+$r(s,a)=\sum_r r\sum_{s'}p(s',r\mid s,a)$\\[3pt]
+$q_\pi(s,a)=\mathbb E_\pi[G_t\mid S_t{=}s,A_t{=}a]$
+\end{defbox}
+\begin{notebox}\textbf{Code:} \texttt{rlcourse/mdp.py} (\texttt{TabularMDP}, \texttt{returns}) \;$\cdot$\; \textbf{Lab:} Exp 3, Exp 4 \;$\cdot$\; \textbf{Tests:} \texttt{tests/test\_rlcourse.py}\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Practice Questions}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Foundation and application]\small
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \btl{L1} Define the Markov property in words and as an equation.
+\item \btl{L2} Give one episodic and one continuing task and explain why.
+\item \btl{L3} $\gamma=0.9$, rewards $1,0,0,5$ then terminal. Compute $G_0,\dots,G_3$.
+\item \btl{L3} Constant reward 2 forever with $\gamma=0.8$: find $G_0$.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Analysis and evaluation]\small
+\begin{enumerate}\setlength{\itemsep}{4pt}\setcounter{enumi}{4}
+\item \btl{L4} For the recycling robot with $\alpha=0.7$, $\beta=0.5$, $r_{\text{search}}=3$, compute $r(\text{low},\text{search})$.
+\item \btl{L4} Why is a single Atari frame not a Markov state? How is it fixed?
+\item \btl{L5} Critique the reward ``$+1$ per email answered'' for a support agent.
+\item \btl{L6} Formulate hospital-bed allocation as an MDP: $\mathcal S$, $\mathcal A$, $R$, $\gamma$.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{References}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}>{\leavevmode\color{golddk}\bfseries}p{0.5cm}X@{}}
+{[1]} & R.\ S.\ Sutton and A.\ G.\ Barto, \textit{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018 -- Chapter 3.\\
+{[2]} & M.\ L.\ Puterman, \textit{Markov Decision Processes: Discrete Stochastic Dynamic Programming}, Wiley, 1994.\\
+{[3]} & R.\ Bellman, ``A Markovian decision process,'' \textit{Journal of Mathematics and Mechanics}, 6(5), 1957.\\
+{[4]} & M.\ Towers et al., \textit{Gymnasium: a standard interface for reinforcement learning environments}, Farama Foundation, 2024.\\
+{[5]} & Course materials: Unit II notes, Experiments 3--4, \texttt{rlcourse/mdp.py}, Problem Set 1.\\
+\end{tabularx}
+\end{frame}
+
+\thankyouframe
+
+\end{document}

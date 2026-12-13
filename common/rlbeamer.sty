@@ -1,0 +1,241 @@
+%% =====================================================================
+%%  rlbeamer.sty -- shared Beamer theme for the 24UADPE315 lecture decks
+%%  Times font (mathptmx), white background, saffron-white-green tricolour
+%%  (no Ashoka Chakra), Sanjivani University logo on every slide.
+%%  Used by 02_Presentations/src (Units I-V) and 22_Lecture01_RL_Foundations.
+%%  Load after \documentclass[aspectratio=169,11pt,xcolor=table,t]{beamer}
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{rlbeamer}[2026/12/13 24UADPE315 tricolour Beamer theme]
+\newcommand{\DeckLabel}{24UADPE315 $\cdot$ RL}
+\usepackage[T1]{fontenc}
+\usefonttheme{serif}
+\usepackage{mathptmx}            % Times New Roman text + maths
+\renewcommand{\familydefault}{\rmdefault}
+%% slightly larger small sizes for readability on a projector
+\renewcommand{\tiny}{\@setfontsize\tiny{7.2}{8.4}}
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize{8.6}{10.2}}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize{9.6}{11.4}}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{tabularx,booktabs,colortbl,array}
+
+%% ---------------------------------------------------------------- colours
+%% Indian tricolour palette (saffron / white / green), no Ashoka Chakra
+\definecolor{navy}{HTML}{0A5C1A}    % deep India green  (headings, dark fills)
+\definecolor{navy2}{HTML}{138808}   % India green
+\definecolor{gold}{HTML}{FF9933}    % saffron
+\definecolor{golddk}{HTML}{C25E00}  % deep saffron (text on white)
+\definecolor{goldlt}{HTML}{FFE6CC}  % light saffron tint
+\definecolor{cream}{HTML}{FFF7EE}   % very light saffron
+\definecolor{greenlt}{HTML}{E6F4E3} % light green tint
+\definecolor{ink}{HTML}{1C1C1C}
+\definecolor{slate}{HTML}{555555}
+\definecolor{red2}{HTML}{C0392B}
+\definecolor{green2}{HTML}{138808}
+\definecolor{teal2}{HTML}{2E7D6B}
+
+%% ---------------------------------------------------------------- beamer look
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=golddk}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\color{gold}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{navy}\textbullet}
+\setbeamersize{text margin left=0.45cm,text margin right=0.45cm}
+
+\newcommand{\AuthorLine}{Dr S Satyanarayana Ph.D., PDF(AI), FARSC \;$|$\; Professor \& Research Supervisor, Dept.\ of AI \& DS, Sanjivani University}
+
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[gold] (current page.north west) rectangle ([yshift=-0.12cm]current page.north east);
+    \fill[gold] ([yshift=-1.16cm]current page.north west) rectangle ([yshift=-1.21cm]current page.north east);
+    \fill[navy2] ([yshift=-1.24cm]current page.north west) rectangle ([yshift=-1.29cm]current page.north east);
+    \node[inner sep=0pt,anchor=north east] at ([xshift=-0.35cm,yshift=-0.25cm]current page.north east)
+         {\includegraphics[height=0.78cm]{sanjivani_logo.png}};
+    \fill[gold] ([yshift=0.47cm]current page.south west) rectangle ([yshift=0.51cm]current page.south east);
+    \fill[navy2] (current page.south west) rectangle ([yshift=0.42cm]current page.south east);
+    \node[anchor=west,text=white,font=\fontsize{6.3}{7}\selectfont] at ([xshift=0.45cm,yshift=0.21cm]current page.south west) {\AuthorLine};
+    \node[anchor=east,text=white,font=\fontsize{6.3}{7}\selectfont\bfseries] at ([xshift=-0.45cm,yshift=0.21cm]current page.south east)
+         {\DeckLabel \quad \insertframenumber\,/\,\inserttotalframenumber};
+  \end{tikzpicture}}
+
+\setbeamertemplate{headline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=west,text=golddk,font=\scriptsize\bfseries\itshape] at ([xshift=0.45cm,yshift=-0.37cm]current page.north west) {\csname insertsectionhead\endcsname};
+    \node[anchor=west,text=navy,font=\large\bfseries] at ([xshift=0.45cm,yshift=-0.8cm]current page.north west) {\csname insertframetitle\endcsname};
+  \end{tikzpicture}}
+\setbeamertemplate{frametitle}{\vspace*{1.02cm}}
+
+%% ---------------------------------------------------------------- tikz styles
+\tikzset{
+  box/.style={rounded corners=2.5pt,draw=navy,line width=0.7pt,fill=white,align=center,font=\scriptsize,inner sep=3pt},
+  nbox/.style={rounded corners=2.5pt,fill=navy,text=white,align=center,font=\scriptsize\bfseries,inner sep=3pt},
+  gbox/.style={rounded corners=2.5pt,fill=gold,text=navy,align=center,font=\scriptsize\bfseries,inner sep=3pt},
+  lbox/.style={rounded corners=2.5pt,fill=goldlt,draw=gold,text=navy,align=center,font=\scriptsize,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},line width=0.9pt,draw=navy},
+  garr/.style={-{Stealth[length=2mm]},line width=0.9pt,draw=golddk},
+  lbl/.style={font=\tiny,text=slate,align=center},
+  nohyph/.style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+}
+
+%% GridWorld (4x4): start (0,0), wall (1,1), pit (3,2) = -10, goal (3,3) = +10
+\newif\ifgwwords\gwwordsfalse
+\newcommand{\gwbase}{%
+  \foreach \x in {0,...,3}{\foreach \y in {0,...,3}{\draw[navy!35,fill=white] (\x,\y) rectangle ++(1,1);}}
+  \fill[slate!70] (1,1) rectangle ++(1,1);
+  \fill[green2] (3,3) rectangle ++(1,1);
+  \fill[red2] (3,2) rectangle ++(1,1);
+  \ifgwwords
+    \node[white,font=\tiny\bfseries] at (1.5,1.5) {WALL};
+    \node[white,font=\tiny\bfseries,align=center] at (3.5,3.5) {GOAL\\[-2pt]$+10$};
+    \node[white,font=\tiny\bfseries,align=center] at (3.5,2.5) {PIT\\[-2pt]$-10$};
+  \else
+    \node[white,font=\tiny\bfseries] at (1.5,1.5) {W};
+    \node[white,font=\tiny\bfseries] at (3.5,3.5) {$+10$};
+    \node[white,font=\tiny\bfseries] at (3.5,2.5) {$-10$};
+  \fi
+  \draw[navy,line width=0.9pt] (0,0) rectangle (4,4);}
+\newcommand{\robot}[2]{\node[circle,fill=gold,draw=navy,line width=0.6pt,text=navy,font=\tiny\bfseries,inner sep=0.5pt,minimum size=4.2mm] at (#1+0.5,#2+0.5) {R};}
+\newcommand{\pU}[2]{\draw[-{Stealth[length=1.3mm]},navy,line width=0.9pt] (#1+0.5,#2+0.22) -- (#1+0.5,#2+0.78);}
+\newcommand{\pR}[2]{\draw[-{Stealth[length=1.3mm]},navy,line width=0.9pt] (#1+0.22,#2+0.5) -- (#1+0.78,#2+0.5);}
+\newcommand{\pL}[2]{\draw[-{Stealth[length=1.3mm]},navy,line width=0.9pt] (#1+0.78,#2+0.5) -- (#1+0.22,#2+0.5);}
+
+%% ---------------------------------------------------------------- boxes
+\newtcolorbox{defbox}[1][Definition]{enhanced,colback=cream,colframe=gold,coltitle=navy,colbacktitle=goldlt,
+  fonttitle=\scriptsize\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
+  boxsep=1pt,fontupper=\scriptsize,halign=flush left,before skip=0pt,after skip=3pt}
+\newtcolorbox{notebox}{enhanced,colback=navy!5,colframe=navy,boxrule=0.5pt,leftrule=2.5pt,arc=1pt,
+  left=4pt,right=4pt,top=1.5pt,bottom=1.5pt,boxsep=1pt,fontupper=\scriptsize,halign=flush left,before skip=2pt,after skip=0pt}
+\newtcolorbox{panel}[2][]{enhanced,colback=white,colframe=navy,coltitle=white,colbacktitle=navy,
+  fonttitle=\scriptsize\bfseries,title={#2},arc=2.5pt,boxrule=0.7pt,left=3pt,right=3pt,top=3pt,bottom=2pt,
+  boxsep=1pt,height=5.6cm,valign=top,fontupper=\scriptsize,#1}
+\newcommand{\flowarrow}{\begin{tikzpicture}\fill[gold] (0,0.22) -- (0.2,0.22) -- (0.2,0.42) -- (0.48,0) -- (0.2,-0.42) -- (0.2,-0.22) -- (0,-0.22) -- cycle;\end{tikzpicture}}
+\newcommand{\keyidea}[1]{\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,arc=2pt,boxrule=0pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt,boxsep=1pt,fontupper=\scriptsize\color{white},before skip=4pt,after skip=0pt]\textcolor{gold}{\bfseries KEY IDEA\quad}#1\end{tcolorbox}}
+
+%% Top-10 examples table (the same 10 scenarios on every definition slide)
+\newcounter{exc}
+\newcommand{\sA}{Chess / Go}\newcommand{\sB}{Self-driving}\newcommand{\sC}{Robot arm}
+\newcommand{\sD}{Robot vacuum}\newcommand{\sE}{Stock trading}\newcommand{\sF}{LLM chatbot}
+\newcommand{\sG}{Video game}\newcommand{\sH}{YouTube recs}\newcommand{\sI}{Smart AC}\newcommand{\sJ}{Drone delivery}
+\newcommand{\numc}[1]{\tikz[baseline=-0.65ex]\node[circle,fill=gold,text=navy,font=\tiny\bfseries,inner sep=0pt,minimum size=3.3mm]{#1};}
+\newcommand{\ex}[2]{\stepcounter{exc}\numc{\theexc}&\textbf{\color{navy}#1}&#2\\}
+\newenvironment{tenex}[1][Top 10 Examples]{%
+  \setcounter{exc}{0}\scriptsize\renewcommand{\arraystretch}{1.1}%
+  \begin{tcolorbox}[enhanced,colback=white,colframe=navy,title={#1},fonttitle=\scriptsize\bfseries,coltitle=white,
+     colbacktitle=navy,boxrule=0.6pt,arc=2pt,left=1pt,right=1pt,top=1pt,bottom=1pt,boxsep=1pt,before skip=0pt]%
+  \rowcolors{1}{cream}{white}%
+  \begin{tabular}{@{\,}c@{\hspace{3pt}}>{\raggedright\arraybackslash}p{2.12cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-3.03cm\relax}@{}}}
+ {\end{tabular}\end{tcolorbox}}
+
+%% Full-bleed part divider
+\newcommand{\tricolourframe}{%
+  \fill[gold] (current page.north west) rectangle ([yshift=-0.42cm]current page.north east);
+  \fill[navy2] (current page.south west) rectangle ([yshift=0.42cm]current page.south east);}
+\newcommand{\partslide}[3]{%
+  \section{#2}
+  {\setbeamertemplate{background}{%
+    \begin{tikzpicture}[remember picture,overlay]
+      \tricolourframe
+      \node[inner sep=0pt,anchor=north east] at ([xshift=-0.5cm,yshift=-0.75cm]current page.north east)
+           {\includegraphics[height=1.0cm]{sanjivani_logo.png}};
+      \node[circle,fill=gold,minimum size=3.1cm] (n) at ([xshift=2.9cm,yshift=-0.1cm]current page.west) {};
+      \node[circle,draw=navy2,line width=3pt,minimum size=3.45cm] at (n) {};
+      \node[text=white,font=\fontsize{48}{48}\selectfont\bfseries] at (n) {#1};
+      \node[nohyph,anchor=south west,text=navy,font=\fontsize{24}{28}\selectfont\bfseries,text width=10.2cm,align=left]
+           at ([xshift=5.3cm,yshift=0.1cm]current page.west) {#2};
+      \draw[gold,line width=2.5pt] ([xshift=5.35cm,yshift=-0.05cm]current page.west) -- ++(3.2,0);
+      \draw[navy2,line width=2.5pt] ([xshift=8.55cm,yshift=-0.05cm]current page.west) -- ++(3.2,0);
+      \node[anchor=north west,text=ink,font=\large\itshape,text width=10.2cm,align=left]
+           at ([xshift=5.3cm,yshift=-0.25cm]current page.west) {#3};
+      \node[anchor=west,text=white,font=\fontsize{6.3}{7}\selectfont] at ([xshift=0.45cm,yshift=0.21cm]current page.south west) {\AuthorLine};
+    \end{tikzpicture}}
+  \begin{frame}[plain]\end{frame}}}
+
+
+%% ---------------------------------------------------------------- helpers
+\newcommand{\Rs}{Rs.\,}
+\newcommand{\src}[1]{\par\vspace{2pt}{\tiny\color{slate}\textit{Source:} #1\par}}
+%% Pseudocode box
+\newtcolorbox{algbox}[1]{enhanced,colback=white,colframe=navy2,coltitle=white,colbacktitle=navy2,
+  fonttitle=\scriptsize\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
+  boxsep=1pt,fontupper=\scriptsize,before skip=0pt,after skip=3pt}
+\newcommand{\kw}[1]{\textbf{\color{navy}#1}}
+%% Worked-example box (saffron)
+\newtcolorbox{workbox}[1][Worked example]{enhanced,colback=white,colframe=golddk,coltitle=white,colbacktitle=golddk,
+  fonttitle=\scriptsize\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
+  boxsep=1pt,fontupper=\scriptsize,halign=flush left,before skip=0pt,after skip=3pt}
+%% BTL tag
+\newcommand{\btl}[1]{\tikz[baseline=-0.6ex]\node[rounded corners=1.5pt,fill=navy2,text=white,font=\tiny\bfseries,inner sep=1.5pt]{#1};}
+
+%% ---------------------------------------------------------------- frame macros
+%% \termframe{frame title}{definition title}{definition}{diagram}{note}{table title}{ten \ex rows}
+\newcommand{\termframe}[7]{%
+\begin{frame}{#1}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[#2]#3\end{defbox}
+{\centering #4\par}
+\begin{notebox}#5\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[#6]#7\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}}
+%% \ipoframe{title}{input title}{input}{process title}{process}{output title}{output}{key idea}
+\newcommand{\ipoframe}[8]{%
+\begin{frame}{#1}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.315\textwidth}\begin{panel}{\textcolor{gold}{INPUT} \; #2}#3\end{panel}\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}\begin{panel}{\textcolor{gold}{PROCESS} \; #4}#5\end{panel}\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}\begin{panel}{\textcolor{gold}{OUTPUT} \; #6}#7\end{panel}\end{column}
+\end{columns}
+\keyidea{#8}
+\end{frame}}
+%% Title slide for a unit deck: \unittitleframe{kicker}{title (\\ allowed)}{subtitle}
+\newcommand{\unittitleframe}[3]{%
+{\setbeamertemplate{background}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \tricolourframe
+  \fill[gold] ([xshift=0.75cm,yshift=-1.0cm]current page.north west) rectangle ([xshift=0.87cm,yshift=-6.0cm]current page.north west);
+  \fill[navy2] ([xshift=0.87cm,yshift=-1.0cm]current page.north west) rectangle ([xshift=0.99cm,yshift=-6.0cm]current page.north west);
+  \node[anchor=north west,text=golddk,font=\small\bfseries] at ([xshift=1.3cm,yshift=-0.95cm]current page.north west) {#1};
+  \node[nohyph,anchor=north west,align=left,text width=8.6cm]
+       at ([xshift=1.22cm,yshift=-1.45cm]current page.north west)
+       {{\color{navy}\fontsize{28}{31}\selectfont\bfseries #2\par}\vspace{10pt}{\color{ink}\large\itshape #3\par}};
+  \node[anchor=south west,text=slate,font=\small] at ([xshift=1.3cm,yshift=0.75cm]current page.south west)
+       {24UADPE315 Reinforcement Learning \;$\cdot$\; Department of AI \& DS \;$\cdot$\; 2026--27};
+  \node[anchor=north] at ([xshift=-3.0cm,yshift=-0.95cm]current page.north east) {\includegraphics[width=5.0cm]{sanjivani_logo.png}};
+  \draw[gold,line width=0.8pt] ([xshift=-5.6cm,yshift=-2.55cm]current page.north east) -- ++(5.2,0);
+  \node[anchor=north,text width=5.6cm,align=center,font=\normalsize] at ([xshift=-3.0cm,yshift=-2.85cm]current page.north east)
+       {\textcolor{slate}{\small\itshape Presented by}\\[4pt]
+        {\color{navy}\bfseries\LARGE Dr S Satyanarayana}\\[3pt]
+        {\color{golddk}\bfseries\normalsize Ph.D., PDF(AI), FARSC}\\[6pt]
+        {\color{ink}Professor \& Research Supervisor}\\
+        {\color{ink}Department of AI \& DS}\\
+        {\color{ink}Sanjivani University, Kopargaon}};
+\end{tikzpicture}
+\end{frame}}}
+%% Closing slide
+\newcommand{\thankyouframe}{%
+{\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \tricolourframe
+    \node[inner sep=0pt] at ([yshift=2.35cm]current page.center) {\includegraphics[width=5.2cm]{sanjivani_logo.png}};
+    \node[text=navy,font=\fontsize{34}{36}\selectfont\bfseries] at ([yshift=0.55cm]current page.center) {Thank You};
+    \draw[gold,line width=2.5pt] ([xshift=-2.4cm,yshift=-0.05cm]current page.center) -- ++(2.4,0);
+    \draw[navy2,line width=2.5pt] ([yshift=-0.05cm]current page.center) -- ++(2.4,0);
+    \node[text=golddk,font=\large\itshape] at ([yshift=-0.55cm]current page.center) {Questions \& Discussion};
+    \node[text=ink,font=\normalsize,align=center] at ([yshift=1.45cm]current page.south) {%
+      \textbf{Dr S Satyanarayana} Ph.D., PDF(AI), FARSC\\ Professor \& Research Supervisor, Department of AI \& DS, Sanjivani University\\[2pt]
+      \textcolor{navy2}{ssatyanarayanaset@sanjivani.edu.in}};
+  \end{tikzpicture}}
+\begin{frame}[plain]\end{frame}}}
+\endinput

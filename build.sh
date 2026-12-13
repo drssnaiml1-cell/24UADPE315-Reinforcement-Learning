@@ -64,9 +64,16 @@ echo "[5/6] Syllabus (00) DOCX + PDF"
 node tools/build_syllabus.js
 (cd 00_Syllabus && soffice --headless --convert-to pdf 24UADPE315_Syllabus.docx >/dev/null)
 
-echo "[6/6] Presentations (02, 15, 16, 17, 19) PPTX + PDF"
+echo "[6a] Unit decks (02) — LaTeX Beamer, Times, tricolour theme (common/rlbeamer.sty)"
+for u in 1 2 3 4 5; do
+  (cd 02_Presentations/src && latexmk -pdf -interaction=nonstopmode -halt-on-error 24UADPE315_PPT_Unit$u.tex >/dev/null && latexmk -c >/dev/null 2>&1; rm -f *.nav *.snm *.vrb)
+  mv -f 02_Presentations/src/24UADPE315_PPT_Unit$u.pdf 02_Presentations/
+  echo "  ok  02_Presentations/24UADPE315_PPT_Unit$u.pdf"
+done
+
+echo "[6b] Presentations (15, 16, 17, 19) PPTX + PDF"
 node tools/build_ppts.js
-for d in 02_Presentations 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path 19_Bridge_Unit_VI_TD_Learning; do
+for d in 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path 19_Bridge_Unit_VI_TD_Learning; do
   (cd "$d" && for f in *.pptx; do zip -dq "$f" '*/' 2>/dev/null || true; soffice --headless --convert-to pdf "$f" >/dev/null; done)
 done
 

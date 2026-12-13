@@ -19,7 +19,7 @@
 All GridWorld numbers (state values, Q-values, optimal policy, return 1.81 from the start) are computed by value iteration with γ = 0.9, so they can be reproduced in the lab.
 
 ## Design
-Times font (`mathptmx`), white background with a saffron–white–green tricolour theme (no Ashoka Chakra), Sanjivani University logo on every slide, 16:9.
+Times font (`mathptmx`), white background with a saffron–white–green tricolour theme (no Ashoka Chakra), Sanjivani University logo on every slide, 16:9. The theme lives in `common/rlbeamer.sty` and is shared with the five unit decks in `02_Presentations`.
 
 ## Build
 From the repository root, `./build.sh` rebuilds it (step **[4c]**). To build only this deck:

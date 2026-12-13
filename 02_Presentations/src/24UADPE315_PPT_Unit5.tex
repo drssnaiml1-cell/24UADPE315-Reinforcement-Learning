@@ -1,0 +1,604 @@
+%% =====================================================================
+%%  24UADPE315 Reinforcement Learning -- Unit V: Monte Carlo Methods
+%%  Dr S Satyanarayana Ph.D., PDF(AI), FARSC
+%%  Professor & Research Supervisor, Department of AI & DS, Sanjivani University
+%%  Build: cd 02_Presentations/src && TEXINPUTS=.:../../common//: latexmk -pdf 24UADPE315_PPT_Unit5.tex
+%% =====================================================================
+\documentclass[aspectratio=169,11pt,xcolor=table,t]{beamer}
+\usepackage{rlbeamer}
+\renewcommand{\DeckLabel}{RL $\cdot$ Unit V}
+\graphicspath{{../../06_Notebooks/figures/}}
+\title{24UADPE315 Unit V: Monte Carlo Methods}
+\author{Dr S Satyanarayana}
+
+\begin{document}
+
+\unittitleframe{Unit V \;$\cdot$\; 09 Hours \;$\cdot$\; COPE315.5}{Monte Carlo Methods}{Learning from complete episodes: MC prediction and control, exploring starts, $\varepsilon$-soft policies, importance sampling and applications of RL}
+
+\section{Unit Roadmap}
+\begin{frame}{Unit V Roadmap}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\num/\head/\body/\c in {
+    0/01/MC Prediction/{First-visit and every-visit MC; Blackjack; estimating action values}/navy2,
+    1/02/MC Control/{GPI with sampled returns; Monte Carlo with exploring starts}/golddk,
+    2/03/Without Exploring Starts/{On-policy control with $\varepsilon$-soft policies}/navy2,
+    3/04/Off-policy Learning/{Importance sampling, incremental updates, off-policy control, truncated returns}/golddk,
+    4/05/Applications/{Off-policy evaluation case, launch gate, RL applications, careers}/navy2}{
+    \node[fill=\c,rounded corners=3pt,minimum width=2.82cm,minimum height=4.5cm] (c\i) at (\i*3.02,0) {};
+    \node[circle,fill=white,text=\c,font=\large\bfseries,minimum size=0.95cm] at ([yshift=-0.72cm]c\i.north) {\num};
+    \node[nohyph,text=white,font=\small\bfseries,text width=2.6cm,align=center] at ([yshift=-1.7cm]c\i.north) {\head};
+    \draw[white,line width=1pt] ([xshift=-0.5cm,yshift=-2.2cm]c\i.north) -- ([xshift=0.5cm,yshift=-2.2cm]c\i.north);
+    \node[nohyph,text=white,text width=2.6cm,align=center,anchor=north,font=\scriptsize] at ([yshift=-2.35cm]c\i.north) {\body};}
+\end{tikzpicture}
+\keyidea{DP needs the model $p(s',r\mid s,a)$. Monte Carlo needs only \textbf{experience}: play episodes, average the returns.}
+\end{frame}
+
+\begin{frame}{Learning Outcomes and Where This Unit Fits}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{defbox}[COPE315.5 -- after this unit you can]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \btl{L1} Define Monte Carlo prediction, first-visit and every-visit.
+\item \btl{L2} Explain why exploration is needed for MC control (ES, $\varepsilon$-soft).
+\item \btl{L3} Compute MC value estimates from given episodes by hand.
+\item \btl{L3} Compute importance-sampling ratios and OIS / WIS estimates.
+\item \btl{L4} Compare DP and MC; ordinary and weighted importance sampling.
+\item \btl{L5} Evaluate a new policy from logged data before launch.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.45\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize,node distance=0.32cm]
+  \node[lbox,text width=4.6cm] (p) {\textbf{Unit IV}\\DP: planning with a known model};
+  \node[nbox,text width=4.6cm,below=of p] (u) {\textbf{Unit V (this unit)}\\Monte Carlo: learning from episodes};
+  \node[box,text width=4.6cm,below=of u] (n) {\textbf{Bridge Unit VI}\\TD learning: bootstrapping from samples};
+  \draw[arr] (p)--(u); \draw[arr] (u)--(n);
+\end{tikzpicture}\par
+\vspace{3pt}
+\begin{notebox}\textbf{Lab:} Exp 9 (MC prediction, ES, Blackjack), Exp 10 (off-policy MC, importance sampling) \;$\cdot$\; \textbf{Assessment:} Assignment 5, PS3, Quiz 5\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{01}{Monte Carlo Prediction}{Estimate $v_\pi(s)$ by averaging the returns that actually followed visits to $s$.}
+
+\termframe{Term 1 \;$\cdot$\; Monte Carlo Methods}{Definition -- Monte Carlo (MC) method}
+{Learn value functions and policies from \textbf{complete sample episodes} of experience, with \textbf{no model} of the environment. The value of a state is estimated by the \textbf{average of the returns} observed after visiting it:
+\[ V(s)\approx\frac{1}{N(s)}\sum_{i=1}^{N(s)}G^{(i)}(s)\;\xrightarrow{N\rightarrow\infty}\;v_\pi(s) \]
+Updates happen only at the \textbf{end of each episode}.}
+{\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\x in {0/0,1/1.0,2/2.0,3/3.0}{\node[circle,fill=navy2,text=white,minimum size=5mm,inner sep=0pt] (e\i) at (\x,0) {$s_\i$};}
+  \node[rectangle,fill=golddk,text=white,minimum size=5mm] (eT) at (4.1,0) {T};
+  \foreach \a/\b in {e0/e1,e1/e2,e2/e3,e3/eT}{\draw[arr,line width=0.6pt] (\a)--(\b);}
+  \draw[garr,line width=1pt] (4.1,-0.4) -- (0,-0.4); \node[lbl] at (2.05,-0.65) {at the end: compute $G_t$ backwards and average};
+\end{tikzpicture}}
+{\textbf{DP} needs $p$ and bootstraps; \textbf{MC} needs only samples and does \textbf{not} bootstrap.}
+{Top 10 Examples: Learning by Playing Whole Episodes}
+{\ex{\sA}{Play full games; average the outcomes}
+\ex{\sB}{Drive full routes in simulation; score each}
+\ex{\sC}{Complete grasp attempts; record success}
+\ex{\sD}{Full cleaning runs; measure area cleaned}
+\ex{\sE}{Back-test whole trading days}
+\ex{\sF}{Generate full replies; score each one}
+\ex{\sG}{Play whole levels; average the scores}
+\ex{\sH}{Follow whole user sessions; total engagement}
+\ex{\sI}{Simulate whole days of climate control}
+\ex{\sJ}{Fly complete delivery missions}}
+
+\termframe{Term 2 \;$\cdot$\; First-visit and Every-visit MC}{Definition -- visits}
+{Each occurrence of $s$ in an episode is a \textbf{visit}. \textbf{First-visit MC} averages the returns following only the \emph{first} visit to $s$ in each episode. \textbf{Every-visit MC} averages the returns after \emph{all} visits. Both converge to $v_\pi(s)$; first-visit gives independent samples and is easier to analyse.}
+{\begin{tikzpicture}[font=\tiny]
+  \foreach \l/\x/\c in {A/0/navy2,A/0.85/navy2,B/1.7/gold,A/2.55/navy2,B/3.4/gold}{\node[circle,fill=\c,text=white,minimum size=5mm,inner sep=0pt] at (\x,0) {\l};}
+  \draw[golddk,line width=1pt] (-0.3,-0.35) rectangle (0.3,0.35); \node[text=golddk] at (0,-0.55) {first A};
+  \draw[golddk,line width=1pt] (1.4,-0.35) rectangle (2.0,0.35); \node[text=golddk] at (1.7,-0.55) {first B};
+  \node[lbl] at (1.7,0.55) {episode 1: A, A, B, A, B};
+\end{tikzpicture}}
+{First-visit for A uses one return per episode; every-visit uses three from this episode.}
+{Top 10 Examples: What Counts as a ``Visit''}
+{\ex{\sA}{Reaching the same position twice in a game}
+\ex{\sB}{Passing the same junction twice on a trip}
+\ex{\sC}{Returning to the same arm pose}
+\ex{\sD}{Re-entering the same room}
+\ex{\sE}{Same market condition on two days}
+\ex{\sF}{Same partial-reply pattern repeated}
+\ex{\sG}{Re-entering the same area of a level}
+\ex{\sH}{Same user context in two sessions}
+\ex{\sI}{Same temperature-hour pair twice a day}
+\ex{\sJ}{Flying over the same waypoint again}}
+
+\begin{frame}{Algorithm: First-visit MC Prediction}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{algbox}{First-visit MC prediction, for estimating $V\approx v_\pi$}
+\kw{Input:} a policy $\pi$ to be evaluated\\
+\kw{Initialise:} $V(s)$ arbitrary; $\textit{Returns}(s)\leftarrow$ empty list, for all $s$\\[2pt]
+\kw{Loop} for each episode:\\
+\quad Generate an episode following $\pi$: $S_0,A_0,R_1,\dots,S_{T-1},A_{T-1},R_T$\\
+\quad $G\leftarrow0$\\
+\quad \kw{Loop} for $t=T-1,T-2,\dots,0$:\\
+\qquad $G\leftarrow\gamma G+R_{t+1}$\\
+\qquad \kw{Unless} $S_t$ appears in $S_0,\dots,S_{t-1}$:\\
+\qquad\quad Append $G$ to $\textit{Returns}(S_t)$\\
+\qquad\quad $V(S_t)\leftarrow\text{average}(\textit{Returns}(S_t))$
+\end{algbox}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{defbox}[Why MC is attractive]
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Works with \textbf{no model} -- only a simulator or real experience.
+\item The estimate for each state is \textbf{independent} of the others (no bootstrapping).
+\item Cost per state does not depend on $|\mathcal S|$: you can evaluate only the states you care about.
+\item Less harmed by violations of the Markov property.
+\end{itemize}
+\end{defbox}
+\begin{notebox}\textbf{Drawback:} needs episodes that end, and learns only after each episode finishes.\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{First-visit vs Every-visit by Hand: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Two Episodes ($\gamma=1$)}
+{\textbf{Episode 1:}\\
+{\tiny $A\xrightarrow{+3}A\xrightarrow{+2}B\xrightarrow{-4}A\xrightarrow{+4}B\xrightarrow{-3}$ T}\\[4pt]
+\textbf{Episode 2:}\\
+{\tiny $B\xrightarrow{-2}A\xrightarrow{+3}B\xrightarrow{-3}$ T}\\[6pt]
+{\tiny Goal: estimate $V(A)$ and $V(B)$ for the policy that produced these episodes.}}
+{Returns, Then Average}
+{{\tiny\textbf{Episode 1} returns (states A, A, B, A, B):\\ $G_0=2,\;G_1=-1,\;G_2=-3,\;G_3=1,\;G_4=-3$\\[3pt]
+\textbf{Episode 2} returns (states B, A, B):\\ $G_0=-2,\;G_1=0,\;G_2=-3$\\[4pt]
+\textbf{First-visit:} first A in each episode: $2,\;0$; first B: $-3,\;-2$\\[3pt]
+\textbf{Every-visit:} all A: $2,-1,1,0$; all B: $-3,-3,-2,-3$}}
+{Value Estimates}
+{{\tiny\renewcommand{\arraystretch}{1.3}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}lcc@{}}
+\rowcolor{navy!12}\textbf{Method} & \textbf{$V(A)$} & \textbf{$V(B)$}\\
+First-visit & $\tfrac{2+0}{2}=\mathbf{1}$ & $\tfrac{-3-2}{2}=\mathbf{-2.5}$\\
+Every-visit & $\tfrac{2-1+1+0}{4}=\mathbf{0.5}$ & $\tfrac{-11}{4}=\mathbf{-2.75}$\\
+\end{tabular}}\\[5pt]
+{\tiny Different estimates from the same data; both converge to $v_\pi$ with more episodes. Tested: first-visit $V(A)=1$ (\texttt{rlcourse.mc}).}}
+{MC turns raw episodes into \textbf{value estimates} by simple averaging -- no model, no equations to solve.}
+
+\ipoframe{Blackjack with MC Prediction: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Simulated Games}
+{\textbf{State} (200 in all):\\
+{\tiny $\bullet$ player's sum 12--21\\ $\bullet$ dealer's showing card A--10\\ $\bullet$ usable ace? yes / no}\\[3pt]
+\textbf{Policy:} stick only on 20 or 21\\[3pt]
+\textbf{Reward:} $+1$ win, 0 draw, $-1$ loss, at the end; $\gamma=1$\\[3pt]
+{\tiny DP would need $p(s',r\mid s,a)$ -- tedious to derive for card games. Sampling a game is trivial.}}
+{Play, Then Average}
+{\begin{enumerate}\setlength{\itemsep}{2pt}
+\item deal a random game
+\item follow the policy until the game ends
+\item record the final reward $G$ for every state visited
+\item average per state
+\item repeat: 10{,}000 and then 500{,}000 games
+\end{enumerate}
+{\tiny\color{slate}Every state visited in a hand gets the same return (rewards only at the end, $\gamma=1$).}}
+{Value Surfaces}
+{\par\centering
+\includegraphics[height=2.9cm]{exp09_mc_prediction.png}\par
+\raggedright
+{\tiny Exp 9: noisy after 10{,}000 games, smooth after 500{,}000. Usable-ace states are rarer, so noisier. Values are high only for sums 20--21: this policy loses elsewhere.}}
+{MC needs only a \textbf{simulator}: here, a deck of cards and the rules of the game.}
+
+%% =====================================================================
+\partslide{02}{Monte Carlo Control}{Generalised policy iteration -- with sampled returns instead of a model.}
+
+\begin{frame}{Estimating Action Values and the Exploration Problem}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[Why $q$, not $v$?]
+Without a model, $v_\pi$ is not enough to choose actions -- we cannot do the one-step look-ahead $\sum p[r+\gamma v(s')]$. So MC control estimates \textbf{action values}
+\[ q_\pi(s,a)=\mathbb E_\pi[G_t\mid S_t=s,A_t=a] \]
+by averaging returns after visits to the \textbf{pair} $(s,a)$, and improves with $\pi(s)=\arg\max_a Q(s,a)$.
+\end{defbox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{workbox}[The problem: maintaining exploration]
+If $\pi$ is deterministic, many pairs $(s,a)$ are \textbf{never visited}, so their $Q$ is never estimated and the agent can never discover they are better.\\[4pt]
+\textbf{Two fixes:}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \textbf{Exploring starts:} start episodes from random $(s,a)$ pairs.
+\item \textbf{Soft policies:} every action keeps a probability $\ge\varepsilon/|\mathcal A|$.
+\end{enumerate}
+\end{workbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[nbox,minimum width=1.6cm] (e) at (0,0) {evaluate $Q\approx q_\pi$};
+  \node[gbox,minimum width=1.6cm] (i) at (3.2,0) {$\pi\leftarrow$ greedy$(Q)$};
+  \draw[arr] (e.north east) to[bend left=25] node[above]{sampled episodes} (i.north west);
+  \draw[arr] (i.south west) to[bend left=25] (e.south east);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+\termframe{Term 3 \;$\cdot$\; Exploring Starts (ES)}{Definition -- exploring starts}
+{Every episode begins in a \textbf{randomly chosen state--action pair}, with every pair having a non-zero chance of being chosen. After that the current (greedy) policy is followed. This guarantees every $(s,a)$ is visited infinitely often, so every $Q(s,a)$ converges.}
+{\begin{tikzpicture}[font=\tiny]
+  \node[box,fill=gold!25,text width=1.6cm] (r) {random start $(S_0,A_0)$};
+  \node[nbox,right=0.35cm of r,text width=1.5cm] (f) {then follow greedy $\pi$};
+  \node[box,right=0.35cm of f,text width=1.2cm] (u) {update $Q$, $\pi$};
+  \draw[arr] (r)--(f); \draw[arr] (f)--(u);
+\end{tikzpicture}}
+{\textbf{Limitation:} rarely possible in the real world -- you cannot start a real car in a random crash-prone state.}
+{Top 10 Examples: Starting From Anywhere}
+{\ex{\sA}{Start self-play from random middle-game positions}
+\ex{\sB}{Simulator starts: random speed, lane, traffic}
+\ex{\sC}{Random initial arm pose and object position}
+\ex{\sD}{Drop the robot in a random room}
+\ex{\sE}{Back-test from random dates and positions}
+\ex{\sF}{Continue from random partial replies}
+\ex{\sG}{Start at random checkpoints in a level}
+\ex{\sH}{Simulated users with random histories}
+\ex{\sI}{Random starting temperatures in simulation}
+\ex{\sJ}{Random launch points and wind in simulation}}
+
+\ipoframe{Monte Carlo ES on Blackjack: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Episodes With Random Starts}
+{\textbf{Same Blackjack} game and rewards.\\[3pt]
+\textbf{Start:} a random state (sum, dealer card, ace) \emph{and} a random first action (hit or stick).\\[3pt]
+\textbf{Initial policy:} stick on 20 or 21.\\[3pt]
+\textbf{Episodes:} 1{,}000{,}000.\\[3pt]
+{\tiny Every (state, action) pair can occur at the start, so all of them get estimated.}}
+{Evaluate + Improve Each Episode}
+{\begin{enumerate}\setlength{\itemsep}{2pt}
+\item choose random $(S_0,A_0)$; play out with $\pi$
+\item $G\leftarrow\gamma G+R_{t+1}$ backwards
+\item first visit of $(S_t,A_t)$: append $G$ to its returns
+\item $Q(S_t,A_t)\leftarrow$ average of its returns
+\item $\pi(S_t)\leftarrow\arg\max_a Q(S_t,a)$
+\end{enumerate}
+{\tiny\color{slate}Evaluation and improvement alternate episode by episode -- GPI.}}
+{Optimal Strategy}
+{\par\centering
+\includegraphics[height=2.9cm]{exp09_mc_es.png}\par
+\raggedright
+{\tiny Exp 9: learned policy (H/S) and $v_*$. Usable ace: hit up to 17, stick from 19. No usable ace: stick on 13--16 when the dealer shows 2--6.}}
+{From pure play, MC ES rediscovers the basic strategy of \textbf{Blackjack} -- no rules of probability were given to it.}
+
+%% =====================================================================
+\partslide{03}{Control without Exploring Starts}{Keep exploring all the time with an $\varepsilon$-soft policy.}
+
+\termframe{Term 4 \;$\cdot$\; $\varepsilon$-soft Policies and On-policy Control}{Definition -- $\varepsilon$-soft / $\varepsilon$-greedy}
+{A policy is \textbf{$\varepsilon$-soft} if $\pi(a\mid s)\ge\varepsilon/|\mathcal A(s)|$ for every action. The \textbf{$\varepsilon$-greedy} policy is the best $\varepsilon$-soft policy:
+\[ \pi(a\mid s)=\begin{cases}1-\varepsilon+\varepsilon/|\mathcal A(s)| & a=\arg\max Q(s,\cdot)\\ \varepsilon/|\mathcal A(s)| & \text{otherwise}\end{cases} \]
+\textbf{On-policy} control improves the very policy that generates the data; it converges to the best $\varepsilon$-soft policy.}
+{\begin{tikzpicture}[font=\tiny]
+  \draw[slate!60] (0,0) -- (4.4,0);
+  \foreach \x/\h/\l in {0.3/0.775/best,1.4/0.075/a2,2.5/0.075/a3,3.6/0.075/a4}{\fill[navy2] (\x,0) rectangle (\x+0.65,\h*1.1); \node[above] at (\x+0.32,\h*1.1) {\h}; \node[below] at (\x+0.32,0) {\l};}
+\end{tikzpicture}}
+{$\varepsilon=0.3$, four actions: best action $0.7+0.075=0.775$; others $0.075$ each.}
+{Top 10 Examples: Always Leaving Room to Explore}
+{\ex{\sA}{Occasionally try a non-book move}
+\ex{\sB}{(Simulation only) sometimes try another lane}
+\ex{\sC}{Small random changes to grasp angle}
+\ex{\sD}{Sometimes a random turn to find new dirt}
+\ex{\sE}{Small paper-trading budget for new ideas}
+\ex{\sF}{Sampling temperature $>0$ when generating}
+\ex{\sG}{Random button press with probability $\varepsilon$}
+\ex{\sH}{A few slots reserved for new content}
+\ex{\sI}{Occasional trial of a different setpoint}
+\ex{\sJ}{Occasional alternative waypoint in simulation}}
+
+\ipoframe{On-policy MC Control: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Slippery FrozenLake 4$\times$4}
+{\textbf{Environment:} icy 4$\times$4 grid; moves slip sideways with probability $\tfrac23$; reward 1 only at the goal; holes end the episode.\\[3pt]
+\textbf{Agent:} no model -- only episodes.\\[3pt]
+\textbf{Settings:} $\varepsilon=0.3$, first-visit returns, 40{,}000 episodes.\\[3pt]
+{\tiny Benchmark: DP with the true model reaches the goal with probability 0.824.}}
+{$\varepsilon$-greedy GPI}
+{\begin{enumerate}\setlength{\itemsep}{2pt}
+\item generate an episode with the current $\varepsilon$-greedy $\pi$
+\item compute returns backwards
+\item first-visit update of $Q(S_t,A_t)$ by averaging
+\item make $\pi$ $\varepsilon$-greedy w.r.t.\ $Q$ in every visited state
+\item every 2{,}000 episodes, test the greedy policy
+\end{enumerate}}
+{Learning Curve}
+{\par\centering
+\includegraphics[width=\linewidth]{exp10_mc_control.png}\par
+\raggedright
+{\tiny Exp 10: the greedy policy from on-policy MC reaches the goal $\approx$52\% of the time, versus the DP optimum of 82.4\%. Off-policy MC with weighted IS learns more slowly ($\approx$20\%). Model-free learning costs data.}}
+{Honest result: \textbf{MC control works without a model}, but needs many episodes and still falls short of DP on this task.}
+
+%% =====================================================================
+\partslide{04}{Off-policy Learning and Importance Sampling}{Learn about one policy from data generated by another.}
+
+\termframe{Term 5 \;$\cdot$\; Importance Sampling: Target vs Behaviour Policy}{Definition -- off-policy and importance sampling}
+{\textbf{Target policy} $\pi$: the one we want to evaluate or improve. \textbf{Behaviour policy} $b$: the one that generated the data. Requires \textbf{coverage}: $\pi(a\mid s)>0\Rightarrow b(a\mid s)>0$. Re-weight each return by the \textbf{importance-sampling ratio}
+\[ \rho_{t:T-1}=\prod_{k=t}^{T-1}\frac{\pi(A_k\mid S_k)}{b(A_k\mid S_k)} \]}
+{\begin{tikzpicture}[font=\tiny]
+  \node[box,text width=1.4cm] (b) {data from $b$ (logged)};
+  \node[nbox,right=0.35cm of b,text width=1.3cm] (w) {weight by $\rho$};
+  \node[gbox,right=0.35cm of w,text width=1.4cm] (v) {estimate $v_\pi$};
+  \draw[arr] (b)--(w); \draw[arr] (w)--(v);
+\end{tikzpicture}}
+{The model is \textbf{not} needed: the ratio uses only the two policies' probabilities.}
+{Top 10 Examples: Learn From Someone Else's Data}
+{\ex{\sA}{Learn from recorded grandmaster games}
+\ex{\sB}{Evaluate a new driver from human driving logs}
+\ex{\sC}{Learn from teleoperated demonstrations}
+\ex{\sD}{Evaluate a new route plan from old runs}
+\ex{\sE}{Score a new strategy on past order logs}
+\ex{\sF}{Judge a new model from old chat logs}
+\ex{\sG}{Learn from replays of earlier agents}
+\ex{\sH}{Evaluate a new ranker from click logs}
+\ex{\sI}{Test new thermostat rules on past data}
+\ex{\sJ}{Evaluate a new planner from flight records}}
+
+\begin{frame}{Ordinary vs Weighted Importance Sampling}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[Two estimators]
+Let $\mathcal T(s)$ be the visits to $s$ and $G_t$ the returns.\\[3pt]
+\textbf{Ordinary IS:} $V(s)=\dfrac{\sum_{t\in\mathcal T(s)}\rho_{t:T-1}G_t}{|\mathcal T(s)|}$ \;-- unbiased, but variance can be huge (even infinite).\\[5pt]
+\textbf{Weighted IS:} $V(s)=\dfrac{\sum_{t\in\mathcal T(s)}\rho_{t:T-1}G_t}{\sum_{t\in\mathcal T(s)}\rho_{t:T-1}}$ \;-- biased (bias $\rightarrow0$), far lower variance; preferred in practice.
+\end{defbox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\par\centering
+\includegraphics[width=\linewidth]{exp10_importance_sampling.png}\\
+{\tiny\color{slate}Exp 10: mean squared error over 100 runs -- weighted IS is far more stable in the early episodes.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{Importance Sampling by Hand: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Two Logged Episodes}
+{\textbf{Behaviour} $b$: uniform over 2 actions ($b=0.5$).\\
+\textbf{Target} $\pi$: deterministic.\\[4pt]
+{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{1.6cm}c@{}}
+\rowcolor{navy!12}\textbf{Episode} & \textbf{3 actions} & \textbf{$G$}\\
+1 & all agree with $\pi$ & 1\\
+2 & 2nd disagrees & 0\\
+\end{tabular}}\\[4pt]
+{\tiny Question: what would $\pi$ earn?}}
+{Ratios, Then Two Averages}
+{{\tiny\textbf{Episode 1:} $\rho=\dfrac{1}{0.5}\cdot\dfrac{1}{0.5}\cdot\dfrac{1}{0.5}=\mathbf{8}$\\[3pt]
+\textbf{Episode 2:} one factor is $\dfrac{0}{0.5}$, so $\rho=\mathbf{0}$\\[5pt]
+\textbf{Ordinary IS:}\\ $\dfrac{8\cdot1+0\cdot0}{2}=4$\\[4pt]
+\textbf{Weighted IS:}\\ $\dfrac{8\cdot1+0\cdot0}{8+0}=1$}}
+{Estimates of $v_\pi$}
+{{\tiny\renewcommand{\arraystretch}{1.3}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}lc@{}}
+\rowcolor{navy!12}\textbf{Estimator} & \textbf{$V$}\\
+Ordinary IS & \textbf{4} (impossible: returns are $\le1$)\\
+Weighted IS & \textbf{1}\\
+\end{tabular}}\\[5pt]
+{\tiny After episode 1 alone: OIS $=8$, WIS $=1$. Episodes that disagree with $\pi$ get weight 0.\\[3pt]
+Tested in \texttt{tests/test\_rlcourse.py}: $\rho=8$, OIS 4, WIS 1.}}
+{Ordinary IS can give \textbf{absurd} values from little data; weighted IS stays within the range of real returns.}
+
+\begin{frame}{Incremental Implementation and Off-policy MC Control}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{defbox}[Incremental weighted IS]
+For returns $G_1,G_2,\dots$ with weights $W_1,W_2,\dots$ keep a cumulative weight $C$:
+\[ C_n\leftarrow C_{n-1}+W_n \]
+\[ V_{n+1}\leftarrow V_n+\frac{W_n}{C_n}\,\big[G_n-V_n\big] \]
+Same \emph{New = Old + StepSize [Target -- Old]} form as Unit I, with step size $W_n/C_n$.
+\end{defbox}
+\begin{notebox}\texttt{rlcourse.mc.IncrementalWIS} implements this; Exp 10 uses it.\end{notebox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{algbox}{Off-policy MC control, for estimating $\pi\approx\pi_*$}
+\kw{Initialise:} $Q(s,a)$ arbitrary, $C(s,a)\leftarrow0$, $\pi(s)\leftarrow\arg\max_a Q(s,a)$\\[2pt]
+\kw{Loop} for each episode:\\
+\quad $b\leftarrow$ any soft policy; generate an episode with $b$\\
+\quad $G\leftarrow0$, $W\leftarrow1$\\
+\quad \kw{Loop} $t=T-1,\dots,0$:\\
+\qquad $G\leftarrow\gamma G+R_{t+1}$\\
+\qquad $C(S_t,A_t)\leftarrow C(S_t,A_t)+W$\\
+\qquad $Q(S_t,A_t)\mathrel{+}=\frac{W}{C(S_t,A_t)}[G-Q(S_t,A_t)]$\\
+\qquad $\pi(S_t)\leftarrow\arg\max_a Q(S_t,a)$\\
+\qquad \kw{If} $A_t\neq\pi(S_t)$: \kw{exit} inner loop\\
+\qquad $W\leftarrow W/b(A_t\mid S_t)$
+\end{algbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Importance Sampling on Truncated Returns}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[The problem]
+Ordinary IS multiplies the \textbf{whole} return by the product of \textbf{all} ratios -- even ratios for actions taken after a reward was already received. Those extra factors add variance but no information.
+\end{defbox}
+\begin{workbox}[Why truncation helps]
+$\gamma=0$, episode of 100 steps: the return is just $R_{t+1}$, but ordinary IS multiplies it by 100 ratios, 99 of which are irrelevant. Discounting-aware IS uses only $\rho_{t:t}=\pi(A_t\mid S_t)/b(A_t\mid S_t)$.
+\end{workbox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.5}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{2.0cm}X@{}}
+\rowcolor{navy2}\textcolor{white}{Variant} & \textcolor{white}{\bfseries Idea}\\
+Discounting-aware IS & Treat $\gamma$ as a probability of termination; weight each \emph{flat partial return} only by the ratios up to its horizon\\
+Per-decision IS & Weight each reward $R_{t+k+1}$ only by the ratios of the actions before it: $\rho_{t:t+k}$\\
+Effect & Same expected value, much lower variance\\
+\end{tabularx}
+\keyidea{\textbf{Rule:} a reward should only be re-weighted by the decisions that could have influenced it.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{DP vs Monte Carlo (and a Preview of TD)}
+\small
+\renewcommand{\arraystretch}{1.55}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{2.8cm}XXX@{}}
+\rowcolor{navy2}\textcolor{white}{} & \textcolor{white}{\bfseries Dynamic programming} & \textcolor{white}{\bfseries Monte Carlo} & \textcolor{white}{\bfseries TD (Bridge Unit VI)}\\
+Needs a model? & Yes, $p(s',r\mid s,a)$ & No -- episodes only & No -- transitions only\\
+Bootstraps? & Yes & No & Yes\\
+Update target & $\sum p[r+\gamma v(s')]$ & full return $G_t$ & $R_{t+1}+\gamma V(S_{t+1})$\\
+When it learns & Sweeps, no interaction & End of each episode & Every step\\
+Bias / variance & Exact (given model) & Unbiased, high variance & Some bias, lower variance\\
+Lab & Exp 7--8 & Exp 9--10 & Exp 11\\
+\end{tabularx}
+\end{frame}
+
+%% =====================================================================
+\partslide{05}{Applications of RL}{Evaluate a policy safely before launch -- and see where RL is used today.}
+
+\ipoframe{Application: Off-policy Evaluation Before Launch}
+{Logged Offer Data}
+{\textbf{Question:} what purchase rate would a \textbf{new} offer policy $\pi$ achieve -- without a risky live test?\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}cccc@{}}
+\rowcolor{navy!12}\textbf{Ep.} & \textbf{$b(a\mid s)$} & \textbf{$\pi(a\mid s)$} & \textbf{$G$}\\
+1 & 0.5 & 1 & 1\\ 2 & 0.25 & 0 & 0\\ 3 & 0.25 & 1 & 0\\
+\end{tabular}}\\[3pt]
+{\tiny $b$ = logged probability (propensity) of the offer shown; $G=1$ if purchased.}}
+{Weights, Estimates, Evidence}
+{{\tiny\textbf{Weights} $w=\pi/b$: $\;2,\;0,\;4$\\[3pt]
+\textbf{Ordinary IS:} $\dfrac{2\cdot1+0+4\cdot0}{3}=0.67$\\[3pt]
+\textbf{Weighted IS:} $\dfrac{2\cdot1}{2+0+4}=0.33$\\[4pt]
+\textbf{Effective sample size:}\\ $\text{ESS}=\dfrac{(\sum w)^2}{\sum w^2}=\dfrac{36}{20}=1.8$}}
+{Decision}
+{{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}lc@{}}
+\rowcolor{navy!12}\textbf{Quantity} & \textbf{Value}\\
+OIS & 0.67\\ WIS & 0.33\\ ESS & 1.8 of 3\\
+\end{tabular}}\\[5pt]
+\par\centering
+\begin{tikzpicture}\node[fill=red2,rounded corners=3pt,text=white,minimum width=3.4cm,minimum height=0.8cm,align=center]{\tiny verdict\\{\small\bfseries far too little evidence}};\end{tikzpicture}\par
+\raggedright\vspace{2pt}
+{\tiny Collect more logs (or explore more in $b$) before trusting either number.}}
+{Off-policy evaluation turns \textbf{yesterday's logs} into an estimate for \textbf{tomorrow's policy} -- if you logged the propensities.}
+
+\begin{frame}{Production: An Off-policy Launch Gate}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\t/\b/\c in {0/Logs + propensities/{Recorded at decision time}/navy2,1/Coverage \& ESS/{Fail if $b=0$ where $\pi>0$}/golddk,2/Estimate + 95\% CI/{Weighted / doubly robust, bootstrap}/navy2,3/Gate/{Lower bound beats current $\Rightarrow$ small A/B test}/golddk}{
+    \node[fill=\c,rounded corners=3pt,minimum width=3.3cm,minimum height=1.3cm] (k\i) at (\i*3.75,0) {};
+    \node[text=white,font=\small\bfseries] at ([yshift=-0.32cm]k\i.north) {\t};
+    \node[nohyph,text=white,text width=3.1cm,align=center] at ([yshift=-0.85cm]k\i.north) {\b};}
+  \foreach \i/\j in {0/1,1/2,2/3}{\draw[-{Stealth[length=2.5mm]},ink,line width=1.2pt] (k\i.east) -- (k\j.west);}
+\end{tikzpicture}\par
+\vspace{8pt}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{5.6cm}X@{}}
+\rowcolor{navy2}\textcolor{white}{Practice} & \textcolor{white}{\bfseries Why}\\
+Raise an error on coverage violations & Never silently ignore missing support\\
+Report ESS and confidence intervals & \texttt{rlcourse.stats.mean\_ci} gives bootstrap intervals\\
+Prefer weighted / doubly robust estimators; report clipping bias & Variance control without hiding bias\\
+Human oversight in high-stakes domains & Off-policy evaluation informs decisions; it does not make them\\
+Tests: $\rho=8$, OIS 4, WIS 1; first-visit $V(A)=1$ & \texttt{tests/test\_rlcourse.py}; PS3 autograder\\
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Top 10 Applications of Reinforcement Learning}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\t/\b/\c in {
+    0/Games/{AlphaGo and AlphaZero (search + self-play); TD-Gammon; Atari DQN}/navy2,
+    1/LLM alignment/{RLHF and RL with verifiable rewards for reasoning models}/golddk,
+    2/Robotics/{Dexterous hands and legged robots trained in simulation}/navy2,
+    3/Autonomous driving/{Planning and decision policies tested in simulators}/golddk,
+    4/Recommenders/{Long-term engagement; off-policy evaluation from logs}/navy2,
+    5/Finance/{Order execution, market making, portfolio rebalancing}/golddk,
+    6/Data-centre energy/{RL control cut cooling energy at Google data centres}/navy2,
+    7/Chip design/{RL floor-planning of chip layouts (AlphaChip)}/golddk,
+    8/Healthcare/{Dynamic treatment policies evaluated off-policy from records}/navy2,
+    9/Science/{Faster sorting code (AlphaDev); fusion plasma control}/golddk}{
+    \pgfmathsetmacro{\cx}{mod(\i,5)*3.02}
+    \pgfmathsetmacro{\cy}{-floor(\i/5)*3.0}
+    \node[fill=white,draw=\c,line width=0.8pt,rounded corners=3pt,minimum width=2.88cm,minimum height=2.8cm] (k\i) at (\cx,\cy) {};
+    \fill[\c,rounded corners=3pt] ([yshift=-0.85cm]k\i.north west) rectangle (k\i.north east);
+    \fill[\c] ([yshift=-0.85cm]k\i.north west) rectangle ([yshift=-0.65cm]k\i.north east);
+    \node[circle,fill=white,text=\c,font=\scriptsize\bfseries,minimum size=5.5mm,inner sep=0pt] at ([xshift=0.36cm,yshift=-0.43cm]k\i.north west) {\the\numexpr\i+1\relax};
+    \node[nohyph,text=white,font=\scriptsize\bfseries,text width=2.05cm,align=left,anchor=west,inner sep=0pt] at ([xshift=0.72cm,yshift=-0.43cm]k\i.north west) {\t};
+    \node[nohyph,text width=2.62cm,align=left,anchor=north west,font=\scriptsize,inner sep=0pt] at ([xshift=0.13cm,yshift=-1.0cm]k\i.north west) {\b};}
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Careers: Who Uses Unit V Skills Every Day}
+\small
+\renewcommand{\arraystretch}{1.5}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{4.2cm}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\rowcolor{navy2}\textcolor{white}{Role} & \textcolor{white}{\bfseries How MC and off-policy methods are used} & \textcolor{white}{\bfseries Unit V skill}\\
+Recommender / Ads Scientist & Evaluate new rankers from click logs before launch & Importance sampling, ESS\\
+Experimentation Data Scientist & Replace risky A/B tests with off-policy estimates & Weighted IS, confidence intervals\\
+Game AI Engineer & Self-play and Monte Carlo rollouts & MC prediction and control\\
+Quantitative Researcher & Back-test strategies from historical data & Episode returns, variance control\\
+Healthcare Data Scientist & Evaluate treatment policies from patient records & Off-policy evaluation, coverage\\
+\end{tabularx}
+\keyidea{Interview favourite: ``How would you evaluate a new policy without deploying it?'' -- answer: off-policy evaluation with logged propensities.}
+\end{frame}
+
+%% =====================================================================
+\section{Wrap-Up}
+\begin{frame}{Unit V Cheat Sheet}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Prediction and control]
+MC estimate: $V(s)=\text{average of returns after visits to } s$\\[3pt]
+Returns backwards: $G\leftarrow\gamma G+R_{t+1}$\\[3pt]
+Control: $\pi(s)=\arg\max_a Q(s,a)$ with ES or $\varepsilon$-soft $\pi$\\[3pt]
+$\varepsilon$-greedy: $1-\varepsilon+\varepsilon/|\mathcal A|$ on the best action
+\end{defbox}
+\begin{defbox}[Effective sample size]
+$\text{ESS}=(\sum w)^2/\sum w^2$
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Off-policy]
+$\rho_{t:T-1}=\prod_{k=t}^{T-1}\pi(A_k\mid S_k)/b(A_k\mid S_k)$\\[3pt]
+OIS: $\sum\rho G/|\mathcal T(s)|$ \quad WIS: $\sum\rho G/\sum\rho$\\[3pt]
+Incremental: $C\leftarrow C+W$; \;$V\leftarrow V+\frac{W}{C}(G-V)$\\[3pt]
+Coverage: $\pi(a\mid s)>0\Rightarrow b(a\mid s)>0$
+\end{defbox}
+\begin{notebox}\textbf{Code:} \texttt{rlcourse/mc.py} (\texttt{first\_visit\_mc}, \texttt{ordinary\_is}, \texttt{weighted\_is}, \texttt{IncrementalWIS}) \;$\cdot$\; \textbf{Lab:} Exp 9, Exp 10\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Practice Questions}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Foundation and application]\small
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \btl{L1} Define first-visit and every-visit MC prediction.
+\item \btl{L2} Why does MC control estimate $q$ rather than $v$?
+\item \btl{L3} Episode $B\xrightarrow{+1}A\xrightarrow{+2}B\xrightarrow{+3}$T, $\gamma=1$: first-visit and every-visit $V(B)$.
+\item \btl{L3} $b=0.5$ for each of 2 actions, deterministic $\pi$, 4 agreeing actions: find $\rho$.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Analysis and evaluation]\small
+\begin{enumerate}\setlength{\itemsep}{4pt}\setcounter{enumi}{4}
+\item \btl{L4} Compare ordinary and weighted IS: bias, variance, use.
+\item \btl{L4} Why are exploring starts rarely possible in real systems?
+\item \btl{L5} Weights 1, 3, 0, 6: compute ESS. Would you trust the estimate?
+\item \btl{L6} Design an off-policy evaluation plan for a new loan-approval policy.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{References}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}>{\leavevmode\color{golddk}\bfseries}p{0.5cm}X@{}}
+{[1]} & R.\ S.\ Sutton and A.\ G.\ Barto, \textit{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018 -- Chapter 5 and Chapter 16.\\
+{[2]} & D.\ Precup, R.\ S.\ Sutton and S.\ Singh, ``Eligibility traces for off-policy policy evaluation,'' ICML, 2000.\\
+{[3]} & M.\ Dud\'ik, J.\ Langford and L.\ Li, ``Doubly robust policy evaluation and learning,'' ICML, 2011.\\
+{[4]} & D.\ Silver et al., ``Mastering the game of Go without human knowledge,'' \textit{Nature}, 550, 2017.\\
+{[5]} & Course materials: Unit V notes, Experiments 9--10, \texttt{rlcourse/mc.py}, Problem Set 3.\\
+\end{tabularx}
+\end{frame}
+
+\thankyouframe
+
+\end{document}

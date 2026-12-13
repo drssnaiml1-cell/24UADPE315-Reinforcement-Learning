@@ -1,0 +1,796 @@
+%% =====================================================================
+%%  24UADPE315 Reinforcement Learning -- Unit I: RL Primitives
+%%  Dr S Satyanarayana Ph.D., PDF(AI), FARSC
+%%  Professor & Research Supervisor, Department of AI & DS, Sanjivani University
+%%  Build (repo root): ./build.sh   or
+%%    cd 02_Presentations/src && TEXINPUTS=.:../../common//: latexmk -pdf 24UADPE315_PPT_Unit1.tex
+%% =====================================================================
+\documentclass[aspectratio=169,11pt,xcolor=table,t]{beamer}
+\usepackage{rlbeamer}
+\renewcommand{\DeckLabel}{RL $\cdot$ Unit I}
+\graphicspath{{../../06_Notebooks/figures/}}
+\title{24UADPE315 Unit I: Reinforcement Learning Primitives}
+\author{Dr S Satyanarayana}
+
+\begin{document}
+
+\unittitleframe{Unit I \;$\cdot$\; 09 Hours \;$\cdot$\; COPE315.1}{Reinforcement Learning Primitives}{The RL problem, its four elements, multi-armed bandits, exploration strategies and their use in real products}
+
+%% ---------------------------------------------------------------- roadmap
+\section{Unit Roadmap}
+\begin{frame}{Unit I Roadmap}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\num/\head/\body/\c in {
+    0/01/The RL Problem/{Elements of RL: policy, reward, value, model; limitations and scope}/navy2,
+    1/02/Multi-armed Bandits/{$k$-armed bandit, action values, $\varepsilon$-greedy, incremental updates}/golddk,
+    2/03/Beyond Sample Averages/{Non-stationary problems, constant step size, optimistic starts}/navy2,
+    3/04/Smarter Exploration/{Upper-Confidence-Bound and gradient bandit algorithms}/golddk,
+    4/05/Application \& Production/{News-recommender case, bandit service, careers}/navy2}{
+    \node[fill=\c,rounded corners=3pt,minimum width=2.82cm,minimum height=4.5cm] (c\i) at (\i*3.02,0) {};
+    \node[circle,fill=white,text=\c,font=\large\bfseries,minimum size=0.95cm] at ([yshift=-0.72cm]c\i.north) {\num};
+    \node[nohyph,text=white,font=\small\bfseries,text width=2.6cm,align=center] at ([yshift=-1.7cm]c\i.north) {\head};
+    \draw[white,line width=1pt] ([xshift=-0.5cm,yshift=-2.2cm]c\i.north) -- ([xshift=0.5cm,yshift=-2.2cm]c\i.north);
+    \node[nohyph,text=white,text width=2.6cm,align=center,anchor=north,font=\scriptsize] at ([yshift=-2.35cm]c\i.north) {\body};}
+\end{tikzpicture}
+\keyidea{A bandit is RL with \textbf{one state}: it isolates the core dilemma of every RL agent -- \textbf{explore or exploit?}}
+\end{frame}
+
+\begin{frame}{Learning Outcomes and Where This Unit Fits}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{defbox}[COPE315.1 -- after this unit you can]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \btl{L1} State the RL problem and its four elements.
+\item \btl{L2} Explain how RL differs from supervised and unsupervised learning.
+\item \btl{L3} Compute sample-average and incremental action values by hand.
+\item \btl{L3} Apply $\varepsilon$-greedy, UCB and gradient bandit selection rules.
+\item \btl{L4} Analyse when constant step sizes beat sample averages.
+\item \btl{L5} Evaluate a bandit design for a real product (regret, constraints).
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize,node distance=0.32cm]
+  \node[lbox,text width=4.6cm] (p) {\textbf{Lecture 01}\\AI vs ML vs DL vs RL, RL vocabulary};
+  \node[nbox,text width=4.6cm,below=of p] (u) {\textbf{Unit I (this unit)}\\One state, many actions: bandits};
+  \node[box,text width=4.6cm,below=of u] (n) {\textbf{Unit II}\\Many states: Markov decision processes};
+  \draw[arr] (p)--(u); \draw[arr] (u)--(n);
+\end{tikzpicture}\par
+\vspace{3pt}
+\begin{notebox}\textbf{Lab:} Exp 1 (bandit testbed), Exp 2 (UCB, gradient, non-stationary) \;$\cdot$\; \textbf{Assessment:} Assignment 1, PS1, Quiz 1\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{01}{The Reinforcement Learning Problem}{Learning what to do from rewards, by trial and error.}
+
+\begin{frame}{The RL Problem and How It Differs from Other Learning}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.46\textwidth}
+\begin{defbox}[Definition -- the RL problem]
+An \textbf{agent} interacts with an \textbf{environment} over time. At each step it chooses an action, receives a numerical \textbf{reward}, and must learn a way of acting that maximises total reward -- \emph{without} being told which actions are correct.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \node[nbox,minimum width=2.2cm,minimum height=0.65cm] (ag) at (0,1.3) {AGENT};
+  \node[gbox,minimum width=2.2cm,minimum height=0.65cm] (en) at (0,0) {ENVIRONMENT};
+  \draw[arr] (ag.east) -- ++(0.45,0) |- (en.east);
+  \draw[arr] (en.west) -- ++(-0.45,0) |- (ag.west);
+  \node[anchor=west] at (1.6,0.65) {action $A_t$};
+  \node[anchor=east,align=right] at (-1.6,0.65) {state $S_t$\\reward $R_t$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.51\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.35}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{1.75cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\rowcolor{navy2}\textcolor{white}{} & \textcolor{white}{\bfseries Supervised} & \textcolor{white}{\bfseries Reinforcement}\\
+Feedback & Instructive: ``the right answer is $y$'' & Evaluative: ``that was worth $r$''\\
+Data & Fixed, labelled, i.i.d. & Generated by the agent's own actions\\
+Timing & Immediate & Often delayed\\
+Goal & Generalise labels & Maximise long-term reward\\
+Main challenge & Over-fitting & Explore vs exploit, credit assignment\\
+\end{tabularx}
+\keyidea{Two features define RL: \textbf{trial-and-error search} and \textbf{delayed reward}.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The Four Elements of Reinforcement Learning}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\t/\sym/\d/\g/\c in {
+    0/Policy/{$\pi(a\mid s)$}/{The agent's way of behaving: a mapping from situations to actions.}/{Arrow in every cell telling the robot where to move}/navy2,
+    1/Reward signal/{$R_{t+1}$}/{A number sent by the environment every step; defines the goal \emph{now}.}/{$-1$ per step, $+10$ goal, $-10$ pit}/golddk,
+    2/Value function/{$v(s)$}/{Total reward expected from a state onwards; defines what is good \emph{in the long run}.}/{$v(\text{start})=1.81$, next to goal $=10$}/navy2,
+    3/Model (optional)/{$p(s',r\mid s,a)$}/{Predicts the next state and reward; enables \emph{planning}.}/{``Moving up from (1,0) hits the wall''}/golddk}{
+    \node[draw=\c,line width=0.9pt,fill=white,rounded corners=4pt,minimum width=3.55cm,minimum height=4.9cm] (k\i) at (\i*3.75,0) {};
+    \fill[\c,rounded corners=4pt] (k\i.north west) rectangle ([yshift=-1.05cm]k\i.north east);
+    \fill[\c] ([yshift=-0.8cm]k\i.north west) rectangle ([yshift=-1.05cm]k\i.north east);
+    \node[text=white,font=\small\bfseries] at ([yshift=-0.38cm]k\i.north) {\t};
+    \node[text=white] at ([yshift=-0.78cm]k\i.north) {\sym};
+    \node[nohyph,text width=3.2cm,align=left,anchor=north,font=\small] at ([yshift=-1.2cm]k\i.north) {\d};
+    \node[nohyph,text width=3.2cm,align=left,anchor=south,font=\scriptsize,fill=cream,rounded corners=2pt,inner sep=3pt] at ([yshift=0.12cm]k\i.south) {\textbf{GridWorld:} \g};}
+\end{tikzpicture}
+\keyidea{Rewards are \textbf{primary} (given by the environment); values are \textbf{secondary} (predicted by the agent). We act on values, not rewards.}
+\end{frame}
+
+\begin{frame}{Worked Example: Tic-Tac-Toe with a Value Table}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.4\textwidth}
+\par\centering
+\begin{tikzpicture}[scale=0.62]
+  \foreach \x in {1,2}{\draw[navy,line width=1.2pt] (\x,0) -- (\x,3); \draw[navy,line width=1.2pt] (0,\x) -- (3,\x);}
+  \node[font=\Large\bfseries,text=navy2] at (0.5,2.5) {X};  \node[font=\Large\bfseries,text=golddk] at (1.5,1.5) {O};
+  \node[font=\Large\bfseries,text=navy2] at (2.5,0.5) {X};  \node[font=\Large\bfseries,text=golddk] at (2.5,2.5) {O};
+  \node[font=\scriptsize,text=slate] at (1.5,-0.4) {board $s$: $V(s)=0.5$ (initial guess)};
+  \foreach \p/\v in {(0.5,1.5)/0.62,(1.5,2.5)/0.48,(0.5,0.5)/0.71,(1.5,0.5)/0.55,(2.5,1.5)/0.50}{\node[font=\tiny,text=slate] at \p {\v};}
+  \draw[gold,line width=1.5pt] (0.08,0.08) rectangle (0.92,0.92);
+\end{tikzpicture}\par
+\vspace{3pt}
+{\tiny\color{slate}Small numbers: $V$ of the board after X plays in that cell. Greedy choice: bottom-left (0.71).}
+\end{column}
+\begin{column}{0.57\textwidth}
+\begin{workbox}[Learning to win -- the classic RL illustration]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Keep a table $V(s)$ = estimated probability of winning from board $s$ (1 if won, 0 if lost/drawn, 0.5 otherwise at the start).
+\item To move, look one step ahead and usually pick the board with the highest $V$ (\textbf{greedy}); sometimes pick at random (\textbf{exploratory}).
+\item After each greedy move $s\rightarrow s'$, nudge the earlier value towards the later one:
+\[ V(s)\leftarrow V(s)+\alpha\,[\,V(s')-V(s)\,] \]
+\item Example: $V(s)=0.50$, $V(s')=0.71$, $\alpha=0.1$ $\Rightarrow$ $V(s)=0.50+0.1(0.21)=\mathbf{0.521}$.
+\end{enumerate}
+\end{workbox}
+\begin{notebox}This is a \textbf{temporal-difference} update (Bridge Unit VI). No model of the opponent is needed, and the agent evaluates individual positions, not whole games.\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Limitations and Scope of Reinforcement Learning}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\t/\b/\c in {
+    0/State representation/{RL assumes a good state signal; designing it is outside RL itself.}/navy2,
+    1/Reward design/{The agent optimises exactly what you reward -- mistakes are exploited (reward hacking).}/golddk,
+    2/Sample hunger/{Trial and error can need millions of interactions; simulators are often essential.}/navy2,
+    3/Safety while learning/{Exploration in the real world (cars, patients, money) can be costly or dangerous.}/golddk,
+    4/Evolutionary methods/{Search over whole policies without using per-step information -- usually less efficient.}/navy2,
+    5/Where RL shines/{Sequential decisions, delayed effects, a simulator or plenty of interaction data.}/golddk}{
+    \pgfmathsetmacro{\cx}{mod(\i,3)*5.05}
+    \pgfmathsetmacro{\cy}{-floor(\i/3)*2.45}
+    \node[draw=\c,line width=0.9pt,rounded corners=4pt,fill=white,minimum width=4.8cm,minimum height=2.2cm] (k\i) at (\cx,\cy) {};
+    \fill[\c] ([yshift=-0.06cm]k\i.north west) rectangle ([xshift=0.14cm,yshift=0.06cm]k\i.south west);
+    \node[anchor=north west,text=\c,font=\small\bfseries] at ([xshift=0.3cm,yshift=-0.12cm]k\i.north west) {\t};
+    \node[nohyph,anchor=north west,text width=4.2cm,align=left,font=\small] at ([xshift=0.3cm,yshift=-0.62cm]k\i.north west) {\b};}
+\end{tikzpicture}
+\keyidea{RL is the right tool when decisions are \textbf{sequential} and feedback is \textbf{evaluative} -- not for every prediction problem.}
+\end{frame}
+
+%% =====================================================================
+\partslide{02}{Multi-armed Bandits}{One situation, $k$ choices, noisy rewards: learn which choice is best while you are choosing.}
+
+\termframe{Term 1 \;$\cdot$\; The $k$-armed Bandit Problem}{Definition -- $k$-armed bandit}
+{You repeatedly choose one of $k$ actions (``arms''). Each choice gives a random reward drawn from a distribution that depends only on that action. Goal: maximise the total reward over, say, 1000 choices. There is \textbf{only one state} -- the situation never changes.}
+{\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\m in {0/0.2,1/1.5,2/-0.4,3/0.8}{
+    \node[draw=navy,fill=greenlt,rounded corners=2pt,minimum width=1.05cm,minimum height=1.25cm] (m\i) at (\i*1.35,0) {};
+    \node[fill=white,draw=navy!50,minimum width=0.7cm,minimum height=0.32cm] at ([yshift=0.18cm]m\i.center) {arm \the\numexpr\i+1\relax};
+    \node[text=slate] at ([yshift=-0.25cm]m\i.center) {$q_*=\m$};
+    \draw[navy,line width=1pt] ([yshift=0.3cm]m\i.east) -- ++(0.12,0) -- ++(0,0.3); \fill[gold] ([xshift=0.12cm,yshift=0.62cm]m\i.east) circle (0.07);}
+  \node[text=golddk,font=\scriptsize\bfseries] at (2.0,-0.95) {unknown to the agent: arm 2 is best};
+\end{tikzpicture}}
+{\textbf{Bandit = RL with one state.} Unit II adds many states and actions that change the future.}
+{Top 10 Examples: What Are the ``Arms''?}
+{\ex{\sA}{Which of $k$ openings to play this game}
+\ex{\sB}{Which of $k$ routes to try to the office}
+\ex{\sC}{Which grasp strategy to try on a new part}
+\ex{\sD}{Which cleaning pattern (spiral, zig-zag\dots)}
+\ex{\sE}{Which of $k$ trading strategies to fund today}
+\ex{\sF}{Which prompt template / reply variant to show}
+\ex{\sG}{Which difficulty level to offer a player}
+\ex{\sH}{Which thumbnail to show for a video}
+\ex{\sI}{Which of $k$ temperature schedules to use}
+\ex{\sJ}{Which air corridor to fly today}}
+
+\termframe{Term 2 \;$\cdot$\; Action Value $q_*(a)$ and Its Estimate $Q_t(a)$}{Definition -- action value}
+{The \textbf{true value} of an action is its expected reward: $q_*(a)=\mathbb{E}[R_t\mid A_t=a]$. The agent does not know it, so it keeps an \textbf{estimate} $Q_t(a)$. The simplest is the \textbf{sample average}:
+\[ Q_t(a)=\frac{\text{sum of rewards when } a \text{ was taken}}{\text{number of times } a \text{ was taken}} \]
+By the law of large numbers $Q_t(a)\rightarrow q_*(a)$.}
+{\begin{tikzpicture}[font=\tiny,xscale=0.62,yscale=0.5]
+  \draw[slate!60] (0,0) -- (9.5,0); \draw[dashed,golddk,line width=0.8pt] (0,1.5) -- (9.5,1.5) node[right,text=golddk]{$q_*=1.5$};
+  \foreach \x/\y in {1/2.6,2/0.4,3/1.9,4/1.1,5/2.2,6/1.3,7/1.7,8/1.4,9/1.6}{\fill[navy2] (\x,\y) circle (0.12);}
+  \draw[navy,line width=1pt] (1,2.6) -- (2,1.5) -- (3,1.63) -- (4,1.5) -- (5,1.64) -- (6,1.58) -- (7,1.6) -- (8,1.58) -- (9,1.58);
+  \node[text=navy,anchor=west] at (0.2,3.1) {dots: rewards; line: $Q_t$};
+\end{tikzpicture}}
+{\textbf{GridWorld link:} $q_*(a)$ for a bandit plays the role that $q_\pi(s,a)$ plays in Unit III.}
+{Top 10 Examples: What $Q_t(a)$ Estimates}
+{\ex{\sA}{Average result when opening e4 (win = 1)}
+\ex{\sB}{Average travel time on route 2}
+\ex{\sC}{Success rate of a side-grasp}
+\ex{\sD}{Area cleaned per minute with zig-zag}
+\ex{\sE}{Average daily profit of strategy B}
+\ex{\sF}{Average user rating of reply style 3}
+\ex{\sG}{Average play time at ``medium'' level}
+\ex{\sH}{Click-through rate of thumbnail A}
+\ex{\sI}{Average comfort-minus-cost of schedule 2}
+\ex{\sJ}{On-time rate through corridor C}}
+
+\termframe{Term 3 \;$\cdot$\; Greedy and $\varepsilon$-greedy Action Selection}{Definition -- $\varepsilon$-greedy}
+{\textbf{Greedy:} always take $A_t=\arg\max_a Q_t(a)$ -- it \emph{exploits} but may lock onto a poor arm. \textbf{$\varepsilon$-greedy:} with probability $1-\varepsilon$ act greedily; with probability $\varepsilon$ pick an action uniformly at random. Every arm keeps being sampled, so every $Q_t(a)\rightarrow q_*(a)$.}
+{\begin{tikzpicture}[font=\tiny]
+  \node[nbox] (s) {choose};
+  \node[draw=navy,fill=goldlt,diamond,aspect=2.2,inner sep=0.5pt,align=center,right=0.35cm of s] (d) {$u<\varepsilon$?};
+  \node[box,fill=teal2!15,anchor=west,text width=1.9cm] (ex) at ([xshift=0.4cm,yshift=0.55cm]d.east) {\textbf{Explore}\\random arm};
+  \node[box,fill=gold!25,anchor=west,text width=1.9cm] (ep) at ([xshift=0.4cm,yshift=-0.55cm]d.east) {\textbf{Exploit}\\$\arg\max_a Q_t(a)$};
+  \draw[arr] (s)--(d); \draw[arr] (d.east) -- node[above,sloped]{yes} (ex.west); \draw[arr] (d.east) -- node[below,sloped]{no} (ep.west);
+\end{tikzpicture}}
+{With $k$ arms, a non-greedy action is taken with probability $\varepsilon(k-1)/k$. Typical $\varepsilon$: 0.01--0.1.}
+{Top 10 Examples: Exploration vs Exploitation}
+{\ex{\sA}{Try a rare opening vs the trusted one}
+\ex{\sB}{Try a new route vs the usual road}
+\ex{\sC}{New grasp angle vs proven grip}
+\ex{\sD}{New pattern vs best-known pattern}
+\ex{\sE}{Paper-trade a new idea vs current winner}
+\ex{\sF}{Sample a new reply style vs best style}
+\ex{\sG}{Test a harder level vs the favourite}
+\ex{\sH}{Show a new thumbnail vs best CTR one}
+\ex{\sI}{Try pre-cooling vs fixed schedule}
+\ex{\sJ}{Try a new corridor vs the fastest one}}
+
+\ipoframe{Bandit Learning: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Arms + Reward Stream}
+{\textbf{Data generated online} by pulling arms (3-armed example):\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.1}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}cccc@{}}
+\rowcolor{navy!12}\textbf{$t$} & \textbf{Arm} & \textbf{Reward} & \textbf{Type}\\
+1 & 1 & 2 & tie, random\\
+2 & 2 & 0 & explore\\
+3 & 1 & 4 & greedy\\
+4 & 3 & 1 & explore\\
+5 & 1 & 3 & greedy\\
+\end{tabular}}\\[4pt]
+{\tiny No labels: nobody says which arm was right -- only how much each pull paid.}}
+{Select, Observe, Update}
+{\centering
+\begin{tikzpicture}[font=\tiny,node distance=0.2cm]
+  \node[box,minimum width=3.6cm] (a) {1. choose $A_t$ by $\varepsilon$-greedy};
+  \node[gbox,minimum width=3.6cm,below=of a] (b) {2. pull arm, observe $R_t$};
+  \node[box,minimum width=3.6cm,below=of b] (c) {3. $N(A)\leftarrow N(A)+1$};
+  \node[nbox,minimum width=3.6cm,below=of c] (d) {4. $Q(A)\leftarrow Q(A)+\frac{1}{N(A)}[R-Q(A)]$};
+  \node[box,minimum width=3.6cm,below=of d] (e) {5. repeat for $t=1,\dots,T$};
+  \foreach \u/\v in {a/b,b/c,c/d,d/e}{\draw[arr] (\u)--(\v);}
+  \draw[arr] (e.west) -- ++(-0.25,0) |- (a.west);
+\end{tikzpicture}\par}
+{Value Table + Best Arm}
+{After 5 steps:\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}ccc@{}}
+\rowcolor{navy!12}\textbf{Arm} & \textbf{$N$} & \textbf{$Q$}\\
+1 & 3 & \textbf{3.0}\\
+2 & 1 & 0.0\\
+3 & 1 & 1.0\\
+\end{tabular}}\\[6pt]
+\par\centering
+\begin{tikzpicture}\node[fill=navy2,rounded corners=3pt,text=white,minimum width=3.5cm,minimum height=0.9cm,align=center]{\tiny current best arm\\{\normalsize\bfseries\color{goldlt}Arm 1, $Q=3.0$}};\end{tikzpicture}\par
+\raggedright{\tiny Quality measure: \textbf{regret} = $T\,q_*(a^*)-\sum_t R_t$ (reward lost to exploration and mistakes).}}
+{A bandit learner turns a stream of \textbf{rewards} into a \textbf{value table} and a \textbf{choice} -- no labels, just evaluation.}
+
+\begin{frame}{Incremental Implementation: Constant Memory, Constant Time}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[Derivation]
+Let $Q_n$ be the average of the first $n-1$ rewards of an arm. Then
+\[ Q_{n+1}=\frac1n\sum_{i=1}^{n}R_i=\frac1n\Big(R_n+(n-1)Q_n\Big)=Q_n+\frac1n\big[R_n-Q_n\big]. \]
+General form used throughout RL:
+\[ \textit{New}\leftarrow\textit{Old}+\textit{StepSize}\,\big[\textit{Target}-\textit{Old}\big] \]
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[slate,line width=0.8pt] (0,0) -- (6,0);
+  \fill[navy2] (1.2,0) circle (0.09) node[below=2pt,text=navy2]{Old $Q_n=2$};
+  \fill[golddk] (5,0) circle (0.09) node[below=2pt,text=golddk]{Target $R_n=4$};
+  \fill[gold] (3.1,0) circle (0.11) node[above=3pt,text=ink]{New $=3$ (step $\tfrac12$)};
+  \draw[-{Stealth[length=2mm]},navy,line width=1pt] (1.2,0.25) to[bend left=25] (3.05,0.25);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{algbox}{A simple bandit algorithm}
+\kw{Initialise}, for $a=1,\dots,k$: $Q(a)\leftarrow0$, $N(a)\leftarrow0$\\[2pt]
+\kw{Loop forever:}\\
+\quad $A\leftarrow\begin{cases}\arg\max_a Q(a) & \text{with prob. } 1-\varepsilon\\ \text{a random action} & \text{with prob. } \varepsilon\end{cases}$\\[2pt]
+\quad $R\leftarrow\textit{bandit}(A)$\\
+\quad $N(A)\leftarrow N(A)+1$\\
+\quad $Q(A)\leftarrow Q(A)+\frac{1}{N(A)}\big[R-Q(A)\big]$
+\end{algbox}
+\begin{notebox}\textbf{Why it matters:} memory and time per step are $O(1)$ -- no need to store every reward. Ties in $\arg\max$ are broken at random (seeded in \texttt{rlcourse.bandits}).\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Worked Example: $\varepsilon$-greedy by Hand ($k=3$, $\varepsilon=0.1$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.6\textwidth}
+\small
+\renewcommand{\arraystretch}{1.35}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}cccccX@{}}
+\rowcolor{navy2}\textcolor{white}{\bfseries Step} & \textcolor{white}{\bfseries $A$} & \textcolor{white}{\bfseries $R$} & \textcolor{white}{\bfseries $N_1,N_2,N_3$} & \textcolor{white}{\bfseries $Q_1,Q_2,Q_3$} & \textcolor{white}{\bfseries Greedy?}\\
+1 & 1 & 2 & 1, 0, 0 & 2, 0, 0 & tie (random)\\
+2 & 2 & 0 & 1, 1, 0 & 2, 0, 0 & \textcolor{red2}{\bfseries no -- explore}\\
+3 & 1 & 4 & 2, 1, 0 & \textbf{3}, 0, 0 & yes\\
+4 & 3 & 1 & 2, 1, 1 & 3, 0, 1 & \textcolor{red2}{\bfseries no -- explore}\\
+5 & 1 & 3 & 3, 1, 1 & 3, 0, 1 & yes\\
+\end{tabularx}
+\end{column}
+\begin{column}{0.37\textwidth}
+\begin{workbox}[Check the updates]
+Step 3: $Q_1=2+\tfrac12(4-2)=\mathbf{3}$\\[2pt]
+Step 5: $Q_1=3+\tfrac13(3-3)=\mathbf{3}$\\[4pt]
+Steps 2 and 4 \emph{must} be exploratory: $Q_1$ was strictly the largest, yet another arm was chosen.
+\end{workbox}
+\begin{notebox}\textbf{Exam tip:} a step is ``certainly exploratory'' only if the chosen arm's $Q$ was strictly below the maximum.\end{notebox}
+\end{column}
+\end{columns}
+\keyidea{Probability that step $t$ is greedy under $\varepsilon$-greedy: $1-\varepsilon+\varepsilon/k=0.9+0.1/3\approx0.933$.}
+\end{frame}
+
+\begin{frame}{The 10-armed Testbed: Greedy vs $\varepsilon$-greedy (Experiment 1)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\par\centering
+\includegraphics[height=5.5cm]{exp01_eps_greedy.png}\\
+{\tiny\color{slate}Generated by Experiment 1 with the course's \texttt{rlcourse.bandits} code: 2000 random problems, 1000 steps each.}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{defbox}[Set-up]
+$q_*(a)\sim\mathcal N(0,1)$ for each of 10 arms; rewards $R\sim\mathcal N(q_*(a),1)$; results averaged over 2000 problems.
+\end{defbox}
+\begin{workbox}[What the curves show]
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Greedy} ($\varepsilon=0$) stalls near reward 1.05 and picks the best arm only $\approx$38\% of the time.
+\item $\varepsilon=0.1$ reaches $\approx$1.4 and $\approx$80\% optimal actions.
+\item $\varepsilon=0.01$ is still climbing at step 1000 ($\approx$60\%) -- slower, but higher in the very long run.
+\end{itemize}
+\end{workbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{03}{Beyond Sample Averages}{When the world changes, recent rewards should count more.}
+
+\termframe{Term 4 \;$\cdot$\; Non-stationary Problems and Constant Step Size}{Definition -- non-stationary bandit}
+{A bandit is \textbf{non-stationary} if the true values $q_*(a)$ change over time. Sample averages weigh old and new rewards equally, so they react too slowly. Use a \textbf{constant step size} $\alpha\in(0,1]$:
+\[ Q_{n+1}=Q_n+\alpha\,[R_n-Q_n] \] \[ \phantom{Q_{n+1}}=(1-\alpha)^nQ_1+\textstyle\sum_{i=1}^{n}\alpha(1-\alpha)^{n-i}R_i \]
+-- an \textbf{exponential recency-weighted average}.}
+{\begin{tikzpicture}[font=\tiny,xscale=0.5,yscale=0.45]
+  \draw[slate!60] (0,0) -- (11,0);
+  \draw[golddk,dashed,line width=0.8pt] (0,1) -- (5.5,1) -- (5.5,3) -- (11,3) node[right]{$q_*$};
+  \draw[navy2,line width=1pt] (0,0.2) -- (2,0.8) -- (5.5,1) -- (7,2.4) -- (9,2.9) -- (11,3);
+  \draw[slate,line width=1pt,densely dotted] (0,0.2) -- (5.5,1) -- (8,1.6) -- (11,2.0);
+  \node[text=navy2,anchor=west] at (2.0,3.0) {constant $\alpha$ (tracks)};
+  \node[text=slate,anchor=west] at (7.0,0.9) {sample average (lags)};
+\end{tikzpicture}}
+{Convergence needs $\sum\alpha_n=\infty$ and $\sum\alpha_n^2<\infty$. $\alpha_n=\tfrac1n$ meets both; constant $\alpha$ does not -- and that is what lets it keep tracking.}
+{Top 10 Examples: Why the Best Arm Drifts}
+{\ex{\sA}{Opponents adapt to your favourite opening}
+\ex{\sB}{Traffic on each route changes by season}
+\ex{\sC}{Gripper pads wear out over the week}
+\ex{\sD}{Furniture is rearranged in the house}
+\ex{\sE}{Market regimes shift (bull / bear)}
+\ex{\sF}{User preferences and topics change}
+\ex{\sG}{Players improve, so ideal difficulty rises}
+\ex{\sH}{Thumbnails get stale; trends move on}
+\ex{\sI}{Summer vs winter change the best schedule}
+\ex{\sJ}{Wind patterns change through the day}}
+
+\begin{frame}{Worked Example: Recency Weighting with $\alpha=0.5$}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{workbox}[Step by step ($Q_1=0$; rewards 4, 2, 6)]
+$Q_2=0+0.5(4-0)=\mathbf{2}$\\
+$Q_3=2+0.5(2-2)=\mathbf{2}$\\
+$Q_4=2+0.5(6-2)=\mathbf{4}$\\[4pt]
+\textbf{Check with the weights:}\\
+$0.5(6)+0.25(2)+0.125(4)+0.125(0)=4$ \checkmark\\[3pt]
+The sample average is also 4 here, but it weighs every reward by $\tfrac13$.
+\end{workbox}
+\begin{notebox}Weights $\alpha(1-\alpha)^{n-i}$ plus $(1-\alpha)^n$ on $Q_1$ always sum to 1.\end{notebox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[slate!60] (0,0) -- (5.6,0);
+  \foreach \x/\h/\l/\c in {0.3/0.125/$Q_1$/slate,1.6/0.125/$R_1{=}4$/navy2,2.9/0.25/$R_2{=}2$/navy2,4.2/0.5/$R_3{=}6$/golddk}{
+    \fill[\c] (\x,0) rectangle (\x+0.9,\h*4);
+    \node[above,font=\scriptsize\bfseries] at (\x+0.45,\h*4) {\h};
+    \node[below] at (\x+0.45,0) {\l};}
+  \node[font=\scriptsize,text=slate] at (2.8,2.6) {weight on each item in $Q_4$};
+\end{tikzpicture}\\[6pt]
+\includegraphics[width=0.78\linewidth]{exp02_nonstationary.png}\\
+{\tiny\color{slate}Experiment 2: on a drifting testbed, constant $\alpha=0.1$ beats sample averages.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{Tracking a Drifting Arm: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Drifting Reward Stream}
+{\textbf{One arm}, whose true value jumps from about 1 to about 3 at step 4:\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.1}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}ccc@{}}
+\rowcolor{navy!12}\textbf{$n$} & \textbf{Reward $R_n$} & \textbf{True $q_*$}\\
+1 & 1.2 & 1\\ 2 & 0.8 & 1\\ 3 & 1.0 & 1\\ 4 & 3.1 & \textbf{3}\\ 5 & 2.9 & 3\\ 6 & 3.2 & 3\\
+\end{tabular}}\\[4pt]
+{\tiny Settings: $Q_1=0$, constant $\alpha=0.5$.}}
+{Two Update Rules}
+{\textbf{Constant step size} (recency-weighted):
+\[ Q_{n+1}=Q_n+0.5\,[R_n-Q_n] \]
+\textbf{Sample average} (equal weights):
+\[ Q_{n+1}=Q_n+\tfrac1n\,[R_n-Q_n] \]
+{\tiny Example at $n=4$:\\ constant: $0.85+0.5(3.1-0.85)=1.975$\\ average: $(1.2+0.8+1.0+3.1)/4=1.525$}}
+{Estimates After Each Reward}
+{{\tiny\renewcommand{\arraystretch}{1.1}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}ccc@{}}
+\rowcolor{navy!12}\textbf{$n$} & \textbf{constant $\alpha$} & \textbf{average}\\
+1 & 0.600 & 1.200\\ 2 & 0.700 & 1.000\\ 3 & 0.850 & 1.000\\ 4 & 1.975 & 1.525\\ 5 & 2.438 & 1.800\\ 6 & \textbf{2.819} & 2.033\\
+\end{tabular}}\\[4pt]
+{\tiny After the jump, the constant-$\alpha$ estimate reaches 2.8 (true 3); the average is still at 2.0 and will keep lagging.}}
+{Constant $\alpha$ \textbf{forgets} the old world quickly -- exactly what a drifting problem needs.}
+
+
+\begin{frame}{Optimistic Initial Values: Exploration for Free}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.45\textwidth}
+\begin{defbox}[Idea]
+Start every estimate \textbf{high}, e.g.\ $Q_1(a)=+5$ when real rewards are around 0--1. Whatever arm is tried, its estimate falls -- so the greedy agent is ``disappointed'' and tries the others. All arms get explored early, even with $\varepsilon=0$.
+\end{defbox}
+\begin{workbox}[Limits]
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Exploration happens only at the \textbf{start}.
+\item Useless for non-stationary problems, where exploration must continue.
+\item Treat it as a simple trick, not a general method.
+\end{itemize}
+\end{workbox}
+\end{column}
+\begin{column}{0.52\textwidth}
+\par\centering
+\includegraphics[width=\linewidth]{exp01_optimistic.png}\\
+{\tiny\color{slate}Experiment 1: optimistic greedy ($Q_1=5$, $\varepsilon=0$) vs realistic $\varepsilon$-greedy ($Q_1=0$, $\varepsilon=0.1$), $\alpha=0.1$.}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================
+\partslide{04}{Smarter Exploration}{Explore where you are uncertain, or learn preferences directly.}
+
+\termframe{Term 5 \;$\cdot$\; Upper-Confidence-Bound (UCB) Action Selection}{Definition -- UCB}
+{Choose the arm with the highest \textbf{optimistic score}:
+\[ A_t=\arg\max_a\Big[\,Q_t(a)+c\sqrt{\tfrac{\ln t}{N_t(a)}}\,\Big] \]
+The bonus is large for arms tried rarely ($N_t$ small) and shrinks as they are tried. $c>0$ sets how much to explore. Untried arms ($N_t=0$) are chosen first.}
+{\begin{tikzpicture}[font=\tiny,yscale=0.62]
+  \draw[slate!60] (0,0) -- (4.6,0);
+  \foreach \x/\q/\b/\n in {0.4/1.2/1.24/6,1.9/0.9/1.75/3,3.4/0.4/3.04/1}{
+    \fill[navy2] (\x,0) rectangle (\x+0.8,\q*0.55);
+    \fill[gold] (\x,\q*0.55) rectangle (\x+0.8,\q*0.55+\b*0.55);
+    \node[below] at (\x+0.4,0) {$N{=}\n$};}
+  \node[anchor=west,font=\tiny] at (4.7,1.6) {\tikz\fill[navy2](0,0)rectangle(0.2,0.12); $Q$};\node[anchor=west,font=\tiny] at (4.7,1.1) {\tikz\fill[gold](0,0)rectangle(0.2,0.12); bonus};
+\end{tikzpicture}}
+{UCB explores \textbf{intelligently}: it prefers arms that are either good or uncertain, not random ones.}
+{Top 10 Examples: ``Try It -- We Know Too Little''}
+{\ex{\sA}{An opening tried only twice gets a bonus}
+\ex{\sB}{A new road is tested before ruling it out}
+\ex{\sC}{A rarely tried grasp is tested once more}
+\ex{\sD}{An unvisited room is explored early}
+\ex{\sE}{Small allocations to untested strategies}
+\ex{\sF}{A new reply style gets a few showings}
+\ex{\sG}{New game levels get some early players}
+\ex{\sH}{A fresh thumbnail gets guaranteed views}
+\ex{\sI}{An untried schedule is tested on mild days}
+\ex{\sJ}{A rarely used corridor is re-checked}}
+
+\begin{frame}{Worked Example: UCB by Hand ($t=10$, $c=2$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\small
+\renewcommand{\arraystretch}{1.4}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}cccXc@{}}
+\rowcolor{navy2}\textcolor{white}{\bfseries Arm} & \textcolor{white}{\bfseries $Q$} & \textcolor{white}{\bfseries $N$} & \textcolor{white}{\bfseries Bonus $2\sqrt{\ln 10/N}$} & \textcolor{white}{\bfseries Score}\\
+1 & 1.2 & 6 & $2\sqrt{2.303/6}=1.239$ & 2.44\\
+2 & 0.9 & 3 & $2\sqrt{2.303/3}=1.752$ & 2.65\\
+3 & 0.4 & 1 & $2\sqrt{2.303/1}=3.035$ & \textcolor{golddk}{\bfseries 3.43}\\
+\end{tabularx}\par
+\vspace{4pt}
+\begin{workbox}[Decision]
+UCB picks \textbf{arm 3} even though its estimate is the lowest -- it has been tried only once, so it is the most uncertain.
+\end{workbox}
+\end{column}
+\begin{column}{0.44\textwidth}
+\par\centering
+\includegraphics[width=\linewidth]{exp02_ucb.png}\\
+{\tiny\color{slate}Experiment 2: UCB ($c=2$) vs $\varepsilon$-greedy ($\varepsilon=0.1$) on the 10-armed testbed.}
+\begin{notebox}UCB usually wins on stationary bandits but is hard to extend to large state spaces and to non-stationary problems.\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{UCB Decision: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Estimates and Counts}
+{State of the learner at step $t=10$ ($c=2$):\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}ccc@{}}
+\rowcolor{navy!12}\textbf{Arm} & \textbf{$Q_t(a)$} & \textbf{$N_t(a)$}\\
+1 & 1.2 & 6\\ 2 & 0.9 & 3\\ 3 & 0.4 & 1\\
+\end{tabular}}\\[5pt]
+{\tiny $Q$ says ``how good so far''; $N$ says ``how sure we are''.}}
+{Score Every Arm}
+{\begin{enumerate}\setlength{\itemsep}{2pt}
+\item $\ln t=\ln 10=2.303$
+\item bonus$(a)=c\sqrt{\ln t/N_t(a)}$\\{\tiny $=1.239,\;1.752,\;3.035$}
+\item score$(a)=Q_t(a)+$bonus$(a)$\\{\tiny $=2.44,\;2.65,\;3.43$}
+\item $A_t=\arg\max_a$ score$(a)$
+\item pull $A_t$, observe $R$, update $N$ and $Q$
+\end{enumerate}}
+{Choice + Updated Table}
+{\centering
+\begin{tikzpicture}\node[fill=navy2,rounded corners=3pt,text=white,minimum width=3.5cm,minimum height=0.9cm,align=center]{\tiny UCB chooses\\{\normalsize\bfseries\color{goldlt}Arm 3 (score 3.43)}};\end{tikzpicture}\par
+\raggedright\vspace{4pt}
+{\tiny Suppose $R=0.9$. Then $N_3=2$ and $Q_3=0.4+\tfrac12(0.9-0.4)=\mathbf{0.65}$.\\[3pt]
+At $t=11$ arm 3's bonus drops to $2\sqrt{\ln 11/2}=2.19$ -- the more an arm is tried, the less it is favoured for being uncertain.}}
+{UCB converts \textbf{uncertainty} into a number and explores where that number is largest.}
+
+
+\begin{frame}{Gradient Bandit Algorithms: Learn Preferences, Not Values}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[Definition]
+Keep a \textbf{preference} $H_t(a)$ for each arm and choose with a \textbf{soft-max}:
+\[ \pi_t(a)=\frac{e^{H_t(a)}}{\sum_b e^{H_t(b)}} \]
+After reward $R_t$, with average reward $\bar R_t$ as a \textbf{baseline}:
+\[ H(A_t)\mathrel{+}=\alpha(R_t-\bar R_t)(1-\pi_t(A_t)) \]
+\[ H(a)\mathrel{-}=\alpha(R_t-\bar R_t)\,\pi_t(a)\quad (a\neq A_t) \]
+\end{defbox}
+\begin{notebox}This is stochastic gradient ascent on expected reward -- the seed of \textbf{policy-gradient} methods (PPO, GRPO) used to train LLMs.\end{notebox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{workbox}[One step by hand ($k=3$, $\alpha=0.3$, $\bar R=1$)]
+$H=(0,0,0)\Rightarrow\pi=(\tfrac13,\tfrac13,\tfrac13)$. Arm 2 chosen, $R=3$, so $R-\bar R=2$.\\[2pt]
+$H(2)=0+0.3\cdot2\cdot\tfrac23=\mathbf{0.4}$\\
+$H(1)=H(3)=0-0.3\cdot2\cdot\tfrac13=\mathbf{-0.2}$\\[2pt]
+New $\pi=(0.262,\;0.477,\;0.262)$
+\end{workbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \draw[slate!60] (0,0) -- (5.4,0);
+  \foreach \x/\a/\b in {0.3/0.333/0.262,2.1/0.333/0.477,3.9/0.333/0.262}{
+    \fill[slate!40] (\x,0) rectangle (\x+0.5,\a*2.6); \fill[navy2] (\x+0.55,0) rectangle (\x+1.05,\b*2.6);
+    \node[above] at (\x+0.8,\b*2.6) {\b};}
+  \node[below] at (0.8,0) {arm 1}; \node[below] at (2.6,0) {arm 2}; \node[below] at (4.4,0) {arm 3};
+  \node[anchor=west] at (0,1.55) {\tikz\fill[slate!40](0,0)rectangle(0.2,0.12); before \;\tikz\fill[navy2](0,0)rectangle(0.2,0.12); after};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+\ipoframe{Gradient Bandit: Input $\rightarrow$ Process $\rightarrow$ Output}
+{Preferences + One Reward}
+{\textbf{Before the step} ($k=3$):\\[3pt]
+{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}ccc@{}}
+\rowcolor{navy!12}\textbf{Arm} & \textbf{$H(a)$} & \textbf{$\pi(a)$}\\
+1 & 0 & 0.333\\ 2 & 0 & 0.333\\ 3 & 0 & 0.333\\
+\end{tabular}}\\[5pt]
+{\tiny Step size $\alpha=0.3$; baseline $\bar R=1$ (average reward so far). Arm 2 is sampled and pays $R=3$.}}
+{Soft-max, Sample, Update}
+{\begin{enumerate}\setlength{\itemsep}{2pt}
+\item $\pi(a)=e^{H(a)}/\sum_b e^{H(b)}$
+\item sample $A_t\sim\pi$ \;{\tiny(arm 2)}
+\item advantage $R-\bar R=3-1=2$
+\item chosen arm: $H\mathrel{+}=\alpha\cdot2\cdot(1-\pi)$\\{\tiny $=0.3\cdot2\cdot\tfrac23=+0.4$}
+\item others: $H\mathrel{-}=\alpha\cdot2\cdot\pi$\\{\tiny $=0.3\cdot2\cdot\tfrac13=-0.2$}
+\end{enumerate}}
+{New Policy}
+{{\tiny\renewcommand{\arraystretch}{1.2}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}ccc@{}}
+\rowcolor{navy!12}\textbf{Arm} & \textbf{$H(a)$} & \textbf{$\pi(a)$}\\
+1 & $-0.2$ & 0.262\\ 2 & $+0.4$ & \textbf{0.477}\\ 3 & $-0.2$ & 0.262\\
+\end{tabular}}\\[5pt]
+{\tiny Arm 2 did better than the baseline, so its probability rose from 0.333 to 0.477. Had it paid $R<\bar R$, its probability would have fallen.}}
+{The output is a \textbf{probability distribution over actions} -- the same object that PPO and GRPO update inside an LLM.}
+
+
+\begin{frame}{Comparing Bandit Algorithms}
+\scriptsize
+\renewcommand{\arraystretch}{1.45}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\rowcolor{navy2}\textcolor{white}{Method} & \textcolor{white}{\bfseries How it explores} & \textcolor{white}{\bfseries Parameter} & \textcolor{white}{\bfseries Strength} & \textcolor{white}{\bfseries Weakness}\\
+Greedy & Never & -- & Simple, fast early gains & Gets stuck on a poor arm\\
+$\varepsilon$-greedy & Random arm with probability $\varepsilon$ & $\varepsilon$ & Simple, works everywhere & Explores blindly, forever\\
+Optimistic initial values & High starting estimates & $Q_1$ & Free early exploration & Only at the start; not for drift\\
+UCB & Bonus for uncertainty & $c$ & Directed, strong on stationary tasks & Hard to scale and to use with drift\\
+Gradient bandit & Soft-max over preferences & $\alpha$ & Learns a policy directly; uses baseline & Sensitive to $\alpha$ and reward scale\\
+\end{tabularx}
+\keyidea{No method is best everywhere: compare them with a \textbf{parameter study} (average reward vs parameter), as in Experiment 2.}
+\end{frame}
+
+\begin{frame}{Associative Search: The Bridge to Full RL (Unit II)}
+\par\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \i/\t/\b/\c in {
+    0/Multi-armed bandit/{One situation. Actions affect only the immediate reward.}/navy2,
+    1/Contextual bandit/{Many situations (contexts), shown to the agent. Learn the best action \emph{for each} context. Actions still affect only the immediate reward.}/golddk,
+    2/Full RL problem/{Actions change the next situation as well as the reward. Requires planning for the future (MDPs, Unit II).}/navy}{
+    \node[fill=\c,rounded corners=4pt,minimum width=4.6cm,minimum height=3.4cm] (k\i) at (\i*5.05,0) {};
+    \node[text=white,font=\normalsize\bfseries] at ([yshift=-0.45cm]k\i.north) {\t};
+    \node[nohyph,text=white,text width=4.1cm,align=center,anchor=north] at ([yshift=-0.85cm]k\i.north) {\b};}
+  \foreach \i/\j in {0/1,1/2}{\draw[-{Stealth[length=3mm]},ink,line width=1.5pt] (k\i.east) -- (k\j.west);}
+  \node[box,text width=14cm,font=\small] at (5.05,-2.45) {\textbf{Example:} a news site shows one article per visit. Bandit: one best article for everyone. Contextual bandit: best article \emph{for this user}. Full RL: choose articles that also keep the user returning tomorrow.};
+\end{tikzpicture}
+\end{frame}
+
+%% =====================================================================
+\partslide{05}{Application \& Production}{From the classroom to a recommendation engine that serves millions.}
+
+\begin{frame}{Application: Adaptive News Recommendation}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{tikzpicture}[font=\small]
+  \foreach \i/\t/\b/\c in {
+    0/Model/{5 categories = 5 arms; click = reward 1; maximise clicks $\equiv$ minimise regret $T\,q_*(a^*)-\sum R$.}/navy2,
+    1/Step size/{Popularity drifts during the day $\Rightarrow$ constant $\alpha$ (e.g.\ 0.05), not $1/n$.}/golddk,
+    2/Exploration/{UCB for stable periods; $\varepsilon$-greedy with constant $\alpha$ under strong drift.}/navy2}{
+    \node[draw=\c,line width=0.8pt,rounded corners=3pt,fill=white,minimum width=7.1cm,minimum height=1.55cm] (k\i) at (0,-\i*1.72) {};
+    \fill[\c,rounded corners=3pt] (k\i.north west) rectangle ([xshift=1.7cm]k\i.south west);
+    \node[text=white,font=\small\bfseries] at ([xshift=0.85cm]k\i.west) {\t};
+    \node[nohyph,anchor=west,text width=5.1cm,align=left,font=\scriptsize] at ([xshift=1.85cm]k\i.west) {\b};}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{workbox}[Problem 1 -- regret]
+Best click-through rate 0.12, 1000 views, 80 clicks.\\
+Regret $=1000\times0.12-80=\mathbf{40}$ clicks.\\
+A random policy over these arms also expects about 80 clicks -- so this system is no better than random: fix it.
+\end{workbox}
+\begin{workbox}[Problem 2 -- a business limit on $\varepsilon$]
+At most 8\% of views may show non-best content ($k=5$).\\
+Non-greedy share $=\varepsilon(k-1)/k=0.8\,\varepsilon\le0.08$ $\Rightarrow$ $\varepsilon\le\mathbf{0.1}$.
+\end{workbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Production: A Bandit Service and Its Checklist}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\t/\b/\c in {0/Request/{User arrives with context}/navy2,1/Policy service/{UCB / $\varepsilon$-greedy picks an arm}/golddk,2/Event log/{Context, action, propensity, reward}/navy2,3/Offline learner/{Tests, review, new model version}/golddk}{
+    \node[fill=\c,rounded corners=3pt,minimum width=3.3cm,minimum height=1.25cm] (k\i) at (\i*3.75,0) {};
+    \node[text=white,font=\small\bfseries] at ([yshift=-0.32cm]k\i.north) {\t};
+    \node[nohyph,text=white,text width=3.1cm,align=center] at ([yshift=-0.82cm]k\i.north) {\b};}
+  \foreach \i/\j in {0/1,1/2,2/3}{\draw[-{Stealth[length=2.5mm]},ink,line width=1.2pt] (k\i.east) -- (k\j.west);}
+  \draw[-{Stealth[length=2.5mm]},ink,line width=1.2pt,dashed] (k3.south) -- ++(0,-0.35) -| node[pos=0.25,below,font=\tiny]{deploy new version} (k1.south);
+\end{tikzpicture}\par
+\vspace{8pt}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{5.0cm}X@{}}
+\rowcolor{navy2}\textcolor{white}{Practice} & \textcolor{white}{\bfseries Why}\\
+Log the propensity (probability of the chosen arm) & Enables off-policy evaluation of any future policy (Unit V)\\
+Guardrails after the bandit & Business and safety rules always win over the learner\\
+Seeded, reproducible tie-breaking & Two runs give the same decisions; results can be audited\\
+Monitor reward and arm shares & Detect drift, bugs and runaway exploration early\\
+Tests: UCB example 2.44 / 2.65 / 3.43 & \texttt{tests/test\_rlcourse.py}; PS1 autograder\\
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Top 10 Real-World Uses of Bandit Algorithms}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\t/\b/\c in {
+    0/{A/B testing}/{Shift traffic to the winning web page while the test runs}/navy2,
+    1/News \& ads/{Choose the article or ad most likely to be clicked}/golddk,
+    2/Artwork \& thumbnails/{Streaming services personalise the cover image per user}/navy2,
+    3/Adaptive clinical trials/{Assign more patients to treatments that are working}/golddk,
+    4/Dynamic pricing/{Test price points and settle on the most profitable}/navy2,
+    5/LLM response selection/{Pick the prompt or reply style users rate highest}/golddk,
+    6/Hyper-parameter tuning/{Bandit-based search gives more budget to promising settings}/navy2,
+    7/Wireless channels/{Choose the least congested radio channel}/golddk,
+    8/Cold-start recommendation/{Learn about new items and new users quickly}/navy2,
+    9/Portfolio choice/{Allocate capital across strategies under uncertainty}/golddk}{
+    \pgfmathsetmacro{\cx}{mod(\i,5)*3.02}
+    \pgfmathsetmacro{\cy}{-floor(\i/5)*3.0}
+    \node[fill=white,draw=\c,line width=0.8pt,rounded corners=3pt,minimum width=2.88cm,minimum height=2.8cm] (k\i) at (\cx,\cy) {};
+    \fill[\c,rounded corners=3pt] ([yshift=-0.85cm]k\i.north west) rectangle (k\i.north east);
+    \fill[\c] ([yshift=-0.85cm]k\i.north west) rectangle ([yshift=-0.65cm]k\i.north east);
+    \node[circle,fill=white,text=\c,font=\scriptsize\bfseries,minimum size=5.5mm,inner sep=0pt] at ([xshift=0.36cm,yshift=-0.43cm]k\i.north west) {\the\numexpr\i+1\relax};
+    \node[nohyph,text=white,font=\scriptsize\bfseries,text width=2.05cm,align=left,anchor=west,inner sep=0pt] at ([xshift=0.72cm,yshift=-0.43cm]k\i.north west) {\t};
+    \node[nohyph,text width=2.62cm,align=left,anchor=north west,font=\scriptsize,inner sep=0pt] at ([xshift=0.13cm,yshift=-1.0cm]k\i.north west) {\b};}
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Careers: Who Uses Unit I Skills Every Day}
+\small
+\renewcommand{\arraystretch}{1.5}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{4.2cm}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\rowcolor{navy2}\textcolor{white}{Role} & \textcolor{white}{\bfseries How bandits are used} & \textcolor{white}{\bfseries Unit I skill}\\
+Recommender / Ads Scientist & Choose items and ads; balance new and proven content & $\varepsilon$-greedy, UCB, regret\\
+Experimentation / Growth Data Scientist & Adaptive A/B tests that waste less traffic & Sample averages, confidence bonuses\\
+Pricing Scientist (e-commerce) & Learn the best price under changing demand & Constant step size, drift tracking\\
+LLM Post-training Engineer & Pick prompts and reply variants; policy gradients & Gradient bandit $\rightarrow$ PPO / GRPO\\
+Quantitative Researcher & Allocate capital across strategies & Explore--exploit trade-off\\
+\end{tabularx}
+\keyidea{Interview favourite: ``Explain explore vs exploit, then derive the incremental update.'' -- you can now do both.}
+\end{frame}
+
+%% =====================================================================
+\section{Wrap-Up}
+\begin{frame}{Unit I Cheat Sheet}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Estimating action values]
+Sample average: $Q_t(a)=\dfrac{\sum_{i<t}R_i\,\mathbb 1[A_i=a]}{\sum_{i<t}\mathbb 1[A_i=a]}$\\[4pt]
+Incremental: $Q_{n+1}=Q_n+\tfrac1n[R_n-Q_n]$\\[3pt]
+Constant step: $Q_{n+1}=Q_n+\alpha[R_n-Q_n]$\\[3pt]
+Convergence: $\sum\alpha_n=\infty$, $\sum\alpha_n^2<\infty$
+\end{defbox}
+\begin{defbox}[Performance]
+Regret after $T$ steps: $T\,q_*(a^*)-\sum_{t=1}^{T}R_t$
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Selecting actions]
+$\varepsilon$-greedy: greedy w.p.\ $1-\varepsilon$, random w.p.\ $\varepsilon$\\[3pt]
+UCB: $A_t=\arg\max_a\big[Q_t(a)+c\sqrt{\ln t/N_t(a)}\big]$\\[3pt]
+Soft-max: $\pi_t(a)=e^{H_t(a)}/\sum_b e^{H_t(b)}$\\[3pt]
+Gradient: $H_{t+1}(a)=H_t(a)+\alpha(R_t-\bar R_t)(\mathbb 1[a{=}A_t]-\pi_t(a))$
+\end{defbox}
+\begin{notebox}\textbf{Code:} \texttt{rlcourse/bandits.py} \;$\cdot$\; \textbf{Lab:} Exp 1, Exp 2 \;$\cdot$\; \textbf{Tests:} \texttt{tests/test\_rlcourse.py}\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Practice Questions}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Foundation and application]\small
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \btl{L1} List the four elements of RL with one example each.
+\item \btl{L2} Why is RL feedback called \emph{evaluative}? Contrast with supervised learning.
+\item \btl{L3} Arm 2 has rewards 3, 5, 1. Compute $Q$ after each pull incrementally.
+\item \btl{L3} Repeat Q3 with $\alpha=0.5$ and $Q_1=0$.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Analysis and evaluation]\small
+\begin{enumerate}\setlength{\itemsep}{4pt}\setcounter{enumi}{4}
+\item \btl{L4} At $t=20$, $c=1$: arm A $Q=2.0$, $N=15$; arm B $Q=1.6$, $N=4$. Which does UCB choose? Show the scores.
+\item \btl{L4} Why do optimistic initial values fail on a non-stationary bandit?
+\item \btl{L5} A shop may show non-best prices to at most 5\% of visitors ($k=6$). What is the largest allowed $\varepsilon$?
+\item \btl{L6} Design a bandit for choosing LLM reply styles: arms, reward, step size, logging.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{References}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}>{\leavevmode\color{golddk}\bfseries}p{0.5cm}X@{}}
+{[1]} & R.\ S.\ Sutton and A.\ G.\ Barto, \textit{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018 -- Chapters 1 and 2.\\
+{[2]} & P.\ Auer, N.\ Cesa-Bianchi and P.\ Fischer, ``Finite-time analysis of the multiarmed bandit problem,'' \textit{Machine Learning}, 47, 2002. (UCB1)\\
+{[3]} & T.\ Lattimore and C.\ Szepesv\'ari, \textit{Bandit Algorithms}, Cambridge University Press, 2020.\\
+{[4]} & L.\ Li, W.\ Chu, J.\ Langford and R.\ E.\ Schapire, ``A contextual-bandit approach to personalized news article recommendation,'' WWW, 2010.\\
+{[5]} & Course materials: Unit I notes, Experiments 1--2, \texttt{rlcourse/bandits.py}, Problem Set 1.\\
+\end{tabularx}
+\end{frame}
+
+\thankyouframe
+
+\end{document}

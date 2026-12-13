@@ -16,7 +16,7 @@ NAVY, NAVY2, GOLD, GOLDL, CRIM, LIGHT, MUTE = "#0B1F4B", "#1D3A75", "#C9A227", "
 MATERIALS = [
     ("00", "Syllabus", "2", "DOCX + PDF", "done"),
     ("01", "Unit Notes", "6", "5 units + volume", "done"),
-    ("02", "Presentations", "5", "PPTX + PDF", "done"),
+    ("02", "Presentations", "5", "Beamer + PDF", "done"),
     ("03", "Question Bank", "100", "CO + BTL L1–L6", "done"),
     ("04", "Projects", "8", "rubric + CO map", "done"),
     ("05", "Lab Manual", "10", "+ Exp 11 optional", "done"),
@@ -29,7 +29,7 @@ MATERIALS = [
     ("12", "Lesson Plan", "15", "weeks · 45 lectures", "done"),
     ("13", "CIA Papers & Keys", "3", "HoD only · git-ignored", "lock"),
     ("14", "README & Build", "5", "MIT + CC BY 4.0", "done"),
-    ("15+", "Enrichment", "7", "folders 15–21", "done"),
+    ("15+", "Enrichment", "8", "folders 15–22", "done"),
 ]
 STANDARDS = [
     ("Numbered NN_Component folders", "done"),

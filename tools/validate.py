@@ -30,7 +30,7 @@ REQUIRED = {
     "00 Syllabus": ["00_Syllabus/24UADPE315_Syllabus.docx", "00_Syllabus/24UADPE315_Syllabus.pdf"],
     "01 Unit notes": [f"01_Unit_Notes/24UADPE315_Notes_Unit{u}.pdf" for u in range(1, 6)] + ["01_Unit_Notes/24UADPE315_Notes_Complete.pdf"]
                      + [f"01_Unit_Notes/src/unit{u}_body.tex" for u in range(1, 6)],
-    "02 Presentations": [f"02_Presentations/24UADPE315_PPT_Unit{u}.{x}" for u in range(1, 6) for x in ("pptx", "pdf")],
+    "02 Presentations": [f"02_Presentations/24UADPE315_PPT_Unit{u}.pdf" for u in range(1, 6)] + [f"02_Presentations/src/24UADPE315_PPT_Unit{u}.tex" for u in range(1, 6)] + ["common/rlbeamer.sty"],
     "03 Question bank": ["03_Question_Bank/24UADPE315_QuestionBank_BTL.pdf", "03_Question_Bank/24UADPE315_QuestionBank_BTL.tex", "03_Question_Bank/24UADPE315_QuestionBank_BTL.json"],
     "04 Projects": ["04_Projects/24UADPE315_Projects.pdf"],
     "05 Lab manual": ["05_Lab_Manual/24UADPE315_LabManual.pdf", "05_Lab_Manual/24UADPE315_LabManual.tex"],
