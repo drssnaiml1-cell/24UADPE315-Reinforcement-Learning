@@ -55,6 +55,11 @@ for d in 15_AI_ML_DL_RL_Differences 16_RL_Job_Roles 17_Three_Tier_Learning_Path 
   mv -f "$d"/src/*.pdf "$d"/
 done
 
+echo "[4c] Lecture 01 Beamer deck (22) — pdfLaTeX (Times via mathptmx)"
+(cd 22_Lecture01_RL_Foundations/src && latexmk -pdf -interaction=nonstopmode -halt-on-error 24UADPE315_Lecture01_RL_Foundations.tex >/dev/null && latexmk -c >/dev/null 2>&1; rm -f *.nav *.snm *.vrb)
+mv -f 22_Lecture01_RL_Foundations/src/24UADPE315_Lecture01_RL_Foundations.pdf 22_Lecture01_RL_Foundations/
+echo "  ok  22_Lecture01_RL_Foundations/24UADPE315_Lecture01_RL_Foundations.pdf"
+
 echo "[5/6] Syllabus (00) DOCX + PDF"
 node tools/build_syllabus.js
 (cd 00_Syllabus && soffice --headless --convert-to pdf 24UADPE315_Syllabus.docx >/dev/null)

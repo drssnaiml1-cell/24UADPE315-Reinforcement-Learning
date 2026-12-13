@@ -1,0 +1,1619 @@
+%% =====================================================================
+%%  Reinforcement Learning -- Lecture 01 : Foundations
+%%  Dr S Satyanarayana Ph.D., PDF(AI), FARSC
+%%  Professor, Department of AI & DS, Sanjivani University
+%%  Compile:  TEXINPUTS=.:../../common//: latexmk -pdf 24UADPE315_Lecture01_RL_Foundations.tex
+%%  Logo:     common/sanjivani_logo.png (found through TEXINPUTS)
+%% =====================================================================
+\documentclass[aspectratio=169,11pt,xcolor=table,t]{beamer}
+
+\usepackage[T1]{fontenc}
+\usefonttheme{serif}
+\usepackage{mathptmx}            % Times New Roman text + maths
+\renewcommand{\familydefault}{\rmdefault}
+%% slightly larger small sizes for readability on a projector
+\makeatletter
+\renewcommand{\tiny}{\@setfontsize\tiny{7.2}{8.4}}
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize{8.6}{10.2}}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize{9.6}{11.4}}
+\makeatother
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{tabularx,booktabs,colortbl,array}
+
+%% ---------------------------------------------------------------- colours
+%% Indian tricolour palette (saffron / white / green), no Ashoka Chakra
+\definecolor{navy}{HTML}{0A5C1A}    % deep India green  (headings, dark fills)
+\definecolor{navy2}{HTML}{138808}   % India green
+\definecolor{gold}{HTML}{FF9933}    % saffron
+\definecolor{golddk}{HTML}{C25E00}  % deep saffron (text on white)
+\definecolor{goldlt}{HTML}{FFE6CC}  % light saffron tint
+\definecolor{cream}{HTML}{FFF7EE}   % very light saffron
+\definecolor{greenlt}{HTML}{E6F4E3} % light green tint
+\definecolor{ink}{HTML}{1C1C1C}
+\definecolor{slate}{HTML}{555555}
+\definecolor{red2}{HTML}{C0392B}
+\definecolor{green2}{HTML}{138808}
+\definecolor{teal2}{HTML}{2E7D6B}
+
+%% ---------------------------------------------------------------- beamer look
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=golddk}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\color{gold}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{navy}\textbullet}
+\setbeamersize{text margin left=0.45cm,text margin right=0.45cm}
+
+\newcommand{\AuthorLine}{Dr S Satyanarayana Ph.D., PDF(AI), FARSC \;$|$\; Professor, Dept.\ of AI \& DS, Sanjivani University}
+
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[gold] (current page.north west) rectangle ([yshift=-0.12cm]current page.north east);
+    \fill[gold] ([yshift=-1.16cm]current page.north west) rectangle ([yshift=-1.21cm]current page.north east);
+    \fill[navy2] ([yshift=-1.24cm]current page.north west) rectangle ([yshift=-1.29cm]current page.north east);
+    \node[inner sep=0pt,anchor=north east] at ([xshift=-0.35cm,yshift=-0.25cm]current page.north east)
+         {\includegraphics[height=0.78cm]{sanjivani_logo.png}};
+    \fill[gold] ([yshift=0.47cm]current page.south west) rectangle ([yshift=0.51cm]current page.south east);
+    \fill[navy2] (current page.south west) rectangle ([yshift=0.42cm]current page.south east);
+    \node[anchor=west,text=white,font=\fontsize{6.3}{7}\selectfont] at ([xshift=0.45cm,yshift=0.21cm]current page.south west) {\AuthorLine};
+    \node[anchor=east,text=white,font=\fontsize{6.3}{7}\selectfont\bfseries] at ([xshift=-0.45cm,yshift=0.21cm]current page.south east)
+         {RL $\cdot$ Lecture 01 \quad \insertframenumber\,/\,\inserttotalframenumber};
+  \end{tikzpicture}}
+
+\setbeamertemplate{headline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=west,text=golddk,font=\scriptsize\bfseries\itshape] at ([xshift=0.45cm,yshift=-0.37cm]current page.north west) {\csname insertsectionhead\endcsname};
+    \node[anchor=west,text=navy,font=\large\bfseries] at ([xshift=0.45cm,yshift=-0.8cm]current page.north west) {\csname insertframetitle\endcsname};
+  \end{tikzpicture}}
+\setbeamertemplate{frametitle}{\vspace*{1.02cm}}
+
+%% ---------------------------------------------------------------- tikz styles
+\tikzset{
+  box/.style={rounded corners=2.5pt,draw=navy,line width=0.7pt,fill=white,align=center,font=\scriptsize,inner sep=3pt},
+  nbox/.style={rounded corners=2.5pt,fill=navy,text=white,align=center,font=\scriptsize\bfseries,inner sep=3pt},
+  gbox/.style={rounded corners=2.5pt,fill=gold,text=navy,align=center,font=\scriptsize\bfseries,inner sep=3pt},
+  lbox/.style={rounded corners=2.5pt,fill=goldlt,draw=gold,text=navy,align=center,font=\scriptsize,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},line width=0.9pt,draw=navy},
+  garr/.style={-{Stealth[length=2mm]},line width=0.9pt,draw=golddk},
+  lbl/.style={font=\tiny,text=slate,align=center},
+  nohyph/.style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+}
+
+%% GridWorld (4x4): start (0,0), wall (1,1), pit (3,2) = -10, goal (3,3) = +10
+\newif\ifgwwords\gwwordsfalse
+\newcommand{\gwbase}{%
+  \foreach \x in {0,...,3}{\foreach \y in {0,...,3}{\draw[navy!35,fill=white] (\x,\y) rectangle ++(1,1);}}
+  \fill[slate!70] (1,1) rectangle ++(1,1);
+  \fill[green2] (3,3) rectangle ++(1,1);
+  \fill[red2] (3,2) rectangle ++(1,1);
+  \ifgwwords
+    \node[white,font=\tiny\bfseries] at (1.5,1.5) {WALL};
+    \node[white,font=\tiny\bfseries,align=center] at (3.5,3.5) {GOAL\\[-2pt]$+10$};
+    \node[white,font=\tiny\bfseries,align=center] at (3.5,2.5) {PIT\\[-2pt]$-10$};
+  \else
+    \node[white,font=\tiny\bfseries] at (1.5,1.5) {W};
+    \node[white,font=\tiny\bfseries] at (3.5,3.5) {$+10$};
+    \node[white,font=\tiny\bfseries] at (3.5,2.5) {$-10$};
+  \fi
+  \draw[navy,line width=0.9pt] (0,0) rectangle (4,4);}
+\newcommand{\robot}[2]{\node[circle,fill=gold,draw=navy,line width=0.6pt,text=navy,font=\tiny\bfseries,inner sep=0.5pt,minimum size=4.2mm] at (#1+0.5,#2+0.5) {R};}
+\newcommand{\pU}[2]{\draw[-{Stealth[length=1.3mm]},navy,line width=0.9pt] (#1+0.5,#2+0.22) -- (#1+0.5,#2+0.78);}
+\newcommand{\pR}[2]{\draw[-{Stealth[length=1.3mm]},navy,line width=0.9pt] (#1+0.22,#2+0.5) -- (#1+0.78,#2+0.5);}
+\newcommand{\pL}[2]{\draw[-{Stealth[length=1.3mm]},navy,line width=0.9pt] (#1+0.78,#2+0.5) -- (#1+0.22,#2+0.5);}
+
+%% ---------------------------------------------------------------- boxes
+\newtcolorbox{defbox}[1][Definition]{enhanced,colback=cream,colframe=gold,coltitle=navy,colbacktitle=goldlt,
+  fonttitle=\scriptsize\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
+  boxsep=1pt,fontupper=\scriptsize,halign=flush left,before skip=0pt,after skip=3pt}
+\newtcolorbox{notebox}{enhanced,colback=navy!5,colframe=navy,boxrule=0.5pt,leftrule=2.5pt,arc=1pt,
+  left=4pt,right=4pt,top=1.5pt,bottom=1.5pt,boxsep=1pt,fontupper=\scriptsize,halign=flush left,before skip=2pt,after skip=0pt}
+\newtcolorbox{panel}[2][]{enhanced,colback=white,colframe=navy,coltitle=white,colbacktitle=navy,
+  fonttitle=\scriptsize\bfseries,title={#2},arc=2.5pt,boxrule=0.7pt,left=3pt,right=3pt,top=3pt,bottom=2pt,
+  boxsep=1pt,height=5.6cm,valign=top,fontupper=\scriptsize,#1}
+\newcommand{\flowarrow}{\begin{tikzpicture}\fill[gold] (0,0.22) -- (0.2,0.22) -- (0.2,0.42) -- (0.48,0) -- (0.2,-0.42) -- (0.2,-0.22) -- (0,-0.22) -- cycle;\end{tikzpicture}}
+\newcommand{\keyidea}[1]{\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,arc=2pt,boxrule=0pt,left=5pt,right=5pt,top=1.5pt,bottom=1.5pt,boxsep=1pt,fontupper=\scriptsize\color{white},before skip=4pt,after skip=0pt]\textcolor{gold}{\bfseries KEY IDEA\quad}#1\end{tcolorbox}}
+
+%% Top-10 examples table (the same 10 scenarios on every definition slide)
+\newcounter{exc}
+\newcommand{\sA}{Chess / Go}\newcommand{\sB}{Self-driving}\newcommand{\sC}{Robot arm}
+\newcommand{\sD}{Robot vacuum}\newcommand{\sE}{Stock trading}\newcommand{\sF}{LLM chatbot}
+\newcommand{\sG}{Video game}\newcommand{\sH}{YouTube recs}\newcommand{\sI}{Smart AC}\newcommand{\sJ}{Drone delivery}
+\newcommand{\numc}[1]{\tikz[baseline=-0.65ex]\node[circle,fill=gold,text=navy,font=\tiny\bfseries,inner sep=0pt,minimum size=3.3mm]{#1};}
+\newcommand{\ex}[2]{\stepcounter{exc}\numc{\theexc}&\textbf{\color{navy}#1}&#2\\}
+\newenvironment{tenex}[1][Top 10 Examples]{%
+  \setcounter{exc}{0}\scriptsize\renewcommand{\arraystretch}{1.1}%
+  \begin{tcolorbox}[enhanced,colback=white,colframe=navy,title={#1},fonttitle=\scriptsize\bfseries,coltitle=white,
+     colbacktitle=navy,boxrule=0.6pt,arc=2pt,left=1pt,right=1pt,top=1pt,bottom=1pt,boxsep=1pt,before skip=0pt]%
+  \rowcolors{1}{cream}{white}%
+  \begin{tabular}{@{\,}c@{\hspace{3pt}}>{\raggedright\arraybackslash}p{2.12cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-3.03cm\relax}@{}}}
+ {\end{tabular}\end{tcolorbox}}
+
+%% Full-bleed part divider
+\newcommand{\tricolourframe}{%
+  \fill[gold] (current page.north west) rectangle ([yshift=-0.42cm]current page.north east);
+  \fill[navy2] (current page.south west) rectangle ([yshift=0.42cm]current page.south east);}
+\newcommand{\partslide}[3]{%
+  \section{#2}
+  {\setbeamertemplate{background}{%
+    \begin{tikzpicture}[remember picture,overlay]
+      \tricolourframe
+      \node[inner sep=0pt,anchor=north east] at ([xshift=-0.5cm,yshift=-0.75cm]current page.north east)
+           {\includegraphics[height=1.0cm]{sanjivani_logo.png}};
+      \node[circle,fill=gold,minimum size=3.1cm] (n) at ([xshift=2.9cm,yshift=-0.1cm]current page.west) {};
+      \node[circle,draw=navy2,line width=3pt,minimum size=3.45cm] at (n) {};
+      \node[text=white,font=\fontsize{48}{48}\selectfont\bfseries] at (n) {#1};
+      \node[nohyph,anchor=south west,text=navy,font=\fontsize{24}{28}\selectfont\bfseries,text width=10.2cm,align=left]
+           at ([xshift=5.3cm,yshift=0.1cm]current page.west) {#2};
+      \draw[gold,line width=2.5pt] ([xshift=5.35cm,yshift=-0.05cm]current page.west) -- ++(3.2,0);
+      \draw[navy2,line width=2.5pt] ([xshift=8.55cm,yshift=-0.05cm]current page.west) -- ++(3.2,0);
+      \node[anchor=north west,text=ink,font=\large\itshape,text width=10.2cm,align=left]
+           at ([xshift=5.3cm,yshift=-0.25cm]current page.west) {#3};
+      \node[anchor=west,text=white,font=\fontsize{6.3}{7}\selectfont] at ([xshift=0.45cm,yshift=0.21cm]current page.south west) {\AuthorLine};
+    \end{tikzpicture}}
+  \begin{frame}[plain]\end{frame}}}
+
+\title{Reinforcement Learning -- Lecture 01: Foundations}
+\author{Dr S Satyanarayana Ph.D., PDF(AI), FARSC}
+\institute{Department of AI \& DS, Sanjivani University}
+\date{December 2026}
+
+\begin{document}
+
+%% =====================================================================
+%%  TITLE
+%% =====================================================================
+{\setbeamertemplate{background}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \tricolourframe
+  \fill[gold] ([xshift=0.75cm,yshift=-1.0cm]current page.north west) rectangle ([xshift=0.87cm,yshift=-6.0cm]current page.north west);
+  \fill[navy2] ([xshift=0.87cm,yshift=-1.0cm]current page.north west) rectangle ([xshift=0.99cm,yshift=-6.0cm]current page.north west);
+  \node[anchor=north west,text=golddk,font=\small\bfseries] at ([xshift=1.3cm,yshift=-0.95cm]current page.north west)
+       {Lecture 01 \;$\cdot$\; First Class};
+  \node[anchor=north west,text=navy,font=\fontsize{36}{38}\selectfont\bfseries,align=left]
+       at ([xshift=1.22cm,yshift=-1.45cm]current page.north west) {Reinforcement\\Learning};
+  \node[nohyph,anchor=north west,text=ink,font=\large\itshape,align=left,text width=8.3cm]
+       at ([xshift=1.25cm,yshift=-4.05cm]current page.north west)
+       {Foundations: AI vs ML vs DL vs RL, RL in modern LLMs, top applications, the core vocabulary of RL, and RL careers};
+  \node[anchor=south west,text=slate,font=\small] at ([xshift=1.3cm,yshift=0.75cm]current page.south west)
+       {Department of Artificial Intelligence \& Data Science \;$\cdot$\; December 2026};
+  \node[anchor=north] at ([xshift=-3.0cm,yshift=-0.95cm]current page.north east)
+       {\includegraphics[width=5.0cm]{sanjivani_logo.png}};
+  \draw[gold,line width=0.8pt] ([xshift=-5.6cm,yshift=-2.55cm]current page.north east) -- ++(5.2,0);
+  \node[anchor=north,text width=5.6cm,align=center,font=\normalsize] at ([xshift=-3.0cm,yshift=-2.85cm]current page.north east)
+       {\textcolor{slate}{\small\itshape Presented by}\\[4pt]
+        {\color{navy}\bfseries\LARGE Dr S Satyanarayana}\\[3pt]
+        {\color{golddk}\bfseries\normalsize Ph.D., PDF(AI), FARSC}\\[6pt]
+        {\color{ink}Professor}\\
+        {\color{ink}Department of AI \& DS}\\
+        {\color{ink}Sanjivani University, Kopargaon}};
+\end{tikzpicture}
+\end{frame}}
+
+%% =====================================================================
+%%  ROADMAP
+%% =====================================================================
+\section{Lecture Roadmap}
+\begin{frame}{Today's Roadmap}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\num/\head/\body/\c in {
+    0/01/AI vs ML vs DL vs RL/{Input $\rightarrow$ process $\rightarrow$ output for each paradigm, with real datasets}/navy2,
+    1/02/RL in Modern LLMs/{RLHF, DPO, GRPO and reasoning models -- why ChatGPT needs RL}/golddk,
+    2/03/Top 10 Applications/{From AlphaGo to chip design: where RL creates value}/navy2,
+    3/04/Fundamental Definitions/{13 core terms, each with a diagram and 10 examples}/golddk,
+    4/05/RL Careers/{Job roles, sector-wise demand and salaries in India \& abroad}/navy2}{
+    \node[fill=\c,rounded corners=3pt,minimum width=2.82cm,minimum height=4.5cm] (c\i) at (\i*3.02,0) {};
+    \node[circle,fill=white,text=\c,font=\large\bfseries,minimum size=0.95cm] at ([yshift=-0.72cm]c\i.north) {\num};
+    \node[nohyph,text=white,font=\small\bfseries,text width=2.6cm,align=center] at ([yshift=-1.7cm]c\i.north) {\head};
+    \draw[white,line width=1pt] ([xshift=-0.5cm,yshift=-2.2cm]c\i.north) -- ([xshift=0.5cm,yshift=-2.2cm]c\i.north);
+    \node[nohyph,text=white,text width=2.6cm,align=center,anchor=north,font=\scriptsize] at ([yshift=-2.35cm]c\i.north) {\body};
+  }
+
+\end{tikzpicture}
+\keyidea{By the end of this class you should be able to explain what makes RL different, why it matters for LLMs, use the RL vocabulary correctly -- and see where RL can take your career.}
+\end{frame}
+
+%% =====================================================================
+%%  PART 01  AI vs ML vs DL vs RL
+%% =====================================================================
+\partslide{01}{AI vs ML vs DL vs RL}{Same question for every paradigm: what is the input, what is the process, what is the output?}
+
+\begin{frame}{The Big Picture: How AI, ML, DL and RL Relate}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.47\textwidth}\centering
+\begin{tikzpicture}[scale=0.92]
+  \draw[fill=navy!7,draw=navy,line width=1pt] (0,0) ellipse (3.65 and 2.85);
+  \node[font=\small\bfseries,text=navy] at (0,2.4) {Artificial Intelligence};
+  \node[font=\tiny,text=slate] at (0,2.08) {rules, search, logic, planning \dots};
+  \draw[fill=navy!16,draw=navy,line width=0.8pt] (0,-0.38) ellipse (3.0 and 2.15);
+  \node[font=\small\bfseries,text=navy] at (0,1.42) {Machine Learning};
+  \draw[fill=navy,draw=navy] (-0.95,-0.78) ellipse (1.5 and 1.22);
+  \node[font=\footnotesize\bfseries,text=white,align=center] at (-1.55,-0.72) {Deep\\Learning};
+  \draw[fill=gold,fill opacity=0.82,draw=golddk,line width=0.8pt] (0.95,-0.78) ellipse (1.5 and 1.22);
+  \node[font=\footnotesize\bfseries,text=navy,align=center] at (1.6,-0.72) {Reinf.\\Learning};
+  \node[font=\tiny\bfseries,text=white,align=center] at (0,-0.78) {Deep\\RL};
+  \draw[golddk,line width=0.6pt] (0,-1.15) -- (0,-2.0) node[below,font=\tiny,text=navy,align=center,fill=white,inner sep=1.5pt,rounded corners=1pt] {DQN, AlphaGo, RLHF};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.51\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\columncolor{navy}\color{white}\bfseries\centering\arraybackslash}m{0.9cm}>{\raggedright\arraybackslash}X@{}}
+AI & Any technique that makes machines do tasks needing human intelligence. \textit{Ex: rule-based expert systems, Deep Blue chess (1997).}\\[1pt]
+ML & A subset of AI that \textbf{learns patterns from data} instead of hand-written rules. \textit{Ex: spam filter, house-price prediction.}\\[1pt]
+DL & ML with \textbf{many-layer neural networks} that learn features directly from raw data. \textit{Ex: face recognition, GPT pre-training.}\\[1pt]
+\cellcolor{gold}\color{navy}RL & ML paradigm where an \textbf{agent learns by acting} and receiving \textbf{rewards}, maximising long-term reward. \textit{Ex: AlphaGo, RLHF for ChatGPT.}\\
+\end{tabularx}
+\keyidea{AI $\supset$ ML $\supset$ \{DL, RL\}. RL is a \emph{type of learning problem}; DL is a \emph{tool}. Combine them $\Rightarrow$ Deep RL.}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- AI IPO
+\begin{frame}{Classical AI (Rule-Based): Input $\rightarrow$ Process $\rightarrow$ Output}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{INPUT} \; Facts + Expert Rules}
+\textbf{Dataset:} Bank loan applicants\\[2pt]
+{\tiny\renewcommand{\arraystretch}{1.15}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}lccc@{}}
+\rowcolor{navy!12}\textbf{App.} & \textbf{Income} & \textbf{CIBIL} & \textbf{Loans}\\
+A & 8 L/yr & 780 & 0\\
+B & 3 L/yr & 590 & 2\\
+C & 6 L/yr & 720 & 1\\
+D & 12 L/yr & 810 & 3\\
+\end{tabular}}\\[4pt]
+\textbf{Rules written by a human expert:}\\[1pt]
+{\tiny R1: IF score $<700$ THEN reject\\
+R2: IF loans $>1$ THEN reject\\
+R3: ELSE approve}\\[3pt]
+{\tiny\color{slate}No training data needed -- knowledge is \emph{programmed}.}
+\end{panel}
+\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{PROCESS} \; Inference Engine}
+\par\centering
+\begin{tikzpicture}[font=\tiny,node distance=0.32cm]
+  \node[nbox,font=\tiny\bfseries] (in) {Applicant facts};
+  \node[draw=navy,fill=goldlt,diamond,aspect=2.3,inner sep=0.5pt,align=center,below=0.3cm of in] (d1) {score\\$\ge 700$?};
+  \node[draw=navy,fill=goldlt,diamond,aspect=2.3,inner sep=0.5pt,align=center,below=0.42cm of d1] (d2) {loans\\$\le 1$?};
+  \node[box,font=\tiny\bfseries,fill=green2!15,below=0.42cm of d2] (ok) {APPROVE};
+  \node[box,font=\tiny\bfseries,fill=red2!15,right=0.35cm of d1] (r1) {REJECT};
+  \node[box,font=\tiny\bfseries,fill=red2!15,right=0.35cm of d2] (r2) {REJECT};
+  \draw[arr] (in) -- (d1);
+  \draw[arr] (d1) -- node[right,font=\tiny]{yes} (d2);
+  \draw[arr] (d2) -- node[right,font=\tiny]{yes} (ok);
+  \draw[arr] (d1) -- node[above,font=\tiny]{no} (r1);
+  \draw[arr] (d2) -- node[above,font=\tiny]{no} (r2);
+\end{tikzpicture}\\[2pt]
+{\tiny\raggedright Forward chaining: apply IF--THEN rules to facts until a conclusion fires.\par}
+\end{panel}
+\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{OUTPUT} \; Decision + Explanation}
+{\tiny\renewcommand{\arraystretch}{1.3}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}lll@{}}
+\rowcolor{navy!12}\textbf{App.} & \textbf{Decision} & \textbf{Why}\\
+A & \textcolor{green2}{\bfseries Approve} & R3\\
+B & \textcolor{red2}{\bfseries Reject} & R1\\
+C & \textcolor{green2}{\bfseries Approve} & R3\\
+D & \textcolor{red2}{\bfseries Reject} & R2\\
+\end{tabular}}\\[6pt]
+\textbf{Strengths}\\[-1pt]{\tiny $+$ fully explainable, $+$ no data needed}\\[3pt]
+\textbf{Weaknesses}\\[-1pt]{\tiny $-$ cannot learn or adapt\\ $-$ rules break on unseen cases\\ $-$ experts are costly to encode}
+\end{panel}
+\end{column}
+\end{columns}
+\keyidea{Classical AI = \textbf{human writes the rules}, machine applies them. Nothing is learned from data.}
+\end{frame}
+
+%% ---------------------------------------------------------------- ML IPO
+\begin{frame}{Machine Learning (Supervised): Input $\rightarrow$ Process $\rightarrow$ Output}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{INPUT} \; Labelled Dataset $(x, y)$}
+\textbf{Dataset:} Pune house prices, 1{,}000 rows\\[2pt]
+{\tiny\renewcommand{\arraystretch}{1.12}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}ccccc@{}}
+\rowcolor{navy!12}\textbf{sqft} & \textbf{BHK} & \textbf{Age} & \textbf{km} & \textbf{\color{golddk}Price}\\
+850 & 2 & 5 & 12 & 48 L\\
+1200 & 2 & 2 & 8 & 76 L\\
+1500 & 3 & 10 & 15 & 82 L\\
+1750 & 3 & 1 & 6 & 1.25 Cr\\
+2400 & 4 & 4 & 9 & 1.80 Cr\\
+\multicolumn{5}{c}{\dots\ 995 more rows}\\
+\end{tabular}}\\[4pt]
+{\tiny\textbf{Features $x$}: area, BHK, age, distance to city centre\\
+\textbf{Label $y$}: actual selling price (the ``right answer'')}
+\end{panel}
+\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{PROCESS} \; Learn $f(x)\approx y$}
+\par\centering
+\begin{tikzpicture}[font=\tiny,node distance=0.2cm]
+  \node[box,font=\tiny,minimum width=3.7cm] (a) {1. Clean, encode, scale features};
+  \node[box,font=\tiny,minimum width=3.7cm,below=of a] (b) {2. Split: 800 train / 200 test};
+  \node[nbox,font=\tiny\bfseries,minimum width=3.7cm,below=of b] (c) {3. Train Random Forest / Regression};
+  \node[box,font=\tiny,minimum width=3.7cm,below=of c] (d) {4. Minimise error $\sum(y-\hat y)^2$};
+  \node[gbox,font=\tiny\bfseries,minimum width=3.7cm,below=of d] (e) {5. Evaluate on test: $R^2 = 0.91$};
+  \foreach \u/\v in {a/b,b/c,c/d,d/e}{\draw[arr] (\u) -- (\v);}
+\end{tikzpicture}\\[3pt]
+{\tiny\raggedright A \textbf{teacher} (the label) tells the model the correct answer for every example.\par}
+\end{panel}
+\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{OUTPUT} \; Prediction for New Data}
+\textbf{New house (never seen):}\\[2pt]
+{\tiny\renewcommand{\arraystretch}{1.12}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}cccc@{}}
+\rowcolor{navy!12}\textbf{sqft} & \textbf{BHK} & \textbf{Age} & \textbf{km}\\
+1300 & 3 & 3 & 10\\
+\end{tabular}}\\[6pt]
+\par\centering
+\begin{tikzpicture}
+  \node[fill=navy,rounded corners=3pt,text=white,minimum width=3.6cm,minimum height=1.1cm,align=center]
+    {\tiny Predicted price\\[1pt]{\large\bfseries\color{gold}Rs.\ 79 Lakh}};
+\end{tikzpicture}\\[5pt]
+\raggedright{\tiny\textbf{Learned model:} $\hat y = f_\theta(x)$\\
+\textbf{Typical error:} $\pm$ Rs.\ 4 L\\[2pt]
+\textbf{Other ML outputs:} class label (spam / not-spam), cluster ID, anomaly score.}
+\end{panel}
+\end{column}
+\end{columns}
+\keyidea{ML = \textbf{machine learns the rules from labelled examples}. Feedback is immediate and exact: ``the answer was 76 L''.}
+\end{frame}
+
+%% ---------------------------------------------------------------- DL IPO
+\begin{frame}{Deep Learning: Input $\rightarrow$ Process $\rightarrow$ Output}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{INPUT} \; Raw Image Data}
+\textbf{Dataset:} Cats vs Dogs, 25{,}000 labelled images, $224\times224\times3$ pixels\\[3pt]
+\par\centering
+\begin{tikzpicture}
+  \pgfmathsetseed{11}
+  \foreach \k/\lab/\col in {0/cat/gold,1/dog/navy,2/dog/navy,3/cat/gold,4/dog/navy,5/cat/gold}{
+    \pgfmathsetmacro{\ox}{mod(\k,3)*1.3}
+    \pgfmathsetmacro{\oy}{-floor(\k/3)*1.35}
+    \foreach \i in {0,...,4}{\foreach \j in {0,...,4}{
+      \pgfmathtruncatemacro{\s}{20+70*rnd}
+      \fill[\col!\s] (\ox+\i*0.19,\oy+\j*0.19) rectangle ++(0.19,0.19);}}
+    \draw[navy,line width=0.4pt] (\ox,\oy) rectangle ++(0.95,0.95);
+    \node[font=\tiny\bfseries,text=navy] at (\ox+0.475,\oy-0.14) {\lab};}
+\end{tikzpicture}\\[2pt]
+\raggedright{\tiny Each image = \textbf{150{,}528 numbers}. No hand-crafted features -- the network must discover ``ears'', ``whiskers'', ``snout'' itself.}
+\end{panel}
+\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{PROCESS} \; Deep CNN}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \fill[navy!25] (0,0) rectangle (0.55,1.6);  \node[lbl] at (0.27,-0.22) {Image};
+  \foreach \d in {0,0.08,0.16,0.24}{\fill[navy!55,draw=white,line width=0.2pt] (0.95+\d,0.15+\d*0.4) rectangle ++(0.14,1.25);}
+  \node[lbl] at (1.15,-0.22) {Conv};
+  \foreach \d in {0,0.08,0.16,0.24,0.32,0.40}{\fill[navy!75,draw=white,line width=0.2pt] (1.8+\d,0.35+\d*0.3) rectangle ++(0.12,0.85);}
+  \node[lbl] at (2.05,-0.22) {Pool};
+  \foreach \y in {0.2,0.5,0.8,1.1,1.4}{\fill[navy] (2.85,\y) circle (0.09);}
+  \node[lbl] at (2.85,-0.22) {FC};
+  \fill[gold] (3.45,1.05) circle (0.11); \fill[gold!60] (3.45,0.55) circle (0.11);
+  \node[lbl] at (3.5,-0.22) {Out};
+  \foreach \y in {0.2,0.5,0.8,1.1,1.4}{\draw[navy!40,line width=0.25pt] (2.85,\y) -- (3.45,1.05); \draw[navy!40,line width=0.25pt] (2.85,\y) -- (3.45,0.55);}
+  \draw[arr,line width=0.6pt] (0.6,0.8) -- (0.92,0.8);
+  \draw[arr,line width=0.6pt] (1.47,0.8) -- (1.77,0.8);
+  \draw[arr,line width=0.6pt] (2.36,0.8) -- (2.72,0.8);
+\end{tikzpicture}\\[4pt]
+\raggedright{\tiny\textbf{Layer by layer:} edges $\rightarrow$ textures $\rightarrow$ parts (eyes, ears) $\rightarrow$ whole object.\\[2pt]
+\textbf{Training:} back-propagation + gradient descent on cross-entropy loss, GPU, $\sim$20 epochs.\\[2pt]
+\textbf{Parameters:} millions of weights $\theta$ learned automatically.}
+\end{panel}
+\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{OUTPUT} \; Class Probabilities}
+\textbf{New photo $\rightarrow$ network $\rightarrow$}\\[5pt]
+\begin{tikzpicture}[font=\tiny]
+  \node[anchor=east] at (0,0.6) {Dog};
+  \fill[navy] (0.1,0.47) rectangle (3.2,0.73); \node[anchor=west,text=white,font=\tiny\bfseries] at (0.15,0.6) {0.94};
+  \node[anchor=east] at (0,0) {Cat};
+  \fill[gold] (0.1,-0.13) rectangle (0.3,0.13); \node[anchor=west] at (0.33,0) {0.06};
+\end{tikzpicture}\\[6pt]
+\par\centering
+\begin{tikzpicture}
+  \node[fill=navy,rounded corners=3pt,text=white,minimum width=3.6cm,minimum height=0.9cm,align=center]
+    {\tiny Final prediction\\[1pt]{\normalsize\bfseries\color{gold}DOG (94\%)}};
+\end{tikzpicture}\\[5pt]
+\raggedright{\tiny\textbf{Same idea powers:} face unlock, medical X-ray screening, speech-to-text, and the \textbf{pre-training of LLMs} (predict the next token).}
+\end{panel}
+\end{column}
+\end{columns}
+\keyidea{DL = ML with deep neural networks that \textbf{learn the features themselves} from raw data -- but it still needs labels or a target.}
+\end{frame}
+
+%% ---------------------------------------------------------------- RL IPO
+\begin{frame}{Reinforcement Learning: Input $\rightarrow$ Process $\rightarrow$ Output}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{INPUT} \; Environment + Reward}
+{\tiny\textbf{No fixed dataset.} The agent \emph{generates} its own data by acting in a 4$\times$4 GridWorld.\par}
+\vspace{2pt}
+\begin{minipage}[c]{1.75cm}
+\begin{tikzpicture}[scale=0.42]\gwbase\robot{0}{0}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{2.45cm}\tiny\raggedright
+start (0,0)\\ goal \textcolor{green2}{$+10$}, pit \textcolor{red2}{$-10$}\\ each step $-1$\\ W = wall
+\end{minipage}\\[4pt]
+\textbf{Experience tuples $(s,a,r,s')$:}\\[1pt]
+{\tiny\renewcommand{\arraystretch}{1.02}\rowcolors{2}{cream}{white}
+\begin{tabular}{@{}cccc@{}}
+\rowcolor{navy!12}\textbf{$s$} & \textbf{$a$} & \textbf{$r$} & \textbf{$s'$}\\
+(0,0) & $\rightarrow$ & $-1$ & (1,0)\\
+(2,1) & $\uparrow$ & $-1$ & (2,2)\\
+(2,2) & $\rightarrow$ & \textcolor{red2}{$-10$} & PIT\\
+(2,3) & $\rightarrow$ & \textcolor{green2}{$+10$} & GOAL\\
+\end{tabular}}
+\end{panel}
+\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{PROCESS} \; Trial \& Error Loop}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[nbox,minimum width=1.9cm,minimum height=0.6cm] (ag) at (0,1.25) {AGENT};
+  \node[gbox,minimum width=1.9cm,minimum height=0.6cm] (en) at (0,0) {ENVIRONMENT};
+  \draw[arr] (ag.east) -- ++(0.3,0) |- (en.east);
+  \draw[arr] (en.west) -- ++(-0.3,0) |- (ag.west);
+  \node[font=\tiny,anchor=west] at (1.3,0.62) {$a_t$};
+  \node[font=\tiny,anchor=east,align=right] at (-1.3,0.62) {$s_{t+1}$\\$r_{t+1}$};
+\end{tikzpicture}\par
+\vspace{3pt}
+\raggedright{\tiny\textbf{Repeat for thousands of episodes:}\\
+1.\ observe state $s$\\
+2.\ pick action $a$ (explore or exploit)\\
+3.\ receive reward $r$ and next state $s'$\\
+4.\ update the estimate (Q-learning):\par}
+\vspace{2pt}
+{\centering\fontsize{5.5}{6.5}\selectfont $Q(s,a)\leftarrow Q(s,a)+\alpha\big[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big]$\par}
+\vspace{1pt}
+{\tiny\color{slate}$\alpha$ = learning rate, $\gamma=0.9$ = discount\par}
+\end{panel}
+\end{column}
+\begin{column}{0.03\textwidth}\centering\flowarrow\end{column}
+\begin{column}{0.315\textwidth}
+\begin{panel}{\textcolor{gold}{OUTPUT} \; A Policy $\pi(s)\rightarrow a$}
+\textbf{Learned optimal policy} (best move in every cell):\\[2pt]
+\par\centering
+\begin{tikzpicture}[scale=0.5]
+  \gwbase
+  \pR{0}{3}\pR{1}{3}\pR{2}{3}
+  \pU{0}{2}\pU{1}{2}\pU{2}{2}
+  \pU{0}{1}\pU{2}{1}\pL{3}{1}
+  \pU{0}{0}\pR{1}{0}\pU{2}{0}\pU{3}{0}
+  \draw[gold,line width=1.6pt,opacity=0.75,-{Stealth[length=2mm]}] (0.5,0.5) -- (0.5,3.5) -- (2.95,3.5);
+\end{tikzpicture}\\[3pt]
+\raggedright{\tiny\textbf{Behaviour:} shortest safe path, 6 steps, avoids the pit.\\
+\textbf{Expected return from start:} $V(\text{start}) = 1.81$\\[2pt]
+Output is \textbf{not a label} -- it is a \textbf{strategy for acting}.}
+\end{panel}
+\end{column}
+\end{columns}
+\keyidea{RL = \textbf{learn by doing}. No one gives the right action; only a (possibly delayed) reward says how good the outcome was.}
+\end{frame}
+
+%% ---------------------------------------------------------------- 3 paradigms
+\begin{frame}{Three Learning Paradigms: What Kind of Feedback?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{panel}[height=5.05cm]{Supervised Learning}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[box] (x) {input $x$};
+  \node[nbox,right=0.35cm of x] (m) {model};
+  \node[box,right=0.35cm of m] (yh) {$\hat y$};
+  \node[gbox,below=0.45cm of yh] (y) {label $y$};
+  \node[box,fill=red2!12,below=0.45cm of m] (e) {error};
+  \draw[arr] (x)--(m); \draw[arr] (m)--(yh); \draw[arr] (yh)--(y);
+  \draw[arr] (y)--(e); \draw[arr] (e)--(m);
+\end{tikzpicture}\\[4pt]
+\raggedright
+\textbf{Data:} $\{(x_i, y_i)\}$\\
+\textbf{Feedback:} the \emph{correct answer}\\
+\textbf{Analogy:} teacher with an answer key\\
+\textbf{Ex:} spam filter, price prediction
+\end{panel}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{panel}[height=5.05cm]{Unsupervised Learning}
+\par\centering
+\begin{tikzpicture}
+  \pgfmathsetseed{3}
+  \foreach \cx/\cy/\c in {0.4/0.4/navy,1.7/1.0/gold,0.6/1.5/teal2}{
+    \draw[\c,dashed,line width=0.5pt] (\cx,\cy) circle (0.42);
+    \foreach \k in {1,...,7}{\fill[\c] (\cx+0.55*rand*0.55,\cy+0.55*rand*0.55) circle (0.05);}}
+\end{tikzpicture}\\[4pt]
+\raggedright
+\textbf{Data:} $\{x_i\}$ only, no labels\\
+\textbf{Feedback:} none -- find structure\\
+\textbf{Analogy:} sorting photos into piles\\
+\textbf{Ex:} customer segments, topic modelling
+\end{panel}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{panel}[height=5.05cm,colframe=golddk,colbacktitle=golddk]{Reinforcement Learning}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[nbox] (a) {agent};
+  \node[gbox,right=1.2cm of a] (e) {world};
+  \draw[arr] (a.north east) to[bend left=30] node[above]{action} (e.north west);
+  \draw[arr] (e.south west) to[bend left=30] node[below]{state, reward} (a.south east);
+\end{tikzpicture}\\[6pt]
+\raggedright
+\textbf{Data:} $(s, a, r, s')$ from interaction\\
+\textbf{Feedback:} a \emph{score}, often delayed\\
+\textbf{Analogy:} training a dog with treats\\
+\textbf{Ex:} AlphaGo, robots, RLHF
+\end{panel}
+\end{column}
+\end{columns}
+\keyidea{Supervised = ``\emph{this} is right''.\; Unsupervised = ``find patterns''.\; RL = ``that was worth $+10$ -- figure out why''.}
+\end{frame}
+
+%% ---------------------------------------------------------------- comparison table
+\begin{frame}{Side-by-Side Comparison}
+\scriptsize
+\renewcommand{\arraystretch}{1.28}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\leavevmode\color{navy}}p{2.45cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\columncolor{goldlt}\raggedright\arraybackslash}X@{}}
+\rowcolor{navy}\textcolor{white}{Aspect} & \textcolor{white}{\bfseries Classical AI} & \textcolor{white}{\bfseries Machine Learning} & \textcolor{white}{\bfseries Deep Learning} & \cellcolor{gold}\textcolor{navy}{\bfseries Reinforcement Learning}\\
+Core idea & Encode expert rules & Learn mapping $x\rightarrow y$ & Learn features + mapping & Learn behaviour by interaction\\
+Input data & Facts + rules & Tabular, labelled & Images, audio, text (raw) & States, actions, rewards (self-generated)\\
+Feedback & None & Correct label & Correct label / next token & Scalar reward, often delayed\\
+Output & Decision & Prediction / class & Prediction / embedding & Policy (sequence of decisions)\\
+Time dimension & Static & Static (i.i.d.) & Static (i.i.d.) & Sequential: actions change future data\\
+Typical algorithms & Expert systems, A$^*$ search & Linear reg., SVM, Random Forest & CNN, RNN, Transformer & Q-learning, DQN, PPO, GRPO\\
+Landmark example & Deep Blue (1997) & Credit scoring & ImageNet, GPT pre-training & AlphaGo (2016), ChatGPT RLHF\\
+\end{tabularx}
+\keyidea{RL is the only paradigm where \textbf{the learner's own decisions determine what data it sees next}.}
+\end{frame}
+
+%% =====================================================================
+%%  PART 02  RL in modern LLMs
+%% =====================================================================
+\partslide{02}{RL in Modern Large Language Models}{Pre-training teaches an LLM to \emph{talk}; reinforcement learning teaches it to be \emph{helpful, safe and to reason}.}
+
+\begin{frame}{Why Does an LLM Need Reinforcement Learning?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.4\textwidth}
+\begin{defbox}[The problem with a pre-trained model]
+A base LLM is trained only to \textbf{predict the next token} of internet text. It imitates what is \emph{likely}, not what is \emph{good}.
+\end{defbox}
+\scriptsize
+\textbf{Prompt:} \textit{``Explain photosynthesis to a 10-year-old.''}\\[3pt]
+\begin{tcolorbox}[colback=red2!8,colframe=red2,boxrule=0.5pt,arc=2pt,left=3pt,right=3pt,top=1pt,bottom=1pt,fontupper=\tiny,before skip=2pt,after skip=3pt]
+\textbf{Base model:} ``Explain photosynthesis to a 12-year-old. Explain respiration to\dots'' \emph{(continues the list -- looks like web text)}
+\end{tcolorbox}
+\begin{tcolorbox}[colback=green2!8,colframe=green2,boxrule=0.5pt,arc=2pt,left=3pt,right=3pt,top=1pt,bottom=1pt,fontupper=\tiny,before skip=0pt,after skip=0pt]
+\textbf{After RL:} ``Plants are like tiny chefs. They use sunlight as the stove, water and air as ingredients, and cook their own food (sugar)\dots''
+\end{tcolorbox}
+\end{column}
+\begin{column}{0.57\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\t/\b in {
+    0/Helpfulness/{Follows instructions, answers the actual question},
+    1/Harmlessness/{Declines dangerous requests, avoids toxic output},
+    2/Honesty/{Admits uncertainty, fewer made-up facts},
+    3/Reasoning/{Step-by-step maths \& code, rewarded when verified correct},
+    4/Tool use \& agents/{Learns when to search, call APIs, run code},
+    5/Style \& format/{Concise, structured, matches user preferences}}{
+    \pgfmathsetmacro{\cx}{mod(\i,2)*4.25}
+    \pgfmathsetmacro{\cy}{-floor(\i/2)*1.72}
+    \node[fill=navy,rounded corners=3pt,minimum width=4.05cm,minimum height=1.55cm] (k\i) at (\cx,\cy) {};
+    \node[circle,fill=gold,text=navy,font=\tiny\bfseries,minimum size=4mm,inner sep=0pt,anchor=north west] at ([xshift=4pt,yshift=-4pt]k\i.north west) {\the\numexpr\i+1\relax};
+    \node[text=gold,font=\scriptsize\bfseries,anchor=west] at ([xshift=0.62cm,yshift=-0.3cm]k\i.north west) {\t};
+    \node[text=white,text width=3.6cm,align=left,anchor=north west] at ([xshift=0.15cm,yshift=-0.62cm]k\i.north west) {\b};}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\keyidea{Next-token prediction gives \textbf{knowledge}; RL turns that knowledge into \textbf{useful, aligned behaviour}.}
+\end{frame}
+
+\begin{frame}{The RLHF Pipeline: Input $\rightarrow$ Process $\rightarrow$ Output}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\n/\h/\inp/\proc/\out/\c in {
+    0/1/Pre-training/{Trillions of tokens: web, books, code}/{Self-supervised next-token prediction}/{Base model (knows language \& facts)}/navy,
+    1/2/Supervised Fine-Tuning/{$\sim$13k prompts with human-written ideal answers}/{Supervised learning on demonstrations}/{SFT model (follows instructions)}/navy2,
+    2/3/Reward Model/{$\sim$33k prompts; humans rank answers A $\succ$ B $\succ$ C}/{Train $r_\phi(x,y)$ to score answers like humans}/{Reward model (automatic judge)}/teal2,
+    3/4/RL Optimisation (PPO)/{$\sim$31k prompts; model generates answers}/{Reward model scores each answer; PPO maximises it with a KL penalty}/{Aligned assistant (e.g.\ InstructGPT, ChatGPT)}/golddk}{
+    \node[fill=\c,rounded corners=3pt,minimum width=3.45cm,minimum height=0.62cm,text=white,font=\scriptsize\bfseries] (h\i) at (\i*3.75,0) {\n.\ \h};
+    \node[box,text width=3.2cm,minimum height=0.95cm,anchor=north,align=left] (in\i) at ([yshift=-0.12cm]h\i.south) {\textcolor{golddk}{\bfseries INPUT}\\\inp};
+    \node[box,text width=3.2cm,minimum height=0.95cm,anchor=north,align=left,fill=cream] (pr\i) at ([yshift=-0.12cm]in\i.south) {\textcolor{golddk}{\bfseries PROCESS}\\\proc};
+    \node[box,text width=3.2cm,minimum height=0.95cm,anchor=north,align=left,fill=navy!7] (ou\i) at ([yshift=-0.12cm]pr\i.south) {\textcolor{golddk}{\bfseries OUTPUT}\\\out};
+  }
+  \foreach \i/\j in {0/1,1/2,2/3}{\draw[garr,line width=1.5pt] (h\i.east) -- (h\j.west);}
+\end{tikzpicture}
+\vspace{2pt}
+\keyidea{In InstructGPT (Ouyang et al., 2022) people preferred the \textbf{1.3B RLHF model} over the \textbf{175B GPT-3} -- alignment beat a 100$\times$ larger model.}
+\end{frame}
+
+\begin{frame}{Seeing an LLM as an RL Agent}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\leavevmode\color{navy}}p{1.75cm}X@{}}
+\rowcolor{navy}\textcolor{white}{RL term} & \textcolor{white}{\bfseries In an LLM}\\
+Agent / Policy & The LLM itself, $\pi_\theta(\text{token}\mid\text{context})$\\
+State $s_t$ & Prompt + tokens generated so far\\
+Action $a_t$ & Next token from a vocabulary of $\sim$50k--200k\\
+Episode & One complete response, until \texttt{<end>}\\
+Reward $r$ & Reward-model score, human rating or a verifier (unit tests, correct maths answer)\\
+Environment & User prompt + judge; appending a token is deterministic\\
+\end{tabularx}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{defbox}[RLHF objective]
+\[
+\max_{\theta}\;\mathbb{E}_{x\sim\mathcal D,\;y\sim\pi_\theta(\cdot\mid x)}\big[\,r_\phi(x,y)\,\big]\;-\;\beta\, D_{\mathrm{KL}}\!\big(\pi_\theta \,\|\, \pi_{\text{ref}}\big)
+\]
+\vspace{-8pt}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[\textcolor{gold}{$\blacktriangleright$}] first term: produce answers the judge scores highly
+\item[\textcolor{gold}{$\blacktriangleright$}] KL term: stay close to the SFT model, so it does not ``hack'' the reward with gibberish
+\end{itemize}
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[box] (p) {``Capital of\\India is''};
+  \node[nbox,right=0.35cm of p] (l) {LLM\\$\pi_\theta$};
+  \node[box,right=0.35cm of l,align=left] (t) {New Delhi \textcolor{green2}{0.91}\\Mumbai \textcolor{red2}{0.04}\\\dots};
+  \node[gbox,right=0.35cm of t] (r) {reward\\$+1$};
+  \draw[arr] (p)--node[above]{$s_t$}(l); \draw[arr] (l)--node[above]{$a_t$}(t); \draw[arr] (t)--(r);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\keyidea{Every response is an \textbf{episode}; every token is an \textbf{action}; the reward usually arrives only at the \textbf{end} (sparse, delayed).}
+\end{frame}
+
+\begin{frame}{Evolution of RL for Language Models}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \draw[navy,line width=2pt] (0,0) -- (14.6,0);
+  \foreach \x/\yr/\t/\d/\up in {
+    0.7/2017/Deep RL from Human Preferences/{Christiano et al.: learn a reward from human comparisons}/1,
+    2.75/2020/RLHF for Summaries/{Stiennon et al.: human-feedback summarisation beats supervised}/0,
+    4.8/2022/InstructGPT \& ChatGPT/{SFT $\rightarrow$ reward model $\rightarrow$ PPO becomes the standard recipe}/1,
+    6.85/2022/Constitutional AI (RLAIF)/{Bai et al.: AI feedback guided by written principles}/0,
+    8.9/2023/DPO/{Rafailov et al.: optimise preferences directly, no separate RL loop}/1,
+    10.95/2024/Reasoning Models/{OpenAI o1: large-scale RL produces long chains of thought}/0,
+    13.0/2025/GRPO \& RLVR/{DeepSeek-R1: RL with verifiable rewards (maths, code) at scale}/1}{
+    \fill[gold] (\x,0) circle (0.13);
+    \ifnum\up=1
+      \node[nbox,font=\tiny\bfseries,anchor=south] (y) at (\x,0.3) {\yr};
+      \node[box,text width=3.0cm,anchor=south,align=center] at ([yshift=0.12cm]y.north) {\textbf{\color{navy}\t}\\[1pt]\d};
+    \else
+      \node[nbox,font=\tiny\bfseries,anchor=north] (y) at (\x,-0.3) {\yr};
+      \node[box,text width=3.0cm,anchor=north,align=center] at ([yshift=-0.12cm]y.south) {\textbf{\color{navy}\t}\\[1pt]\d};
+    \fi}
+\end{tikzpicture}
+\keyidea{Trend: from \textbf{human} feedback (expensive) $\rightarrow$ \textbf{AI} feedback $\rightarrow$ \textbf{verifiable} rewards (automatic, scalable) for reasoning and agents.}
+\end{frame}
+
+\begin{frame}{Worked Example: GRPO with a Verifiable Reward}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[nbox,text width=2.0cm] (q) {Prompt\\``What is $17\times24$?''};
+  \node[gbox,right=0.45cm of q,minimum height=1cm] (m) {LLM\\$\pi_\theta$};
+  \foreach \i/\ans/\ok/\r/\A in {0/408/1/1/+1,1/418/0/0/-1,2/408/1/1/+1,3/398/0/0/-1}{
+    \node[box,minimum width=1.25cm,anchor=west] (o\i) at ([xshift=0.6cm,yshift=0.95cm-\i*0.63cm]m.east) {$y_{\the\numexpr\i+1\relax}$: \ans};
+    \ifnum\ok=1 \node[text=green2,font=\scriptsize\bfseries,right=0.12cm of o\i] (c\i) {\checkmark};
+    \else \node[text=red2,font=\scriptsize\bfseries,right=0.12cm of o\i] (c\i) {$\times$}; \fi
+    \node[right=0.2cm of c\i] (r\i) {$r=\r$};
+    \node[right=0.2cm of r\i,fill=navy!8,rounded corners=1pt,inner sep=1.5pt] {$A=\A$};
+    \draw[arr,line width=0.5pt] (m.east) -- (o\i.west);}
+  \node[lbl,above=0.05cm of o0] {sample $G=4$ answers};
+  \node[box,fill=cream,below=0.95cm of m,text width=5.6cm,align=left,xshift=1.6cm] {\textbf{Verifier:} exact-match the final number with 408 $\Rightarrow$ reward 1 or 0\\
+  \textbf{Group stats:} mean $=0.5$, std $=0.5$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{defbox}[Group-relative advantage]
+\[ A_i \;=\; \frac{r_i - \operatorname{mean}(r_1,\dots,r_G)}{\operatorname{std}(r_1,\dots,r_G)} \]
+Correct answers get $A=+1$ (make them \textbf{more} likely); wrong answers get $A=-1$ (make them \textbf{less} likely).
+\end{defbox}
+\begin{notebox}
+\textbf{Why it matters:} no human labeller and no learned critic -- the group itself is the baseline. This is how modern reasoning models learn maths and coding by trial and error.
+\end{notebox}
+\end{column}
+\end{columns}
+\keyidea{The model is never shown the right working -- it discovers better reasoning because \textbf{correct outcomes are reinforced}.}
+\end{frame}
+
+%% =====================================================================
+%%  PART 03  Top 10 applications
+%% =====================================================================
+\partslide{03}{Top 10 Applications of RL}{Where learning-by-interaction has produced landmark, real-world results.}
+
+\begin{frame}{Top 10 Real-World Applications of Reinforcement Learning}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \i/\t/\b/\c in {
+    0/Games/{AlphaGo beat Lee Sedol 4--1 (2016); AlphaZero mastered chess, shogi and Go by self-play}/navy,
+    1/LLM Alignment/{RLHF made ChatGPT helpful (2022); RL with verifiable rewards trains reasoning models}/golddk,
+    2/Robotics/{OpenAI's robot hand solved a Rubik's cube (2019); legged robots learn to walk in simulation}/navy,
+    3/Autonomous Driving/{Lane-keeping learned on a real car in a day (Wayve, 2018); merging \& planning policies}/navy2,
+    4/Finance \& Trading/{Optimal order execution, portfolio rebalancing and market making in simulated markets}/navy,
+    5/Recommender Systems/{YouTube's REINFORCE recommender optimises long-term satisfaction (2019)}/navy2,
+    6/Energy \& Data Centres/{DeepMind RL cut Google data-centre cooling energy by up to 40\% (2016)}/navy,
+    7/Chip Design/{AlphaChip: RL floor-planning used in Google TPU chip layouts (Nature, 2021)}/navy2,
+    8/Healthcare/{Dynamic treatment regimes; the ``AI Clinician'' studied sepsis treatment policies (2018)}/navy,
+    9/Science \& Algorithms/{AlphaDev found faster sorting code (2023); RL steered fusion plasma in a tokamak (2022)}/navy2}{
+    \pgfmathsetmacro{\cx}{mod(\i,5)*3.02}
+    \pgfmathsetmacro{\cy}{-floor(\i/5)*3.42}
+    \node[fill=white,draw=navy,line width=0.7pt,rounded corners=3pt,minimum width=2.88cm,minimum height=3.3cm] (k\i) at (\cx,\cy) {};
+    \fill[\c,rounded corners=3pt] ([yshift=-0.9cm]k\i.north west) rectangle (k\i.north east);
+    \fill[\c] ([yshift=-0.9cm]k\i.north west) rectangle ([yshift=-0.7cm]k\i.north east);
+    \node[circle,fill=gold,text=navy,font=\scriptsize\bfseries,minimum size=5.5mm,inner sep=0pt] at ([xshift=0.36cm,yshift=-0.45cm]k\i.north west) {\the\numexpr\i+1\relax};
+    \node[nohyph,text=white,font=\scriptsize\bfseries,text width=2.05cm,align=left,anchor=west,inner sep=0pt] at ([xshift=0.72cm,yshift=-0.45cm]k\i.north west) {\t};
+    \node[nohyph,text width=2.62cm,align=left,anchor=north west,font=\scriptsize,inner sep=0pt] at ([xshift=0.13cm,yshift=-1.02cm]k\i.north west) {\b};}
+\end{tikzpicture}
+\end{frame}
+
+%% =====================================================================
+%%  PART 04  Fundamentals
+%% =====================================================================
+\partslide{04}{Fundamental Definitions of RL}{Every term with a precise definition, a diagram, the GridWorld example and the same 10 real scenarios.}
+
+\begin{frame}{What Is Reinforcement Learning?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{defbox}[Definition -- Reinforcement Learning]
+Reinforcement Learning is the study of how an \textbf{agent} should choose \textbf{actions} in an \textbf{environment}, by trial and error, so that the total \textbf{reward} it collects over time is as large as possible.
+\end{defbox}
+\scriptsize
+\textbf{Three things make RL special:}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Trial and error} -- no teacher gives the correct action.
+\item \textbf{Delayed reward} -- a move now may pay off only much later (credit assignment).
+\item \textbf{Exploration vs exploitation} -- try new things, or use what already works?
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\par\centering
+\textbf{\scriptsize\color{navy}Everyday analogy: training a puppy}\\[3pt]
+\begin{tikzpicture}[font=\tiny]
+  \node[box,text width=1.5cm] (s) {Owner says ``Sit''\\\textcolor{slate}{(state)}};
+  \node[nbox,text width=1.5cm,right=0.55cm of s] (a) {Puppy sits\\\textcolor{goldlt}{(action)}};
+  \node[gbox,text width=1.5cm,below=0.55cm of a] (r) {Gets a treat\\(reward $+1$)};
+  \node[box,text width=1.5cm,below=0.55cm of s,fill=cream] (l) {Sits faster next time\\\textcolor{slate}{(policy improves)}};
+  \draw[arr] (s)--(a); \draw[arr] (a)--(r); \draw[arr] (r)--(l); \draw[arr] (l)--(s);
+\end{tikzpicture}\\[4pt]
+\begin{notebox}
+The puppy is never told \emph{how} to sit. It tries things, and the behaviour that earns treats becomes more frequent -- exactly what an RL agent does with numbers.
+\end{notebox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The Agent--Environment Interaction Loop}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.53\textwidth}\centering
+\begin{tikzpicture}
+  \node[nbox,font=\normalsize\bfseries,minimum width=3.2cm,minimum height=1.1cm] (ag) at (0,2.3) {AGENT};
+  \node[lbl,font=\tiny,text=goldlt] at (0,2.05) {policy $\pi$};
+  \node[gbox,font=\normalsize\bfseries,minimum width=3.2cm,minimum height=1.1cm] (en) at (0,0) {ENVIRONMENT};
+  \draw[arr,line width=1.3pt] (ag.east) -- ++(1.25,0) |- node[pos=0.25,right,font=\scriptsize]{action $A_t$} (en.east);
+  \draw[arr,line width=1.3pt] ([yshift=0.2cm]en.west) -- ++(-1.0,0) |- node[pos=0.25,left,font=\scriptsize]{state $S_{t+1}$} ([yshift=0.2cm]ag.west);
+  \draw[garr,line width=1.3pt] ([yshift=-0.2cm]en.west) -- ++(-1.55,0) |- node[pos=0.25,left,font=\scriptsize,text=golddk]{reward $R_{t+1}$} ([yshift=-0.2cm]ag.west);
+\end{tikzpicture}\\[6pt]
+\scriptsize Trajectory: \; $S_0, A_0, R_1, S_1, A_1, R_2, S_2, A_2, R_3, \dots$
+\end{column}
+\begin{column}{0.44\textwidth}
+\scriptsize
+\textbf{One time-step $t$:}\\[2pt]
+\begin{tikzpicture}[font=\tiny,node distance=0.14cm]
+  \foreach \i/\t in {1/{Agent observes state $S_t$},2/{Agent selects action $A_t \sim \pi(\cdot\mid S_t)$},3/{Environment moves to $S_{t+1}$},4/{Environment emits reward $R_{t+1}$},5/{Agent updates its knowledge / policy},6/{$t \leftarrow t+1$; repeat until episode ends}}{
+    \node[anchor=west,circle,fill=gold,text=navy,font=\tiny\bfseries,minimum size=4mm,inner sep=0pt] (n\i) at (0,-\i*0.55) {\i};
+    \node[anchor=west,box,text width=4.6cm,align=left] at (0.35,-\i*0.55) {\t};}
+\end{tikzpicture}
+\keyidea{Goal: choose actions to maximise the \textbf{total} future reward, not just the next one.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Running Example (GridWorld) and Our 10 Real Scenarios}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.42\textwidth}\centering
+\begin{tikzpicture}[scale=0.92]
+  \gwwordstrue\gwbase\robot{0}{0}
+  \foreach \x in {0,...,3}{\node[font=\tiny,text=slate] at (\x+0.5,-0.25) {\x};}
+  \foreach \y in {0,...,3}{\node[font=\tiny,text=slate] at (-0.25,\y+0.5) {\y};}
+  \node[font=\tiny,text=slate] at (2,-0.55) {column $x$};
+\end{tikzpicture}\\[3pt]
+\begin{notebox}
+\textbf{Rules:} 4 moves (U, D, L, R); hitting a wall = stay put. Step reward $-1$; GOAL $+10$; PIT $-10$ (both end the episode). Discount $\gamma = 0.9$. Robot R starts at (0,0).
+\end{notebox}
+\end{column}
+\begin{column}{0.555\textwidth}
+\begin{tenex}[The same 10 scenarios appear on every definition slide]
+\ex{\sA}{A program playing a board game against an opponent}
+\ex{\sB}{Software that steers, accelerates and brakes a car}
+\ex{\sC}{A factory arm learning to pick and place objects}
+\ex{\sD}{A home robot that cleans rooms and returns to dock}
+\ex{\sE}{A bot that buys, sells or holds shares}
+\ex{\sF}{An assistant fine-tuned with RLHF}
+\ex{\sG}{An AI player for Mario or Atari games}
+\ex{\sH}{A system choosing which video to show next}
+\ex{\sI}{A thermostat controlling a home air-conditioner}
+\ex{\sJ}{A quadcopter flying a parcel to an address}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T1 Agent
+\begin{frame}{Term 1 \;$\cdot$\; Agent}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Agent]
+The \textbf{agent} is the learner and decision-maker. At each step it observes the situation, chooses an action, and improves its behaviour from the rewards it receives. It is the \emph{only} part of the system that RL trains.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[nbox,minimum width=2.1cm,minimum height=1.15cm,font=\scriptsize\bfseries] (ag) {AGENT\\[-1pt]{\tiny\mdseries\color{goldlt}perceive $\cdot$ decide $\cdot$ learn}};
+  \node[box,left=0.55cm of ag,text width=1.3cm] (in) {Sensors\\state $s$, reward $r$};
+  \node[box,right=0.55cm of ag,text width=1.2cm] (out) {Actuators\\action $a$};
+  \draw[arr] (in)--(ag); \draw[arr] (ag)--(out);
+  \node[box,fill=cream,below=0.3cm of ag,text width=2.0cm] {Memory: policy $\pi$, value $V$ / $Q$};
+\end{tikzpicture}\\[3pt]
+\begin{notebox}\textbf{GridWorld:} the robot R that decides U/D/L/R in each cell.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of an Agent]
+\ex{\sA}{AlphaZero program choosing moves}
+\ex{\sB}{Driving controller (steer / brake software)}
+\ex{\sC}{Arm controller picking objects}
+\ex{\sD}{Cleaning robot's navigation brain}
+\ex{\sE}{Trading bot deciding buy / sell / hold}
+\ex{\sF}{The language model being fine-tuned}
+\ex{\sG}{AI player controlling Mario}
+\ex{\sH}{Engine choosing the next video}
+\ex{\sI}{HVAC controller setting cooling level}
+\ex{\sJ}{Autopilot flying the drone}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T2 Environment
+\begin{frame}{Term 2 \;$\cdot$\; Environment}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Environment]
+The \textbf{environment} is everything outside the agent. It receives the agent's action and responds with the \textbf{next state} and a \textbf{reward}. The agent cannot change its rules -- it can only act within it.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[fill=gold!25,draw=golddk,rounded corners=4pt,minimum width=5.6cm,minimum height=2.3cm] (env) {};
+  \node[anchor=north west,text=golddk,font=\tiny\bfseries] at (env.north west) {ENVIRONMENT (world, rules, physics, other players)};
+  \node[nbox,minimum width=1.3cm] (ag) at (0,-0.1) {Agent};
+  \node[box,fill=white] (o1) at (-1.95,-0.45) {obstacles};
+  \node[box,fill=white] (o2) at (1.95,-0.45) {other agents};
+  \node[box,fill=white] (o3) at (-1.6,0.35) {rules};
+  \node[box,fill=white] (o4) at (1.65,0.35) {rewards};
+  \draw[arr] (ag.north) to[bend left=45] node[above,font=\tiny]{$a$} ([xshift=0.6cm]ag.north);
+\end{tikzpicture}\\[3pt]
+\begin{notebox}\textbf{GridWorld:} the 4$\times$4 grid, the wall, the pit, the goal and the movement rules.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of an Environment]
+\ex{\sA}{Board, game rules and the opponent}
+\ex{\sB}{Roads, traffic, pedestrians, weather}
+\ex{\sC}{Table, objects, gravity and friction}
+\ex{\sD}{Rooms, furniture, dirt, obstacles}
+\ex{\sE}{Market prices and other traders}
+\ex{\sF}{User prompt + reward model / verifier}
+\ex{\sG}{Game levels, enemies, physics engine}
+\ex{\sH}{Users and their viewing behaviour}
+\ex{\sI}{House, outside heat, occupants}
+\ex{\sJ}{Airspace, wind, buildings, address}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T3 State
+\begin{frame}{Term 3 \;$\cdot$\; State \;($s \in \mathcal{S}$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- State]
+A \textbf{state} $s$ is a description of the situation at time $t$ that contains all the information the agent needs to decide what to do. The set of all states is the \textbf{state space} $\mathcal{S}$. What the agent actually senses is called an \textbf{observation} $o_t$.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[scale=0.66]
+  \gwbase\robot{2}{1}
+  \draw[gold,line width=1.6pt] (2,1) rectangle ++(1,1);
+  \node[box,anchor=west,text width=2.75cm,align=left] at (4.3,2.6) {$s_t = (2,1)$\\$|\mathcal S| = 15$ cells\\(16 minus the wall)};
+  \draw[garr] (4.4,2.2) -- (3.05,1.6);
+\end{tikzpicture}\\[2pt]
+\begin{notebox}\textbf{GridWorld:} the robot's cell $(x,y)$, e.g.\ $(2,1)$.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of a State]
+\ex{\sA}{Positions of all pieces on the board}
+\ex{\sB}{Speed, lane position, camera + LiDAR}
+\ex{\sC}{Joint angles and object pose}
+\ex{\sD}{Location on map, battery \%, dirt map}
+\ex{\sE}{Prices, holdings, cash, indicators}
+\ex{\sF}{Prompt + tokens generated so far}
+\ex{\sG}{Last 4 screen frames (pixels)}
+\ex{\sH}{Watch history, time of day, device}
+\ex{\sI}{Room 27$^\circ$C, 2 PM, 3 people home}
+\ex{\sJ}{GPS, altitude, velocity, battery}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T4 Action
+\begin{frame}{Term 4 \;$\cdot$\; Action \;($a \in \mathcal{A}$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Action]
+An \textbf{action} $a$ is a choice the agent makes that affects the environment. The set of allowed choices is the \textbf{action space} $\mathcal{A}(s)$. It can be \textbf{discrete} (a finite menu) or \textbf{continuous} (real-valued, e.g.\ a steering angle).
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[scale=0.62]
+  \foreach \x in {0,1,2}{\foreach \y in {0,1,2}{\draw[navy!35,fill=white] (\x,\y) rectangle ++(1,1);}}
+  \robot{1}{1}
+  \draw[arr,line width=1.2pt] (1.5,1.82) -- (1.5,2.7) node[above,font=\tiny]{U};
+  \draw[arr,line width=1.2pt] (1.5,1.18) -- (1.5,0.3) node[below,font=\tiny]{D};
+  \draw[arr,line width=1.2pt] (1.18,1.5) -- (0.3,1.5) node[left,font=\tiny]{L};
+  \draw[arr,line width=1.2pt] (1.82,1.5) -- (2.7,1.5) node[right,font=\tiny]{R};
+  \node[box,anchor=west,text width=2.75cm,align=left] at (3.5,1.5) {Discrete: $\mathcal A=\{U,D,L,R\}$\\[2pt]Continuous: $a\in[-30^\circ,+30^\circ]$ (steering)};
+\end{tikzpicture}\\[2pt]
+\begin{notebox}\textbf{GridWorld:} 4 discrete actions -- Up, Down, Left, Right.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of an Action]
+\ex{\sA}{Place a stone / move a piece}
+\ex{\sB}{Steering angle, accelerate, brake}
+\ex{\sC}{Torque on each joint, open/close gripper}
+\ex{\sD}{Forward, turn left/right, go to dock}
+\ex{\sE}{Buy, sell or hold (and quantity)}
+\ex{\sF}{Pick the next token from the vocabulary}
+\ex{\sG}{Left, right, jump, run}
+\ex{\sH}{Recommend video \#X}
+\ex{\sI}{Cool, heat, fan speed, switch off}
+\ex{\sJ}{Thrust on each of the 4 rotors}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T5 Reward
+\begin{frame}{Term 5 \;$\cdot$\; Reward \;($r_{t+1} \in \mathbb{R}$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Reward]
+A \textbf{reward} $r_{t+1}$ is a single number sent by the environment after each action, saying how good that step was. \textbf{Reward hypothesis:} every goal can be expressed as maximising the expected sum of rewards.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[scale=0.66]
+  \gwbase
+  \foreach \x/\y in {0/0,1/0,2/0,3/0,0/1,2/1,3/1,0/2,1/2,2/2,0/3,1/3,2/3}{\node[font=\tiny,text=slate] at (\x+0.5,\y+0.5) {$-1$};}
+  \node[box,anchor=west,text width=2.75cm,align=left] at (4.3,2.0) {\textcolor{green2}{$+10$} reach goal\\\textcolor{red2}{$-10$} fall in pit\\\textcolor{slate}{$-1$} every other step\\[1pt]{\color{navy}$\Rightarrow$ be fast \& safe}};
+\end{tikzpicture}\\[2pt]
+\begin{notebox}\textbf{Caution:} the agent optimises exactly what you reward -- badly designed rewards get ``hacked''.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of a Reward]
+\ex{\sA}{$+1$ win, $-1$ loss, $0$ draw}
+\ex{\sB}{$+$ progress, $-$ collision, $-$ harsh braking}
+\ex{\sC}{$+1$ successful grasp, $-1$ dropped object}
+\ex{\sD}{$+$ area cleaned, $-$ bump, $-$ battery out}
+\ex{\sE}{Profit or loss (P\&L) for the step}
+\ex{\sF}{Reward-model score of the full reply}
+\ex{\sG}{$+$ coins, $+$ level cleared, $-$ lose a life}
+\ex{\sH}{$+$ watch time, $+$ like, $-$ skip}
+\ex{\sI}{$-$ electricity cost, $-$ discomfort}
+\ex{\sJ}{$+$ delivered, $-$ crash, $-$ energy used}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T6 Policy
+\begin{frame}{Term 6 \;$\cdot$\; Policy \;($\pi$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Policy]
+A \textbf{policy} is the agent's behaviour rule: a mapping from states to actions. \textbf{Deterministic:} $a=\pi(s)$. \textbf{Stochastic:} $\pi(a\mid s)$ = probability of action $a$ in state $s$. Learning a good policy is the \textbf{goal} of RL.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[scale=0.66]
+  \gwbase
+  \pR{0}{3}\pR{1}{3}\pR{2}{3}
+  \pU{0}{2}\pU{1}{2}\pU{2}{2}
+  \pU{0}{1}\pU{2}{1}\pL{3}{1}
+  \pU{0}{0}\pR{1}{0}\pU{2}{0}\pU{3}{0}
+  \node[box,anchor=west,text width=2.75cm,align=left] at (4.3,2.0) {Optimal $\pi^*$ (arrows)\\[2pt]Stochastic version:\\$\pi(U\mid s)=0.7$\\$\pi(R\mid s)=0.2,\dots$};
+\end{tikzpicture}\\[2pt]
+\begin{notebox}\textbf{GridWorld:} a table/arrow in every cell telling the robot which way to move.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of a Policy]
+\ex{\sA}{Network: board $\rightarrow$ move probabilities}
+\ex{\sB}{Camera image $\rightarrow$ steering command}
+\ex{\sC}{Visual input $\rightarrow$ joint torques}
+\ex{\sD}{Map position $\rightarrow$ direction to move}
+\ex{\sE}{Market signals $\rightarrow$ buy / sell / hold}
+\ex{\sF}{The LLM: $\pi(\text{token}\mid\text{prompt, prefix})$}
+\ex{\sG}{Pixels $\rightarrow$ joystick button}
+\ex{\sH}{User profile $\rightarrow$ ranked videos}
+\ex{\sI}{Temperature \& time $\rightarrow$ AC mode}
+\ex{\sJ}{Sensor readings $\rightarrow$ rotor commands}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T7 Episode
+\begin{frame}{Term 7 \;$\cdot$\; Episode and Trajectory \;($\tau$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Episode / Trajectory]
+An \textbf{episode} is one complete run from a start state to a \textbf{terminal} state. The \textbf{trajectory} $\tau=(s_0,a_0,r_1,s_1,a_1,r_2,\dots,s_T)$ is the sequence recorded during it. Tasks without an end are called \textbf{continuing} tasks.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \i in {0,1,2}{\node[circle,fill=navy,text=white,minimum size=6mm,inner sep=0pt] (s\i) at (\i*1.3,0) {$s_\i$};}
+  \node (d) at (3.75,0) {$\cdots$};
+  \node[circle,fill=green2,text=white,minimum size=6mm,inner sep=0pt] (sT) at (4.9,0) {$s_T$};
+  \foreach \i/\j in {0/1,1/2}{\draw[arr] (s\i) -- node[above]{$a_\i$} node[below,text=golddk]{$r_{\the\numexpr\i+1\relax}$} (s\j);}
+  \draw[arr] (s2) -- (d); \draw[arr] (d) -- node[above]{$a_{T-1}$} node[below,text=golddk]{$r_T$} (sT);
+  \node[lbl,below=0.35cm of s0] {start}; \node[lbl,below=0.35cm of sT] {terminal};
+\end{tikzpicture}\\[3pt]
+\begin{notebox}\textbf{GridWorld episode (6 steps):}\\ (0,0)$\xrightarrow{U}$(0,1)$\xrightarrow{U}$(0,2)$\xrightarrow{U}$(0,3)$\xrightarrow{R}$(1,3)$\xrightarrow{R}$(2,3)$\xrightarrow{R}$GOAL\\ rewards: $-1,-1,-1,-1,-1,+10$\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of an Episode]
+\ex{\sA}{One full game, opening to checkmate}
+\ex{\sB}{One trip from home to the office}
+\ex{\sC}{One pick-and-place attempt}
+\ex{\sD}{One cleaning run until it docks}
+\ex{\sE}{One trading day (9:15--15:30 IST)}
+\ex{\sF}{One prompt $\rightarrow$ one complete response}
+\ex{\sG}{One life or one level}
+\ex{\sH}{One user session on the app}
+\ex{\sI}{One day (24 h) -- or continuing task}
+\ex{\sJ}{One delivery flight, take-off to landing}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T8 Return
+\begin{frame}{Term 8 \;$\cdot$\; Return ($G_t$) and Discount Factor ($\gamma$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Return \& Discount]
+The \textbf{return} is the total future reward from time $t$:\;
+$G_t = r_{t+1} + \gamma r_{t+2} + \gamma^2 r_{t+3} + \dots = \sum_{k\ge0}\gamma^k r_{t+k+1}$.
+The \textbf{discount factor} $\gamma\in[0,1]$ makes near rewards count more than distant ones ($\gamma=0$: short-sighted; $\gamma\to1$: far-sighted).
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny,yscale=0.165,xscale=0.72]
+  \draw[navy!40] (0,0) -- (6.6,0);
+  \foreach \k/\r/\d in {0/-1/-1,1/-1/-0.9,2/-1/-0.81,3/-1/-0.73,4/-1/-0.66,5/10/5.90}{
+    \draw[navy,line width=0.5pt] (\k+0.12,0) rectangle (\k+0.45,\r);
+    \fill[gold] (\k+0.5,0) rectangle (\k+0.83,\d);
+    \node[text=slate] at (\k+0.48,-2.3) {$\gamma^{\k}$};}
+  \node[anchor=west,font=\tiny] at (0.1,9.4) {\tikz\draw[navy](0,0)rectangle(0.2,0.12); raw $r$ \quad \tikz\fill[gold](0,0)rectangle(0.2,0.12); discounted $\gamma^k r$};
+  \node[box,anchor=west,text width=2.5cm,align=left] at (6.7,4.5) {$G_0=-4.10+5.90$\\$\phantom{G_0}=\mathbf{1.81}$};
+\end{tikzpicture}\\[2pt]
+\begin{notebox}\textbf{GridWorld ($\gamma=0.9$):} the 6-step path above gives $G_0=1.81$ -- the $+10$ is worth only $10\times0.9^5=5.90$ today.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of Return]
+\ex{\sA}{Final $+1$ win after 60 moves ($\gamma\approx1$)}
+\ex{\sB}{Total safety + progress score of a trip}
+\ex{\sC}{Number of successful grasps per episode}
+\ex{\sD}{Total area cleaned on one charge}
+\ex{\sE}{Total profit at market close}
+\ex{\sF}{One score at the end of the reply (sparse)}
+\ex{\sG}{Final game score}
+\ex{\sH}{Long-term watch time, not just one click}
+\ex{\sI}{Daily bill + comfort over 24 hours}
+\ex{\sJ}{Delivery bonus minus total energy used}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T9 V(s)
+\begin{frame}{Term 9 \;$\cdot$\; State-Value Function \;($V^\pi(s)$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Value function]
+The \textbf{value} of a state is the expected return when starting in $s$ and following policy $\pi$:\;
+$V^\pi(s) = \mathbb{E}_\pi\!\left[\,G_t \mid S_t = s\,\right]$.
+Reward says what is good \emph{now}; value says what is good \emph{in the long run}.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[scale=0.66]
+  \foreach \x/\y/\v in {0/3/6.20,1/3/8.00,2/3/10.0,0/2/4.58,1/2/6.20,2/2/8.00,0/1/3.12,2/1/6.20,3/1/4.58,0/0/1.81,1/0/3.12,2/0/4.58,3/0/3.12}{
+    \pgfmathtruncatemacro{\sh}{8+\v*7}
+    \fill[gold!\sh] (\x,\y) rectangle ++(1,1);
+    \node[font=\tiny\bfseries,text=navy] at (\x+0.5,\y+0.5) {\v};}
+  \foreach \x in {0,...,3}{\foreach \y in {0,...,3}{\draw[navy!35] (\x,\y) rectangle ++(1,1);}}
+  \fill[slate!70] (1,1) rectangle ++(1,1); \fill[green2] (3,3) rectangle ++(1,1); \fill[red2] (3,2) rectangle ++(1,1);
+  \node[white,font=\tiny\bfseries] at (3.5,3.5) {G}; \node[white,font=\tiny\bfseries] at (3.5,2.5) {P};
+  \draw[navy,line width=0.9pt] (0,0) rectangle (4,4);
+  \node[box,anchor=west,text width=2.75cm,align=left] at (4.3,2.0) {$V^*(s)$, $\gamma=0.9$\\[2pt]Darker = more valuable\\Next to goal: 10.0\\Start (0,0): 1.81};
+\end{tikzpicture}\\[2pt]
+\begin{notebox}\textbf{GridWorld:} these numbers were computed by value iteration -- a preview of next class.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of State-Value]
+\ex{\sA}{Win probability of a position (e.g.\ 0.73)}
+\ex{\sB}{Expected safe progress from this situation}
+\ex{\sC}{Chance of success from current grip pose}
+\ex{\sD}{Expected cleaning still possible from here}
+\ex{\sE}{Expected future profit of the portfolio}
+\ex{\sF}{Critic's estimate for a partial answer}
+\ex{\sG}{Expected score from the current screen}
+\ex{\sH}{Expected future engagement of this user}
+\ex{\sI}{Expected cost + comfort from 27$^\circ$C now}
+\ex{\sJ}{Expected delivery success from position}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T10 Q(s,a)
+\begin{frame}{Term 10 \;$\cdot$\; Action-Value Function \;($Q^\pi(s,a)$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Q-function]
+The \textbf{action-value} is the expected return if the agent takes action $a$ in state $s$ and then follows $\pi$:\;
+$Q^\pi(s,a)=\mathbb{E}_\pi\!\left[G_t\mid S_t=s,\,A_t=a\right]$.
+Knowing $Q^*$ gives the best action directly: $\pi^*(s)=\arg\max_a Q^*(s,a)$.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[scale=1.0,font=\tiny]
+  \coordinate (c) at (1,1);
+  \fill[green2!25] (0,2) -- (2,2) -- (c) -- cycle;
+  \fill[navy!8] (0,0) -- (2,0) -- (c) -- cycle;
+  \fill[navy!8] (0,0) -- (0,2) -- (c) -- cycle;
+  \fill[red2!25] (2,0) -- (2,2) -- (c) -- cycle;
+  \draw[navy,line width=0.8pt] (0,0) rectangle (2,2); \draw[navy!50] (0,0) -- (2,2) (0,2) -- (2,0);
+  \node[font=\scriptsize\bfseries,text=green2] at (1,1.62) {U: 8.00};
+  \node[font=\scriptsize] at (1,0.38) {D: 4.58};
+  \node[font=\scriptsize] at (0.42,1) {L: 4.58};
+  \node[font=\tiny\bfseries,text=red2] at (1.52,1) {R: $-$10};
+  \node[box,anchor=west,text width=2.6cm,align=left] at (2.4,1) {State $s=(2,2)$, next to the pit\\[2pt]$\arg\max_a Q = $ \textbf{Up}\\Right = falls in pit!};
+\end{tikzpicture}\\[2pt]
+\begin{notebox}\textbf{GridWorld:} one $Q$ number per (cell, move) pair: $15\times4=60$ values in a Q-table.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of Action-Value]
+\ex{\sA}{Value of playing e4 in this position}
+\ex{\sB}{Value of braking now vs changing lane}
+\ex{\sC}{Value of closing the gripper now}
+\ex{\sD}{Value of turning left at this doorway}
+\ex{\sE}{Value of buying 100 shares now}
+\ex{\sF}{Value of emitting the token ``Paris'' next}
+\ex{\sG}{Value of jumping now (pit ahead)}
+\ex{\sH}{Value of showing video X to this user}
+\ex{\sI}{Value of switching AC on at 2 PM}
+\ex{\sJ}{Value of climbing 10 m right now}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T11 Model
+\begin{frame}{Term 11 \;$\cdot$\; Model of the Environment \;($P$, $R$)}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Model]
+A \textbf{model} predicts how the environment will respond: the transition probability $P(s'\mid s,a)$ and the expected reward $R(s,a)$. \textbf{Model-based} RL learns or uses a model to plan; \textbf{model-free} RL (e.g.\ Q-learning) learns directly from experience.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[box] (in) {$(s,a)$\\(1,0), Up};
+  \node[nbox,right=0.45cm of in,minimum height=0.9cm] (m) {MODEL};
+  \node[box,fill=green2!12,anchor=west] (o1) at ([xshift=1.15cm,yshift=0.65cm]m.east) {(1,0): wall, stays};
+  \node[box,anchor=west] (o2) at ([xshift=1.15cm]m.east) {(0,0)};
+  \node[box,anchor=west] (o3) at ([xshift=1.15cm,yshift=-0.65cm]m.east) {(2,0)};
+  \draw[arr] (in)--(m);
+  \draw[arr] (m.east) -- node[above,sloped]{0.8} (o1.west);
+  \draw[arr] (m.east) -- node[above]{0.1} (o2.west);
+  \draw[arr] (m.east) -- node[below,sloped]{0.1} (o3.west);
+  \node[lbl,below=0.15cm of o3] {``slippery'' GridWorld, $r=-1$};
+\end{tikzpicture}\\[3pt]
+\begin{notebox}\textbf{GridWorld:} our basic version is deterministic ($P=1$); a slippery floor makes it stochastic.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples of a Model]
+\ex{\sA}{Game rules, known exactly (AlphaZero)}
+\ex{\sB}{Simulator predicting other cars' moves}
+\ex{\sC}{Physics simulator (e.g.\ MuJoCo)}
+\ex{\sD}{Floor map + wheel motion model}
+\ex{\sE}{Market simulator with price impact}
+\ex{\sF}{Prefix + token (known); RM gives reward}
+\ex{\sG}{Learned world model (MuZero, Dreamer)}
+\ex{\sH}{User-behaviour simulator}
+\ex{\sI}{Thermal model of the building}
+\ex{\sJ}{Flight dynamics + wind model}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T12 Exploration
+\begin{frame}{Term 12 \;$\cdot$\; Exploration vs Exploitation}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Exploration / Exploitation]
+\textbf{Exploitation:} choose the action currently believed best. \textbf{Exploration:} try other actions to gather information that may reveal something better. Too little exploration $\Rightarrow$ stuck in a poor habit; too much $\Rightarrow$ wasted reward.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny]
+  \node[nbox] (s) {state $s$};
+  \node[draw=navy,fill=goldlt,diamond,aspect=2.2,inner sep=0.5pt,align=center,right=0.4cm of s] (d) {random\\$u<\varepsilon$?};
+  \node[box,fill=teal2!15,anchor=west,text width=1.85cm] (ex) at ([xshift=0.45cm,yshift=0.62cm]d.east) {\textbf{Explore} ($\varepsilon=0.1$)\\random action};
+  \node[box,fill=gold!25,anchor=west,text width=1.85cm] (ep) at ([xshift=0.45cm,yshift=-0.62cm]d.east) {\textbf{Exploit} ($1-\varepsilon$)\\$\arg\max_a Q(s,a)$};
+  \draw[arr] (s)--(d); \draw[arr] (d.east) -- node[above,sloped]{yes} (ex.west); \draw[arr] (d.east) -- node[below,sloped]{no} (ep.west);
+\end{tikzpicture}\\[3pt]
+\begin{notebox}\textbf{$\varepsilon$-greedy, everyday version:} 9 days out of 10 eat at your favourite restaurant; on the 10th try a new one -- you might find a better favourite.\end{notebox}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples: Explore vs Exploit]
+\ex{\sA}{Try an unusual opening vs the known best}
+\ex{\sB}{Try a new route vs the usual route}
+\ex{\sC}{New grasp angle vs the proven grip}
+\ex{\sD}{New room vs re-clean a known area}
+\ex{\sE}{Test a new strategy vs the profitable one}
+\ex{\sF}{Temperature sampling vs greedy decoding}
+\ex{\sG}{Explore a hidden pipe vs run straight}
+\ex{\sH}{Show a new genre vs the favourite channel}
+\ex{\sI}{Try pre-cooling vs the fixed schedule}
+\ex{\sJ}{Try a new altitude vs the known corridor}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- T13 MDP
+\begin{frame}{Term 13 \;$\cdot$\; Markov Property and the MDP}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.425\textwidth}
+\begin{defbox}[Definition -- Markov property \& MDP]
+\textbf{Markov property:} the future depends only on the present state, not on the history:
+$P(S_{t+1}\mid S_t,A_t)=P(S_{t+1}\mid S_0,A_0,\dots,S_t,A_t)$.\;
+An \textbf{MDP} is the tuple $\langle \mathcal S,\mathcal A,P,R,\gamma\rangle$ -- the mathematical framework for RL.
+\end{defbox}
+\par\centering
+\begin{tikzpicture}[font=\tiny,>={Stealth[length=1.8mm]}]
+  \node[circle,fill=navy,text=white,minimum size=1.0cm,font=\scriptsize\bfseries] (h) at (0,0) {HIGH};
+  \node[circle,fill=gold,text=navy,minimum size=1.0cm,font=\scriptsize\bfseries] (l) at (3.2,0) {LOW};
+  \draw[->,navy,line width=0.8pt] (h) to[bend left=22] node[above,align=center]{search, $p=0.3$\\$r=+2$} (l);
+  \draw[->,navy,line width=0.8pt] (l) to[bend left=22] node[below,align=center]{recharge, $p=1$, $r=0$} (h);
+  \draw[->,navy,line width=0.8pt] (h) to[loop above,looseness=5] node[above,align=center]{search $0.7$, wait $1.0$} (h);
+  \draw[->,navy,line width=0.8pt] (l) to[loop above,looseness=5] node[above,align=center]{wait, $r=+1$} (l);
+\end{tikzpicture}\\[1pt]
+{\tiny\color{slate}Recycling-robot MDP (battery level as the state), after Sutton \& Barto}
+\end{column}
+\begin{column}{0.55\textwidth}
+\begin{tenex}[Top 10 Examples: Is the State Markov?]
+\ex{\sA}{Board position: \textbf{yes} (+ castling rights)}
+\ex{\sB}{One photo: no -- add speeds}
+\ex{\sC}{Joint angles + velocities: \textbf{yes}}
+\ex{\sD}{Current view only: no -- needs a map}
+\ex{\sE}{Price alone: no (partially observable)}
+\ex{\sF}{Prompt + full prefix: \textbf{yes}}
+\ex{\sG}{1 frame: no; 4 stacked frames: \textbf{yes}}
+\ex{\sH}{Needs a history embedding of the user}
+\ex{\sI}{Temp + time + outside weather: \textbf{yes}}
+\ex{\sJ}{Position + velocity + attitude: \textbf{yes}}
+\end{tenex}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- cheat sheet
+\begin{frame}{Cheat Sheet: All 13 Terms on One GridWorld}
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{0.5cm}>{\bfseries\leavevmode\color{navy}}p{3.1cm}>{\centering\arraybackslash}p{2.3cm}X@{}}
+\rowcolor{navy}\textcolor{white}{\#} & \textcolor{white}{Term} & \textcolor{white}{\bfseries Symbol} & \textcolor{white}{\bfseries In our GridWorld}\\
+1 & Agent & -- & Robot R\\
+2 & Environment & -- & 4$\times$4 grid with wall, pit and goal\\
+3 & State & $s\in\mathcal S$ & Cell $(x,y)$; 15 possible states\\
+4 & Action & $a\in\mathcal A$ & $\{U,D,L,R\}$\\
+5 & Reward & $r_{t+1}$ & $-1$ per step, $+10$ goal, $-10$ pit\\
+6 & Policy & $\pi(s)$, $\pi(a\mid s)$ & Arrow in each cell\\
+7 & Episode / trajectory & $\tau$ & Start (0,0) $\rightarrow$ \dots\ $\rightarrow$ GOAL in 6 steps\\
+8 & Return, discount & $G_t$, $\gamma$ & $G_0 = 1.81$ with $\gamma=0.9$\\
+9 & State value & $V^\pi(s)$ & $V^*(0,0)=1.81$, \; $V^*(2,3)=10.0$\\
+10 & Action value & $Q^\pi(s,a)$ & $Q^*((2,2),U)=8.0$, \; $Q^*((2,2),R)=-10$\\
+11 & Model & $P(s'\mid s,a)$, $R(s,a)$ & Deterministic moves; ``slippery'' variant 0.8 / 0.1 / 0.1\\
+12 & Explore / exploit & $\varepsilon$-greedy & 10\% random move, 90\% best-$Q$ move\\
+13 & Markov property, MDP & $\langle\mathcal S,\mathcal A,P,R,\gamma\rangle$ & The cell alone is enough to predict the next step\\
+\end{tabularx}
+\end{frame}
+
+%% =====================================================================
+%%  PART 05  Careers: jobs, market demand, salaries
+%% =====================================================================
+\partslide{05}{RL Careers: Jobs, Market Demand \& Salaries}{Who hires RL talent, in which sectors, and what it pays -- in India and worldwide.}
+
+\newcommand{\Rs}{Rs.\,}
+\newcommand{\src}[1]{\par\vspace{2pt}{\tiny\color{slate}\textit{Source:} #1\par}}
+
+\begin{frame}{Global RL Market: Size and Growth}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\begin{tcolorbox}[enhanced,colback=white,colframe=navy2,title={Global RL market size (USD billion)},fonttitle=\scriptsize\bfseries,coltitle=white,colbacktitle=navy2,boxrule=0.6pt,arc=2pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=0pt]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[slate!50] (0,0) -- (5.9,0);
+  \foreach \x/\yr/\v/\c in {0.5/2025/12.4/navy2,2.2/2026/16.2/navy2,3.9/2033 (F)/111.1/gold}{
+    \pgfmathsetmacro{\h}{\v*0.024}
+    \fill[\c] (\x,0) rectangle (\x+1.1,\h);
+    \node[above,font=\scriptsize\bfseries,text=ink] at (\x+0.55,\h) {\$\v\,B};
+    \node[below,font=\scriptsize] at (\x+0.55,0) {\yr};}
+  \draw[-{Stealth[length=2.5mm]},golddk,line width=1.3pt] (1.05,0.75) to[bend left=30] (3.8,2.35); \node[font=\small\bfseries,text=golddk] at (1.45,2.2) {CAGR 31.6\%};
+\end{tikzpicture}
+\end{tcolorbox}
+\begin{notebox}
+\textbf{Second estimate:} \$13.4\,B (2025) $\rightarrow$ \$46.4\,B (2030), CAGR 28.1\%. Firms differ on size, but all show 25--30\%+ growth a year.
+\end{notebox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\big/\txt/\c in {
+    0/36.1\%/{North America's revenue share in 2025 -- the largest region}/navy2,
+    1/Fastest/{Asia Pacific is the fastest-growing region (India included)}/golddk,
+    2/26.2\%/{Autonomous navigation -- the largest application in 2025}/navy2,
+    3/56.2\%/{Software -- the largest component (platforms, libraries, tools)}/golddk}{
+    \node[draw=\c,line width=0.8pt,rounded corners=3pt,fill=white,minimum width=7.3cm,minimum height=1.0cm] (k\i) at (0,-\i*1.12) {};
+    \fill[\c,rounded corners=3pt] (k\i.north west) rectangle ([xshift=2.0cm]k\i.south west);
+    \node[text=white,font=\Large\bfseries] at ([xshift=1.0cm]k\i.west) {\big};
+    \node[anchor=west,text width=5.0cm,align=left,font=\small] at ([xshift=2.15cm]k\i.west) {\txt};}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\src{Grand View Research, \emph{Reinforcement Learning Market Report 2026--2033}; The Business Research Company, \emph{RL Global Market Report}.}
+\end{frame}
+
+\begin{frame}{Sector-wise Demand for RL Skills}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{1.95cm}@{}}
+\rowcolor{navy2}\textcolor{white}{Sector} & \textcolor{white}{\bfseries How RL is used} & \textcolor{white}{\bfseries Who hires (in India)} & \textcolor{white}{\bfseries Demand}\\
+Automotive \& Transport & ADAS, motion planning, route optimisation & Auto R\&D GCCs, EV / ADAS start-ups & \textcolor{golddk}{\bfseries Largest share}\\
+Retail \& E-commerce & Dynamic pricing, recommendations & E-commerce, quick-commerce & \textcolor{golddk}{\bfseries Fastest growth}\\
+AI labs \& LLM firms & RLHF, RLVR, agent training & GenAI start-ups, AI labs, GCCs & \textcolor{navy2}{\bfseries Very high}\\
+BFSI \& Trading & Trading, order execution, portfolios & HFT / quant firms, banks, fintech & \textcolor{navy2}{\bfseries High}\\
+Manufacturing \& Robotics & Robot control, scheduling, maintenance & Automation, warehouse robotics & \textcolor{navy2}{\bfseries High}\\
+IT \& Telecom & Network tuning, cloud auto-scaling & IT services, telecom, cloud & Medium\\
+Healthcare \& Pharma & Treatment policies, drug design & Health-tech, pharma R\&D & Medium\\
+Energy \& Utilities & Grid balancing, EV charging, HVAC & Power and renewables firms & Medium\\
+Government \& Defence & Drones, logistics, cyber-defence & Defence labs, PSUs, start-ups & Medium\\
+Gaming \& Media & Game AI, testing bots, content ranking & Game studios, OTT platforms & Medium\\
+\end{tabularx}
+\src{``Largest share'' and ``fastest growth'' (end-use segments, 2025): Grand View Research 2026. Other demand levels are the instructor's indicative rating based on 2026 hiring reports.}
+\end{frame}
+
+\begin{frame}{India: AI Hiring Signals for 2025--26}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\big/\txt/\s/\c in {
+    0/3.82 lakh/{AI job postings expected in 2026 (+32\% over 2025)}/{Masai School, \emph{2026 AI Job Market Report: India}}/navy2,
+    1/$\sim$10 lakh/{AI-skilled people needed by 2027; trained pool is only 5--6.5 lakh}/{NASSCOM estimate, cited by Masai School}/golddk,
+    2/53\%/{Expected AI talent gap (demand vs supply) in 2026}/{TeamLease Digital, \emph{Digital Skills \& Salary Primer FY25--26}}/navy2,
+    3/+260\%/{Rise in demand for Agentic AI Engineers (2026 vs 2025)}/{CIEL HR, 2026}/golddk,
+    4/+59.5\%/{Year-on-year rise in AI engineering job posts (Apr 2026)}/{LinkedIn Labour Market Update, Apr 2026}/navy2,
+    5/+55\%/{Growth in senior AI/ML roles paying above \Rs 20 lakh}/{Industry hiring report via ANI, Apr 2026}/golddk}{
+    \pgfmathsetmacro{\cx}{mod(\i,3)*5.05}
+    \pgfmathsetmacro{\cy}{-floor(\i/3)*2.6}
+    \node[draw=\c,line width=0.9pt,rounded corners=4pt,fill=white,minimum width=4.8cm,minimum height=2.45cm] (k\i) at (\cx,\cy) {};
+    \fill[\c] ([yshift=-0.06cm]k\i.north west) rectangle ([xshift=0.14cm,yshift=0.06cm]k\i.south west);
+    \node[anchor=north west,text=\c,font=\fontsize{17}{19}\selectfont\bfseries] at ([xshift=0.3cm,yshift=-0.1cm]k\i.north west) {\big};
+    \node[anchor=north west,text width=4.3cm,align=left,font=\scriptsize] at ([xshift=0.3cm,yshift=-0.72cm]k\i.north west) {\txt};
+    \node[anchor=south west,text width=4.3cm,align=left,font=\tiny\itshape,text=slate] at ([xshift=0.3cm,yshift=0.06cm]k\i.south west) {\s};}
+\end{tikzpicture}
+\keyidea{RL is the engine behind \textbf{agentic AI} and \textbf{LLM post-training} -- the fastest-growing parts of India's AI job market.}
+\end{frame}
+
+\begin{frame}{Top 10 RL-Specific Job Roles (1 of 2)}
+\small
+\renewcommand{\arraystretch}{1.55}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{3.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\rowcolor{navy2} & \textcolor{white}{Job role} & \textcolor{white}{\bfseries What you do} & \textcolor{white}{\bfseries Key skills / tools}\\
+\numc{1} & RL Research Scientist & Invent and publish new RL algorithms & Maths, PyTorch, papers (NeurIPS, ICML)\\
+\numc{2} & LLM Post-training Engineer & Build RLHF / GRPO pipelines that align LLMs and teach them to reason & PPO, DPO, GRPO, Hugging Face TRL, GPUs\\
+\numc{3} & RL Environment Engineer & Design tasks, reward functions and graders for AI agents & Python, sandboxes, evaluation design\\
+\numc{4} & Agentic AI Engineer & Build tool-using AI agents that improve with RL feedback & LLM APIs, agent frameworks, RL fine-tuning\\
+\numc{5} & Robot Learning Engineer & Train robots in simulation, then transfer to real hardware & Isaac Sim / MuJoCo, ROS, sim-to-real\\
+\end{tabularx}
+\keyidea{Roles 1--4 are the \textbf{fastest-growing}: they sit at the heart of LLM post-training and agentic AI.}
+\end{frame}
+
+\begin{frame}{Top 10 RL-Specific Job Roles (2 of 2)}
+\small
+\renewcommand{\arraystretch}{1.55}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{3.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\rowcolor{navy2} & \textcolor{white}{Job role} & \textcolor{white}{\bfseries What you do} & \textcolor{white}{\bfseries Key skills / tools}\\
+\numc{6} & Autonomous-Driving Planning Engineer & Learn safe driving and motion-planning policies & C++, Python, planning, driving simulators\\
+\numc{7} & Quantitative Researcher (RL) & Use RL for trade execution and market making & Statistics, time series, fast code\\
+\numc{8} & Recommender / Ads Scientist & Optimise long-term user engagement with bandits and RL & Bandits, ranking, A/B testing\\
+\numc{9} & Operations-Research RL Scientist & Pricing, inventory, routing and scheduling with RL & Operations research, simulation, Gymnasium\\
+\numc{10} & Game AI Engineer & Train game characters and automatic testing bots & Unity ML-Agents, Unreal, self-play\\
+\end{tabularx}
+\keyidea{Most RL jobs need: \textbf{Python + deep learning}, \textbf{RL algorithms}, and \textbf{one domain} (LLMs, robots, finance\dots).}
+\end{frame}
+
+\begin{frame}{Salaries in India (Annual CTC, Indicative)}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{6.4cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{navy2}\textcolor{white}{Role (experience)} & \textcolor{white}{\bfseries Annual pay} & \textcolor{white}{\bfseries Source}\\
+ML Engineer, 1--6 yrs (usual entry into RL) & \Rs 3.5 L -- \Rs 25 L & AmbitionBox, 7.6k salaries (Jul 2025)\\
+ML Engineer -- national average & $\approx$ \Rs 11.6 L & Indeed India, 62 salaries (Jun 2026)\\
+ML Engineer at Google India & \Rs 38 L -- \Rs 50 L & AmbitionBox\\
+RL-environment / Agentic AI Engineer (Bengaluru post) & \Rs 60 L -- \Rs 1.5 Cr & Weekday AI listing on Workable (Sep 2026)\\
+Quantitative Researcher (all firms) & \Rs 5 L -- \Rs 1.34 Cr & AmbitionBox, 282 salaries\\
+Quant Researcher, top HFT firm (1--4 yrs) & \Rs 53 L -- \Rs 1.8 Cr & AmbitionBox (Graviton Research Capital)\\
+Robotics Engineer (conventional automation) & \Rs 2 L -- \Rs 10 L & AmbitionBox, 2k salaries (Aug 2025)\\
+\end{tabularx}
+\keyidea{Employer type matters more than title: product firms, AI labs and quant firms pay several times more than services firms. Figures are self-reported or from job posts -- a guide, not a promise.}
+\end{frame}
+
+\begin{frame}{Global Salaries for RL Talent (United States, per Year)}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\rowcolors{2}{cream}{white}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{navy}}p{6.4cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{navy2}\textcolor{white}{Role / employer} & \textcolor{white}{\bfseries Pay (USD)} & \textcolor{white}{\bfseries Source}\\
+Reinforcement Learning Engineer -- US average & \$115.9K (most: \$83K--\$151.5K) & ZipRecruiter (Jun 2026)\\
+Reinforcement Learning Researcher -- US median & \$198K & Orbyt salary data (Apr 2026)\\
+RL Research Scientist, robotics institute (job post) & \$128.1K -- \$237.9K & The AI Institute listing (Oct 2025)\\
+Research Scientist, Google (median total pay) & \$362K & Levels.fyi\\
+Research Scientist, Meta (IC4 to IC6, total pay) & \$305K -- \$581K & Levels.fyi\\
+Research Engineer -- RL, San Francisco (job post) & \$500K -- \$850K & ZipRecruiter listing\\
+Research Scientist, OpenAI (median total pay) & $\approx$ \$1.26M & Levels.fyi\\
+\end{tabularx}
+\keyidea{Total pay at top AI labs includes large stock grants; these are the extreme top of the market. Typical RL engineer pay in the US is \textbf{\$85K--\$150K}.}
+\end{frame}
+
+\begin{frame}{Your Roadmap to an RL Career}
+\par\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i/\t/\b/\c in {
+    0/Python \& Maths/{Python, NumPy, probability, linear algebra}/navy2,
+    1/Machine Learning/{Supervised learning, PyTorch, deep nets}/golddk,
+    2/RL Basics/{MDPs, Q-learning, policy gradients (Sutton \& Barto)}/navy2,
+    3/Deep RL/{DQN, PPO, SAC with Gymnasium \& Stable-Baselines3}/golddk,
+    4/RL for LLMs/{RLHF, DPO, GRPO with Hugging Face TRL}/navy2,
+    5/Portfolio/{GitHub projects, Kaggle, a paper or internship}/golddk}{
+    \node[fill=\c,rounded corners=3pt,minimum width=2.32cm,minimum height=3.0cm] (k\i) at (\i*2.52,0) {};
+    \node[circle,fill=white,text=\c,font=\small\bfseries,minimum size=6mm,inner sep=0pt] at ([yshift=-0.42cm]k\i.north) {\the\numexpr\i+1\relax};
+    \node[nohyph,text=white,font=\scriptsize\bfseries,text width=2.15cm,align=center,anchor=north] at ([yshift=-0.82cm]k\i.north) {\t};
+    \node[nohyph,text=white,text width=2.15cm,align=center,anchor=north,font=\tiny] at ([yshift=-1.5cm]k\i.north) {\b};}
+  \foreach \i/\j in {0/1,1/2,2/3,3/4,4/5}{\draw[-{Stealth[length=2mm]},ink,line width=1pt] (k\i.east) -- (k\j.west);}
+\end{tikzpicture}\par
+\vspace{3pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Five starter projects for students]
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Q-learning agent for our GridWorld (from scratch)
+\item DQN that plays CartPole / Atari Pong
+\item PPO agent that learns to walk (MuJoCo)
+\item Bandit-based news / movie recommender
+\item Fine-tune a small LLM with GRPO on maths problems
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Free resources]
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Sutton \& Barto textbook (free online)
+\item David Silver's UCL RL lecture series
+\item OpenAI \emph{Spinning Up in Deep RL}
+\item Hugging Face Deep RL Course
+\item Gymnasium, Stable-Baselines3, TRL docs
+\end{itemize}
+\end{defbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- takeaways
+\section{Wrap-Up}
+\begin{frame}{Key Takeaways and Practice Questions}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{defbox}[Five key takeaways]
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item AI $\supset$ ML $\supset$ \{DL, RL\}; RL learns from \textbf{rewards}, not labels.
+\item In RL the agent's own actions \textbf{create its data}.
+\item RLHF and RL with verifiable rewards turn pre-trained LLMs into \textbf{aligned, reasoning assistants}.
+\item Goal: a \textbf{policy} that maximises \textbf{expected discounted return}.
+\item $V$ and $Q$ score situations by their \textbf{long-term} worth; MDPs formalise it all.
+\end{enumerate}
+\end{defbox}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{tcolorbox}[enhanced,colback=white,colframe=navy,title=Practice questions (submit before next class),fonttitle=\scriptsize\bfseries,coltitle=white,colbacktitle=navy,boxrule=0.6pt,arc=2pt,fontupper=\scriptsize,left=4pt,right=4pt,top=2pt,bottom=2pt]
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item For a \textbf{food-delivery app}, write the agent, state, action, reward and one episode.
+\item Compute $G_0$ for rewards $(-1,-1,+5)$ with $\gamma=0.5$.
+\item Why is a single video-game frame \textbf{not} a Markov state?
+\item In RLHF, what plays the role of the reward, and why is a KL penalty needed?
+\item Give one real example each of exploration and exploitation from your own life.
+\end{enumerate}
+\end{tcolorbox}
+\end{column}
+\end{columns}
+\keyidea{\textbf{Next lecture:} Markov Decision Processes in depth -- Bellman equations, policy evaluation and value iteration (how we computed the GridWorld values).}
+\end{frame}
+
+%% ---------------------------------------------------------------- references
+\begin{frame}{References and Further Reading}
+\tiny
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\leavevmode\color{golddk}\bfseries}p{0.4cm}X@{}}
+{[1]} & R.\ S.\ Sutton and A.\ G.\ Barto, \textit{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018. \textbf{(Main textbook)}\\
+{[2]} & V.\ Mnih et al., ``Human-level control through deep reinforcement learning,'' \textit{Nature}, 518, 2015. (DQN)\\
+{[3]} & D.\ Silver et al., ``Mastering the game of Go with deep neural networks and tree search,'' \textit{Nature}, 529, 2016. (AlphaGo)\\
+{[4]} & P.\ Christiano et al., ``Deep reinforcement learning from human preferences,'' NeurIPS, 2017.\\
+{[5]} & N.\ Stiennon et al., ``Learning to summarize from human feedback,'' NeurIPS, 2020.\\
+{[6]} & L.\ Ouyang et al., ``Training language models to follow instructions with human feedback,'' NeurIPS, 2022. (InstructGPT)\\
+{[7]} & Y.\ Bai et al., ``Constitutional AI: Harmlessness from AI feedback,'' arXiv:2212.08073, 2022.\\
+{[8]} & R.\ Rafailov et al., ``Direct preference optimization: Your language model is secretly a reward model,'' NeurIPS, 2023.\\
+{[9]} & DeepSeek-AI, ``DeepSeek-R1: Incentivizing reasoning capability in LLMs via reinforcement learning,'' arXiv:2501.12948, 2025.\\
+{[10]} & J.\ Schulman et al., ``Proximal policy optimization algorithms,'' arXiv:1707.06347, 2017. (PPO)\\
+{[11]} & A.\ Mirhoseini et al., ``A graph placement methodology for fast chip design,'' \textit{Nature}, 594, 2021.\\
+{[12]} & J.\ Degrave et al., ``Magnetic control of tokamak plasmas through deep reinforcement learning,'' \textit{Nature}, 602, 2022.\\
+\end{tabularx}
+\end{frame}
+
+%% ---------------------------------------------------------------- thank you
+{\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \tricolourframe
+    \node[inner sep=0pt] at ([yshift=2.35cm]current page.center) {\includegraphics[width=5.2cm]{sanjivani_logo.png}};
+    \node[text=navy,font=\fontsize{34}{36}\selectfont\bfseries] at ([yshift=0.55cm]current page.center) {Thank You};
+    \draw[gold,line width=2.5pt] ([xshift=-2.4cm,yshift=-0.05cm]current page.center) -- ++(2.4,0);
+    \draw[navy2,line width=2.5pt] ([yshift=-0.05cm]current page.center) -- ++(2.4,0);
+    \node[text=golddk,font=\large\itshape] at ([yshift=-0.55cm]current page.center) {Questions \& Discussion};
+    \node[text=ink,font=\normalsize,align=center] at ([yshift=1.45cm]current page.south) {%
+      \textbf{Dr S Satyanarayana} Ph.D., PDF(AI), FARSC\\ Professor, Department of AI \& DS, Sanjivani University\\[2pt]
+      \textcolor{navy2}{ssatyanarayanaset@sanjivani.edu.in}};
+  \end{tikzpicture}}
+\begin{frame}[plain]\end{frame}}
+
+\end{document}

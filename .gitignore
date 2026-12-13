@@ -7,6 +7,10 @@
 *.fdb_latexmk
 *.xdv
 *.synctex.gz
+# Beamer navigation files
+*.nav
+*.snm
+*.vrb
 # Python / Jupyter
 __pycache__/
 .ipynb_checkpoints/

@@ -346,8 +346,9 @@ Play with the algorithms in the browser — no installation: **[drssnaiml1-cell.
 | 19 | [**Bridge Unit VI: TD learning**](19_Bridge_Unit_VI_TD_Learning) | Optional enrichment: TD(0), SARSA, Q-learning, Experiment 11 | `PDF` · `PPTX` |
 | 20 | [**Cheat sheet**](20_Cheat_Sheet/24UADPE315_Cheat_Sheet.pdf) | One-page landscape summary of all units, notation guide, "which method when" | `LaTeX` · `PDF` |
 | 21 | [**CO attainment**](21_CO_Attainment) | Live-formula workbook (marks → CO → PO attainment, gap and action plan) + course-exit survey | `XLSX` · `PDF` |
+| 22 | [**Lecture 01: RL Foundations**](22_Lecture01_RL_Foundations) | 48-slide Beamer deck for the first class: AI vs ML vs DL vs RL (input → process → output), RL in modern LLMs, top 10 applications, 13 core terms with diagrams and 10 examples each, RL careers (jobs, sector-wise demand, salaries) | `LaTeX` · `PDF` |
 
-All documents use **Times New Roman**, the **navy-and-gold** colour scheme and the Sanjivani University logo.
+All documents use **Times New Roman**, the **navy-and-gold** colour scheme and the Sanjivani University logo (the Lecture 01 deck uses a saffron–white–green tricolour theme on white).
 
 ---
 
@@ -512,6 +513,7 @@ Course policies (honour code, AI-tool use, accommodations): [`docs/COURSE_POLICI
 ├── 19_Bridge_Unit_VI_TD_Learning/ optional TD unit, notes + deck
 ├── 20_Cheat_Sheet/              one-page summary
 ├── 21_CO_Attainment/            attainment workbook + exit survey
+├── 22_Lecture01_RL_Foundations/ first-class Beamer deck, src/ LaTeX
 ├── rlcourse/  tests/            reference package and its tests
 ├── docs/                        interactive demo site, animations, policies, reports
 ├── common/                      shared LaTeX styles (navy & gold, Times)
