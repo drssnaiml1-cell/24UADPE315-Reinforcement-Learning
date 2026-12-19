@@ -8,7 +8,7 @@
   <linearGradient id="lhBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFEFA" /><stop offset=".6" stop-color="#FCF8EE" /><stop offset="1" stop-color="#F7EFDC" /></linearGradient><linearGradient id="lhWave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3E8CC" /><stop offset="1" stop-color="#EADBB4" /></linearGradient></defs>
   <rect x="2" y="2" width="956" height="146" rx="14" fill="url(#lhBg)" style="fill:url(#lhBg)" />
   
-  <path d="M0.0 132.0 C 211.2 120.0, 432.0 144.0, 672.0 133.5 S 864.0 123.0, 960.0 130.5 L960.0 150.0 L0.0 150.0 Z" fill="url(#lhWave)" opacity=".8" /><path d="M0.0 141.0 C 288.0 132.0, 528.0 148.5, 768.0 139.5 S 912.0 138.0, 960.0 142.5 L960.0 150.0 L0.0 150.0 Z" fill="#EADBB4" opacity=".5" /><rect x="2" y="2" width="956" height="146" rx="14" fill="url(#lhBg)" stroke="#C9A227" stroke-width="3" stroke-dasharray="2200" stroke-dashoffset="2200" style="fill:url(#lhBg)">
+  <path d="M0.0 132.0 C 211.2 120.0, 432.0 144.0, 672.0 133.5 S 864.0 123.0, 960.0 130.5 L960.0 150.0 L0.0 150.0 Z" fill="url(#lhWave)" opacity=".8" /><path d="M0.0 141.0 C 288.0 132.0, 528.0 148.5, 768.0 139.5 S 912.0 138.0, 960.0 142.5 L960.0 150.0 L0.0 150.0 Z" fill="#EADBB4" opacity=".5" /><rect x="2" y="2" width="956" height="146" rx="14" fill="none" stroke="#C9A227" stroke-width="3" stroke-dasharray="2200" stroke-dashoffset="2200">
     <animate attributeName="stroke-dashoffset" values="2200;0;0" keyTimes="0;0.4;1" dur="8s" repeatCount="indefinite" /></rect>
   
   <g transform="translate(78,75)">

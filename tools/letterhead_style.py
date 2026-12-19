@@ -118,6 +118,9 @@ def parse_tf(t):
             n = (a[0], 0, 0, a[1] if len(a) > 1 else a[0], 0, 0)
         elif name == "matrix" and len(a) == 6:
             n = tuple(a)
+        elif name in ("skewX", "skewY") and a:
+            t = math.tan(math.radians(a[0]))
+            n = (1, 0, t, 1, 0, 0) if name == "skewX" else (1, t, 0, 1, 0, 0)
         elif name == "rotate" and a:
             r = math.radians(a[0])
             n = (math.cos(r), math.sin(r), -math.sin(r), math.cos(r), 0, 0)
@@ -296,7 +299,8 @@ def restyle(path, keep_colours=False):
             w, h = num(e.get("width")) * m[0], num(e.get("height")) * m[3]
             if w >= 0.97 * W and h >= 0.9 * H and abs(x1 - X0) < 0.03 * W:
                 c = paint(e)
-                if c is None or lum(c) < 0.5 or not bg_done:
+                later_dark = bg_done and c is not None and lum(c) < 0.06 and opacity(e) > 0.9
+                if not bg_done or later_dark:
                     style_set(e, "fill", "url(#lhBg)")
                     for k in ("fill-opacity", "opacity"):
                         if e.get(k):
@@ -359,7 +363,7 @@ def restyle(path, keep_colours=False):
     resize = set()
     for st in root.iter(Q("style")):
         for name, body in re.findall(r"@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}", st.text or ""):
-            if re.search(r"\bwidth\b|\bheight\b|scale", body):
+            if re.search(r"\bwidth\b|\bheight\b|scale|transform", body):
                 resize.add(name)
     widthy = {cls for cls, d in rules.items()
               if any(n in (d.get("animation", "") + " " + d.get("animation-name", "")).split() for n in resize)}
@@ -371,6 +375,9 @@ def restyle(path, keep_colours=False):
         if w < 26 or h < 18 or w >= 0.9 * W:
             continue
         if any(local(c) in ("animate", "animateTransform", "set") for c in e):
+            continue
+        m_ = ctm(e)
+        if abs(m_[1]) > 1e-6 or abs(m_[2]) > 1e-6:  # rotated or skewed: faces would not line up
             continue
         if set((e.get("class") or "").split()) & widthy:
             continue
