@@ -186,3 +186,8 @@ add("</svg>")
 
 OUT.write_text("\n".join(parts), encoding="utf-8")
 print(f"wrote {OUT.relative_to(ROOT)}  ({done}/{total} items, {pct}%)")
+
+# AlgoProfessor letterhead style: ivory paper, gold waves and 3D blocks (tools/letterhead_style.py)
+from letterhead_style import restyle  # noqa: E402
+
+restyle(str(OUT))

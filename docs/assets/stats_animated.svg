@@ -1,43 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="130" viewBox="0 0 1220 130">
-<style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="130" viewBox="0 0 1220 130" data-style="algoprofessor-letterhead">
+<defs><linearGradient id="lhBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFEFA" /><stop offset=".6" stop-color="#FCF8EE" /><stop offset="1" stop-color="#F7EFDC" /></linearGradient><linearGradient id="lhWave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3E8CC" /><stop offset="1" stop-color="#EADBB4" /></linearGradient></defs><rect x="0.0" y="0.0" width="1220.0" height="130.0" fill="url(#lhBg)" /><path d="M0.0 114.4 C 268.4 104.0, 549.0 124.8, 854.0 115.7 S 1098.0 106.6, 1220.0 113.1 L1220.0 130.0 L0.0 130.0 Z" fill="url(#lhWave)" opacity=".8" /><path d="M0.0 122.2 C 366.0 114.4, 671.0 128.7, 976.0 120.9 S 1159.0 119.6, 1220.0 123.5 L1220.0 130.0 L0.0 130.0 Z" fill="#EADBB4" opacity=".5" /><style>
  .c { animation: pop .7s cubic-bezier(.2,.9,.3,1.3) backwards; transform-box: fill-box; transform-origin: center; }
  @keyframes pop { from { opacity: 0; transform: scale(.6) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 </style>
 <g class="c" style="animation-delay:0.00s">
-  <rect x="12" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="74.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">5</text>
-  <text x="74.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">Units</text>
+  <polygon points="12.0,12.0 21.0,3.0 145.0,3.0 136.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="136.0,12.0 145.0,3.0 145.0,109.0 136.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="12" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="74.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">5</text>
+  <text x="74.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">Units</text>
 </g><g class="c" style="animation-delay:0.15s">
-  <rect x="145" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="207.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">45</text>
-  <text x="207.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">Contact hours</text>
+  <polygon points="145.0,12.0 154.0,3.0 278.0,3.0 269.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="269.0,12.0 278.0,3.0 278.0,109.0 269.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="145" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="207.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">45</text>
+  <text x="207.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">Contact hours</text>
 </g><g class="c" style="animation-delay:0.30s">
-  <rect x="278" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="340.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">11</text>
-  <text x="340.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">Lab experiments</text>
+  <polygon points="278.0,12.0 287.0,3.0 411.0,3.0 402.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="402.0,12.0 411.0,3.0 411.0,109.0 402.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="278" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="340.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">11</text>
+  <text x="340.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">Lab experiments</text>
 </g><g class="c" style="animation-delay:0.45s">
-  <rect x="411" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="473.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">100</text>
-  <text x="473.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">BTL questions</text>
+  <polygon points="411.0,12.0 420.0,3.0 544.0,3.0 535.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="535.0,12.0 544.0,3.0 544.0,109.0 535.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="411" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="473.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">100</text>
+  <text x="473.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">BTL questions</text>
 </g><g class="c" style="animation-delay:0.60s">
-  <rect x="544" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="606.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">50</text>
-  <text x="606.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">Quiz MCQs</text>
+  <polygon points="544.0,12.0 553.0,3.0 677.0,3.0 668.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="668.0,12.0 677.0,3.0 677.0,109.0 668.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="544" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="606.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">50</text>
+  <text x="606.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">Quiz MCQs</text>
 </g><g class="c" style="animation-delay:0.75s">
-  <rect x="677" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="739.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">3</text>
-  <text x="739.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">Problem sets</text>
+  <polygon points="677.0,12.0 686.0,3.0 810.0,3.0 801.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="801.0,12.0 810.0,3.0 810.0,109.0 801.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="677" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="739.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">3</text>
+  <text x="739.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">Problem sets</text>
 </g><g class="c" style="animation-delay:0.90s">
-  <rect x="810" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="872.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">90</text>
-  <text x="872.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">Autograded points</text>
+  <polygon points="810.0,12.0 819.0,3.0 943.0,3.0 934.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="934.0,12.0 943.0,3.0 943.0,109.0 934.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="810" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="872.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">90</text>
+  <text x="872.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">Autograded points</text>
 </g><g class="c" style="animation-delay:1.05s">
-  <rect x="943" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="1005.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">8</text>
-  <text x="1005.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">Projects</text>
+  <polygon points="943.0,12.0 952.0,3.0 1076.0,3.0 1067.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="1067.0,12.0 1076.0,3.0 1076.0,109.0 1067.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="943" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="1005.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">8</text>
+  <text x="1005.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">Projects</text>
 </g><g class="c" style="animation-delay:1.20s">
-  <rect x="1076" y="12" width="124" height="106" rx="12" fill="#0B1F4B" stroke="#C9A227" stroke-width="2"/>
-  <text x="1138.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#C9A227">12</text>
-  <text x="1138.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#FFFFFF">Research ideas</text>
+  <polygon points="1076.0,12.0 1085.0,3.0 1209.0,3.0 1200.0,12.0" fill="#dcc373" stroke="#8d711b" stroke-width=".6" /><polygon points="1200.0,12.0 1209.0,3.0 1209.0,109.0 1200.0,118.0" fill="#91751c" stroke="#836919" stroke-width=".6" /><rect x="1076" y="12" width="124" height="106" rx="2" fill="#ffffff" stroke="#C9A227" stroke-width="2" style="fill:#ffffff" ry="2" />
+  <text x="1138.0" y="68" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" font-weight="bold" fill="#9A7414" style="fill:#9A7414">12</text>
+  <text x="1138.0" y="96" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="15" fill="#14284B" style="fill:#14284B">Research ideas</text>
 </g>
-</svg>
+<rect x="0.75" y="0.75" width="1218.5" height="128.5" fill="none" stroke="#E4D3A6" stroke-width="1.5" /></svg>

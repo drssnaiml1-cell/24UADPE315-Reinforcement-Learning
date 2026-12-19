@@ -717,3 +717,8 @@ print("wrote AI/ML/DL/RL SVG")
 
 
 print("wrote banner, course professor, three-layer and 5 unit diagrams to", OUT)
+
+# AlgoProfessor letterhead style: ivory paper, gold waves and 3D blocks (tools/letterhead_style.py)
+from letterhead_style import restyle_dir  # noqa: E402
+
+restyle_dir(OUT)
