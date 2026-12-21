@@ -1,0 +1,216 @@
+% ================= TITLE =================
+\begingroup\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay,x=1mm,y=1mm,shift={(current page.south west)}]
+ \fill[navy] (0,0) rectangle (102,90);\fill[gold] (102,0) rectangle (103.2,90);
+ \node[anchor=north west,white,font=\fontsize{31}{34}\selectfont\bfseries,inner sep=0] at (10,79) {Reinforcement};
+ \node[anchor=north west,white,font=\fontsize{31}{34}\selectfont\bfseries,inner sep=0] at (10,66) {Learning};
+ \node[anchor=north west,gold!75!white,font=\normalsize,inner sep=0,text width=84mm] at (10,51) {\R From AI, ML and DL to agents that learn by doing, and the RL inside today's large language models};
+ \node[anchor=south west,white,font=\large\bfseries,inner sep=0] at (10,23) {Dr S Satyanarayana};
+ \node[anchor=south west,white,font=\small,inner sep=0] at (10,17.6) {Ph.D., PDF(AI)};
+ \node[anchor=south west,white!80!navy,font=\scriptsize,inner sep=0,text width=88mm] at (10,8) {\R Professor \& Research Supervisor, AI \& Data Science\\ Sanjivani University, Kopargaon};
+ \node at (131.5,79) {\includegraphics[height=10.5mm]{sanjivani_logo.png}};
+ % loop
+ \node[inner sep=0] at (131.5,60) {\ic[cAgent]{robot}{13}};
+ \node[inner sep=0] at (131.5,29) {\ic[cEnv]{globe}{13}};
+ \draw[cAction,line width=2.4pt,-{Stealth[length=4mm,width=4mm]}] (141,60) to[bend left=60] (141,30);
+ \draw[cState,line width=2.4pt,-{Stealth[length=4mm,width=4mm]}] (122,30) to[bend left=60] (122,60);
+ \node[text=cAction,font=\footnotesize\bfseries] at (138.7,45) {action};
+ \node[text=cState,font=\scriptsize\bfseries,align=center] at (124,45) {state,\\reward};
+ \node[inner sep=0,font=\scriptsize,text=navy] at (131.5,12) {\href{https://github.com/drssnaiml1-cell}{\raisebox{-.6ex}{\ic{github}{4}}\ \ github.com/drssnaiml1-cell}};
+\end{tikzpicture}\end{frame}\endgroup
+
+\renewcommand{\secshort}{Roadmap}
+\begin{frame}{What we will cover}\begin{canvas}
+ \foreach \n/\x/\c/\i/\t/\d in {1/0/cAgent/layer-group/{AI, ML, DL, RL}/{How the four relate. Input, process and output of each.},
+  2/24.4/cState/diagram-project/{RL, piece by piece}/{The agent loop and 12 components, with diagrams.},
+  3/48.8/cValue/square-root-variable/{The maths}/{Bellman, TD learning, policy gradient and PPO, derived.},
+  4/73.2/cEnv/ranking-star/{20 real systems}/{Each split into agent, state, action and reward.},
+  5/97.6/cAction/comments/{RL inside LLMs}/{RLHF, DPO, GRPO and agents that use tools.},
+  6/122/cPolicy/briefcase/{RL careers}/{The work, the skills, the roles and the pay.}}{
+  \only<\n->{\fill[\c!8!white,rounded corners=1.4mm] (\x,66) rectangle ++(22,-52);
+   \begin{scope}\clip[rounded corners=1.4mm] (\x,66) rectangle ++(22,-52);\fill[\c] (\x,66) rectangle ++(22,-19);\end{scope}
+   \node[inner sep=0] at (\x+11,56.5) {\ic[white]{\i}{9}};
+   \node[anchor=north west,inner sep=0,font=\footnotesize\bfseries,text=\c,text width=18.4mm] at (\x+2,44.4) {\R \t};
+   \node[anchor=north west,inner sep=0,font=\scriptsize,text=ink,text width=18.6mm] at (\x+2,35.8) {\R \d};}}
+ \only<6->{\Key{\textbf{By the end} you can take any decision problem, name its parts and write its equations.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{The colour code used on every slide}\begin{canvas}
+ \Txt{0}{67}{144}{\footnotesize Each RL component keeps one colour from here to the last slide, in every diagram and every example.}
+ \foreach \x/\y/\c/\i/\n/\d in {0/58/cAgent/robot/Agent/{Who decides},49/58/cEnv/globe/Environment/{The world that responds},98/58/cState/eye/State/{What the agent sees},
+  0/34/cAction/hand-pointer/Action/{What the agent does},49/34/cReward/trophy/Reward/{How good that was},98/34/cPolicy/map/Policy/{How it chooses}}{
+  \fill[\c,rounded corners=1.4mm] (\x,\y) rectangle ++(46,-20);
+  \node[inner sep=0] at (\x+10,\y-10) {\ic[white]{\i}{9}};
+  \node[anchor=west,inner sep=0,text=white,font=\normalsize\bfseries] at (\x+19,\y-7.5) {\n};
+  \node[anchor=west,inner sep=0,text=white,font=\scriptsize] at (\x+19,\y-13) {\d};}
+ \Key{A seventh colour, \textcolor{white}{\textbf{teal}}, marks \textbf{value}: the long-term worth of a state or an action.}
+\end{canvas}\end{frame}
+
+% ================= PART 1 =================
+\Part{1}{AI, ML, DL and RL}{1 $\cdot$ AI, ML, DL, RL}{Four words people mix up. The clearest way to separate them is to ask what goes in, what happens inside, and what comes out.}{layer-group}
+
+\begin{frame}{How the four fit together}\begin{canvas}
+ \fill[cAI!10!white,draw=cAI,line width=1pt] (36,34) ellipse (36 and 33);
+ \node[font=\footnotesize\bfseries,text=cAI] at (36,62.6) {Artificial Intelligence};
+ \only<2->{\fill[cML!16!white,draw=cML,line width=1pt] (36,30) ellipse (31 and 26);\node[font=\footnotesize\bfseries,text=cML] at (36,51) {Machine Learning};}
+ \only<3->{\fill[cDL!30!white,draw=cDL,line width=1pt] (25.5,27) circle (15);\node[font=\footnotesize\bfseries,text=cDL,align=center] at (18.5,27) {Deep\\Learning};}
+ \only<4->{\fill[cRL!55!white,fill opacity=.45,draw=cRL,line width=1pt] (46.5,27) circle (15);\node[font=\footnotesize\bfseries,text=cRL!80!black,align=center] at (54,27) {Reinf.\\Learning};
+  \node[font=\scriptsize\bfseries,text=ink,align=center] at (36,27) {Deep\\RL};}
+ \foreach \n/\y/\c/\t/\d/\e in {1/67/cAI/{AI}/{Any technique that makes a machine act intelligently, including hand-written rules.}/{Chess program that follows coded rules},
+  2/51.5/cML/{ML}/{The machine learns the rule from data instead of being told it.}/{Predicting house prices from past sales},
+  3/36/cDL/{DL}/{ML with many-layer neural networks that learn their own features.}/{Recognising a face in a photo},
+  4/20.5/cRL/{RL}/{Learning by acting, receiving rewards and improving the next decision.}/{A robot learning to walk by trying}}{
+  \only<\n->{\fill[\c,rounded corners=1mm] (78,\y) rectangle ++(13,-14);\node[text=white,font=\normalsize\bfseries,inner sep=0] at (84.5,\y-7) {\t};
+   \fill[\c!7!white,rounded corners=1mm] (91.8,\y) rectangle (144,\y-14);
+   \Txt{94}{\y-1.6}{48.5}{\d\\[.5mm]\textcolor{\c}{\e}}}}
+\end{canvas}\end{frame}
+
+% generic IPO panel macros
+\newcommand{\IPOhead}[4]{% colour, input title, process title, output title
+ \only<1->{\Box{0}{68}{43}{58}{#1}{\raisebox{-.5mm}{\ic[white]{database}{3.6}}\ \ INPUT}{}\Txt{2.2}{60.4}{39}{\textbf{#2}}}
+ \only<2->{\draw[#1,-{Stealth[length=3.4mm,width=4.4mm]},line width=2.4pt] (43.8,39)--(50,39);\Box{50.5}{68}{43}{58}{#1}{\raisebox{-.5mm}{\ic[white]{gears}{3.6}}\ \ PROCESS}{}\Txt{52.7}{60.4}{39}{\textbf{#3}}}
+ \only<3->{\draw[#1,-{Stealth[length=3.4mm,width=4.4mm]},line width=2.4pt] (94.3,39)--(100.5,39);\Box{101}{68}{43}{58}{#1}{\raisebox{-.5mm}{\ic[white]{bullseye}{3.6}}\ \ OUTPUT}{}\Txt{103.2}{60.4}{39}{\textbf{#4}}}}
+
+\begin{frame}{Every AI system is Input, Process, Output}\begin{canvas}
+ \foreach \n/\y/\c/\t/\a/\b/\d in {1/64/cAI/{Rule-based AI}/{Facts}/{Rules written by a person}/{Conclusion},
+  2/50/cML/{Machine Learning}/{Labelled table of data}/{Algorithm fits a formula}/{Prediction},
+  3/36/cDL/{Deep Learning}/{Images, sound, text}/{Neural network learns features}/{Class, caption, answer},
+  4/22/cRL/{Reinforcement Learning}/{State and reward from a live world}/{Agent tries, scores and improves}/{Action, then a new state}}{
+  \only<\n->{\node[anchor=west,inner sep=0,font=\footnotesize\bfseries,text=\c,text width=28mm] at (0,\y-5) {\R\t};
+   \Soft{47}{\y-5}{34}{10}{\c}{\a}\draw[\c,->,line width=1.6pt] (64.6,\y-5)--(71.4,\y-5);
+   \Pill{89}{\y-5}{34}{10}{\c}{\b}\draw[\c,->,line width=1.6pt] (106.6,\y-5)--(113.4,\y-5);
+   \Soft{128.7}{\y-5}{30}{10}{\c}{\d}}}
+ \only<4->{\draw[cRL,->,line width=1.4pt,rounded corners=1.5mm] (128.7,11.7)--(128.7,9.6)--(47,9.6)--(47,11.4);
+  \node[fill=white,inner sep=.8mm,font=\scriptsize\bfseries,text=cRL] at (88,9.6) {output comes back as the next input};}
+ \only<5->{\fill[white](0,0) rectangle (144,7.6);\Key{\textbf{Only RL has the loop.} Its own output changes the next input it receives.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Rule-based AI: a person writes the logic}\begin{canvas}
+ \IPOhead{cAI}{Facts about a loan applicant}{IF-THEN rules from an expert}{A decision with a reason}
+ \foreach \y/\a/\b in {52/Credit score/680,45/{Monthly income}/{Rs 40{,}000},38/{Existing loans}/2}{
+  \draw[rule] (2.2,\y-3.4)--(40.8,\y-3.4);\node[anchor=west,lab] at (2.2,\y) {\a};\node[anchor=east,lab,font=\scriptsize\bfseries] at (40.8,\y) {\b};}
+ \Txt{2.2}{30}{39}{No training data is used. Only the facts of this one case.}
+ \only<2->{\Soft{72}{51}{34}{7}{cAI}{Score at least 700?}
+  \draw[cAI,->,line width=1pt] (72,47.5)--(72,42.6);\node[lab,anchor=west,font=\tiny] at (73,45) {no};
+  \Soft{72}{39}{34}{7}{cAI}{Score at least 650?}\draw[cAI,->,line width=1pt] (72,35.5)--(72,30.6);\node[lab,anchor=west,font=\tiny] at (73,33) {yes};
+  \Soft{72}{27}{34}{7}{cAI}{Fewer than 3 loans?}\draw[cAI,->,line width=1pt] (72,23.5)--(72,19.6);\node[lab,anchor=west,font=\tiny] at (73,21.6) {yes};
+  \Pill{72}{16}{34}{7}{cAI}{Refer to officer}}
+ \only<3->{\Pill{122.5}{49}{36}{9}{cAI}{REFER TO OFFICER}
+  \Txt{103.2}{41}{39}{\textbf{Reason shown:} score is between 650 and 699, with 2 loans.\\[1.5mm]\hl{cEnv}{Strength}\ \ fully explainable.\\[1.5mm]\hl{cRL}{Limit}\ \ a case nobody wrote a rule for gets no sensible answer.}}
+ \only<3->{\Key{\textbf{Examples:} tax software, thermostat schedules, early chess engines, bank eligibility checks.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Machine Learning: the rule is learned from data}\begin{canvas}
+ \IPOhead{cML}{Past house sales, with the price}{Fit a line to the examples}{Price for a house never seen}
+ \fill[cML] (2.2,55) rectangle (40.8,50.4);
+ \foreach \x/\t in {9/{Area sq ft},22/{Beds},34/{Rs lakh}} \node[lab,text=white,font=\scriptsize\bfseries] at (\x,52.7) {\t};
+ \foreach \y/\a/\b/\c in {47.6/600/1/32,42.6/900/2/47,37.6/1200/2/62,32.6/1500/3/77}{\node[lab] at (9,\y) {\a};\node[lab] at (22,\y) {\b};\node[lab,font=\scriptsize\bfseries] at (34,\y) {\c};\draw[rule] (2.2,\y-2.5)--(40.8,\y-2.5);}
+ \Txt{2.2}{27}{39}{The last column is the \hl{cML}{label}: the right answer, given in advance.}
+ \only<2->{\begin{scope}[shift={(56,24)}]\draw[mut,->] (0,0)--(34,0);\draw[mut,->] (0,0)--(0,31);
+  \draw[cML,line width=1.4pt] (2,4.3)--(32,28.5);
+  \foreach \x/\y in {6/7.6,13/13.2,20/18.8,27/24.4} \fill[cML] (\x,\y) circle (1);
+  \node[lab,anchor=north,font=\tiny] at (17,-1) {area};\node[lab,rotate=90,font=\tiny] at (-1.8,15) {price};\end{scope}
+  \Txt{52.7}{19}{39}{price $= 0.05\times$ area $+\,2$}}
+ \only<3->{\Soft{122.5}{51}{36}{8}{cML}{New house: 1000 sq ft}\draw[cML,->,line width=1.2pt] (122.5,46.6)--(122.5,42);
+  \Pill{122.5}{37}{36}{9}{cML}{\normalsize Rs 52 lakh}
+  \Txt{103.2}{29.5}{39}{$0.05\times1000+2=52$\\[1.5mm]\hl{cEnv}{Strength}\ \ learns patterns from data.\\[1mm]\hl{cRL}{Limit}\ \ needs the right answer for every example.}
+  \Key{\textbf{Examples:} loan default risk, sales forecasting, spam filters, crop yield prediction.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Deep Learning: the features are learned too}\begin{canvas}
+ \IPOhead{cDL}{Raw pixels with a label}{Layers build up meaning}{A probability for each class}
+ \foreach \x/\y/\i/\t in {11.5/47/dog/dog,31.5/47/dog/dog,11.5/29/fish-fins/fish,31.5/29/fish-fins/fish}{\Soft{\x}{\y}{17}{15}{cDL}{}\node[inner sep=0] at (\x,\y+1.8) {\ic[cDL]{\i}{6.6}};\node[lab,font=\tiny\bfseries] at (\x,\y-5) {\t};}
+ \Txt{2.2}{18.5}{39}{Thousands of labelled photos.}
+ \only<2->{\foreach \x/\n/\k in {56/4/a,65.5/5/b,75/5/c,84.5/3/d}{\foreach \j in {1,...,\n}\coordinate (\k\j) at (\x,{41+(\j-(\n+1)/2)*5});}
+  \foreach \i in {1,...,4}\foreach \j in {1,...,5}\draw[cDL!35!white,line width=.3pt] (a\i)--(b\j);
+  \foreach \i in {1,...,5}\foreach \j in {1,...,5}\draw[cDL!35!white,line width=.3pt] (b\i)--(c\j);
+  \foreach \i in {1,...,5}\foreach \j in {1,...,3}\draw[cDL!35!white,line width=.3pt] (c\i)--(d\j);
+  \foreach \k/\n in {a/4,b/5,c/5,d/3}\foreach \j in {1,...,\n}\fill[cDL] (\k\j) circle (1.5);
+  \foreach \x/\t in {57/edges,67/{parts},78/{objects}} \node[lab,font=\tiny\bfseries,anchor=north] at (\x,25.6) {\t};
+  \Txt{52.7}{21}{39}{Nobody tells the network to look for ears or fins. It finds them.}}
+ \only<3->{\foreach \y/\t/\p/\w in {50/dog/{0.94}/22.5,43/fish/{0.04}/1,36/other/{0.02}/.6}{\node[lab,anchor=west] at (103.2,\y) {\t};\fill[cDL] (112,\y-1.7) rectangle ++(\w,3.4);\node[lab,anchor=west,font=\scriptsize\bfseries] at (112+\w+.8,\y) {\p};}
+  \Txt{103.2}{30}{39}{\hl{cEnv}{Strength}\ \ handles images, speech and language.\\[1mm]\hl{cRL}{Limit}\ \ needs lots of data and computing power, and is hard to explain.}
+  \Key{\textbf{Examples:} X-ray reading, face unlock, speech-to-text, translation, the base model of an LLM.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Reinforcement Learning: learning by doing}\begin{canvas}
+ \IPOhead{cRL}{The current state and the last reward}{Try, score, improve}{An action, and in time a good policy}
+ \Grid{8}{23}{6.6}\node[inner sep=0] at (31.1,46.2) {\ic[cEnv]{flag-checkered}{3.4}};\node[inner sep=0] at (31.1,39.6) {\ic[red!70!black]{fire}{3.4}};
+ \Robot{8}{23}{6.6}{0}{0}
+ \Txt{2.2}{19.5}{39}{Nobody provides the right move for each square.}
+ \only<2->{\Pill{72}{51}{34}{7}{cAction}{1.\ Choose an action}\draw[cRL,->,line width=1pt] (72,47.3)--(72,43.3);
+  \Pill{72}{39.5}{34}{7}{cEnv}{2.\ World changes}\draw[cRL,->,line width=1pt] (72,35.8)--(72,31.8);
+  \Pill{72}{28}{34}{7}{cReward}{3.\ Reward arrives}\draw[cRL,->,line width=1pt] (72,24.3)--(72,20.3);
+  \Pill{72}{16.5}{34}{7}{cPolicy}{4.\ Update the policy}
+  \draw[cRL,->,line width=1pt,rounded corners=1mm] (55,16.5)--(52,16.5)--(52,51)--(54.6,51);}
+ \only<3->{\Grid{109}{23}{6.6}\node[inner sep=0] at (132.1,46.2) {\ic[cEnv]{flag-checkered}{3.4}};\node[inner sep=0] at (132.1,39.6) {\ic[red!70!black]{fire}{3.4}};
+  \draw[cPolicy,->,line width=1.6pt,rounded corners=.8mm] (112.3,26.3)--(112.3,46.1)--(128,46.1);
+  \Txt{103.2}{19.5}{39}{After many tries it knows the best move from every square.}
+  \Key{\textbf{Examples:} robots that walk, game champions, ride matching, ChatGPT-style assistants.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{One traffic signal, four approaches}\begin{canvas}
+ \foreach \n/\x/\c/\i/\t/\a/\b/\d in {1/0/cAI/list-check/{Rule-based AI}/{Signal colour, typed in as ``red''}/{IF red THEN stop}/{Stop},
+  2/36.67/cML/chart-line/{Machine Learning}/{Speed, distance, wet or dry road}/{Regression on past braking records}/{Braking distance: 28 m},
+  3/73.33/cDL/brain/{Deep Learning}/{Camera image}/{Neural network finds the signal}/{Red light, 0.98},
+  4/110/cRL/car-side/{Reinforcement Learning}/{Speed, distance, signal, traffic behind}/{Practise in a simulator: smooth stop $+$, jerk $-$, crash $--$}/{How hard to brake, every moment}}{
+  \only<\n->{\fill[\c!7!white,rounded corners=1.2mm] (\x,68) rectangle ++(34,-58);
+   \begin{scope}\clip[rounded corners=1.2mm] (\x,68) rectangle ++(34,-58);\fill[\c] (\x,68) rectangle ++(34,-15);\end{scope}
+   \node[inner sep=0] at (\x+6.4,60.5) {\ic[white]{\i}{6}};
+   \node[anchor=west,inner sep=0,text=white,font=\scriptsize\bfseries,text width=20.5mm] at (\x+12.4,60.5) {\R\t};
+   \Txt{\x+2.4}{51}{29.5}{\hl{\c}{Input}\\\a}
+   \Txt{\x+2.4}{38}{29.5}{\hl{\c}{Process}\\\b}
+   \Txt{\x+2.4}{21}{29.5}{\hl{\c}{Output}\\\textbf{\d}}}}
+ \only<5->{\Key{\textbf{A real car uses all four:} DL sees, ML predicts, RL helps decide, and rules keep it legal.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Side-by-side comparison}
+\vspace{1mm}\scriptsize\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{1.7mm}
+\begin{tabularx}{144mm}{@{}>{\leavevmode\bfseries\color{navy}\R\arraybackslash}p{22mm}*{4}{>{\R\arraybackslash}X}@{}}
+\rowcolor{white} & \cellcolor{cAI}\color{white}\textbf{Rule-based AI} & \cellcolor{cML}\color{white}\textbf{Machine Learning} & \cellcolor{cDL}\color{white}\textbf{Deep Learning} & \cellcolor{cRL}\color{white}\textbf{Reinforcement Learning}\\
+Learns from & Nothing; a person codes it & Labelled or unlabelled tables & Large sets of images, audio, text & Its own actions and rewards\\ \arrayrulecolor{rule}\hline
+Input & Facts & Rows and columns & Raw data & State and reward\\ \hline
+Output & Conclusion & Prediction or group & Prediction or generated content & A sequence of actions\\ \hline
+Feedback & None & Right answer, at once & Right answer, at once & A score, often late\\ \hline
+Does output change the next input? & No & No & No & \textbf{Yes}\\ \hline
+Typical methods & Search, logic, expert systems & Regression, trees, SVM, clustering & CNN, Transformer, diffusion & Q-learning, PPO, GRPO\\ \hline
+Main difficulty & Rules never cover everything & Needs good features & Needs data and GPUs & Needs safe practice and a good reward\\ \hline
+Example & Tax software & House price & Photo tagging & Robot walking\\
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Three kinds of learning, one student}\begin{canvas}
+ \foreach \n/\x/\c/\i/\t/\a/\b/\e in {1/0/cML/graduation-cap/{Supervised}/{A teacher shows the question \textbf{and} the correct answer.}/{Data: $(x,\ y)$ pairs}/{This email is spam. This one is not.},
+  2/49/cValue/puzzle-piece/{Unsupervised}/{No teacher. The student sorts things into groups alone.}/{Data: $x$ only}/{These customers shop alike.},
+  3/98/cRL/trophy/{Reinforcement}/{A coach only says how well the attempt went. The student works out why.}/{Data: its own experience}/{That cycling attempt lasted 5 seconds. Try again.}}{
+  \only<\n->{\Box{\x}{68}{46}{57}{\c}{\t\ learning}{}
+   \Ico{\x+23}{49}{8.5}{\c}{\i}
+   \Txt{\x+3}{37}{40}{\a}
+   \Txt{\x+3}{25.5}{40}{\hl{\c}{\b}}
+   \Txt{\x+3}{20}{40}{\e}}}
+ \only<3->{\Key{\textbf{Quick test:} answers given? Supervised. No answers? Unsupervised. Only a score after acting? RL.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{The same comparison in mathematics}\begin{canvas}
+ \foreach \n/\y/\c/\t in {1/68/cML/{Supervised},2/54/cValue/{Unsupervised},3/40/cDL/{Deep learning},4/26/cRL/{Reinforcement}}{
+  \only<\n->{\Pill{14}{\y-6.4}{28}{12.8}{\c}{\t}}}
+ \only<1->{\Fml{30}{68}{68}{12.8}{cML}{\min_{\theta}\ \frac1N\sum_{i=1}^{N}\ell\big(f_\theta(x_i),\,y_i\big)}\Txt{101}{65.4}{43}{Match the given answers $y_i$. The data never changes.}}
+ \only<2->{\Fml{30}{54}{68}{12.8}{cValue}{\min_{C,\,\mu}\ \sum_{k=1}^{K}\sum_{x_i\in C_k}\lVert x_i-\mu_k\rVert^{2}}\Txt{101}{51.4}{43}{Find structure without answers. This is $k$-means.}}
+ \only<3->{\Fml{30}{40}{68}{12.8}{cDL}{h_{l}=\sigma(W_{l}h_{l-1}+b_{l}),\ \ \ \theta\leftarrow\theta-\eta\nabla_\theta\mathcal{L}}\Txt{101}{37.4}{43}{Stacked layers, trained by gradient descent on a loss $\mathcal{L}$.}}
+ \only<4->{\Fml{30}{26}{68}{12.8}{cRL}{\max_{\theta}\ \E_{\tau\sim p_\theta(\tau)}\Big[\sum_{t=0}^{\infty}\gamma^{t}R_{t+1}\Big]}\Txt{101}{23.4}{43}{Maximise total reward. The data $\tau$ depends on $\theta$ itself.}}
+ \only<5->{\Key{\textbf{Spot the difference:} in RL $\theta$ also shapes the data, because the agent creates its own experience.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{When should you choose RL?}\begin{canvas}
+ \foreach \n/\y/\q in {1/62/{Is there a \textbf{sequence} of decisions, not just one?},2/47/{Does each decision \textbf{change} what happens next?},3/32/{Can you write a \textbf{score} for good and bad outcomes?},4/17/{Can the agent \textbf{practise safely}, in a simulator or on logged data?}}{
+  \only<\n->{\Ico{5}{\y}{4.6}{cRL}{arrows-rotate}\fill[white] (5,\y) circle (3.6);\node[font=\footnotesize\bfseries,text=cRL,inner sep=0] at (5,\y) {\n};
+   \Soft{48}{\y}{74}{10}{cRL}{\footnotesize\q}
+   \draw[mut,->,line width=1pt] (85.6,\y)--(95,\y);\node[lab,anchor=south,font=\tiny\bfseries,text=mut] at (90.2,\y+.5) {no};}
+  \ifnum\n<4\only<\the\numexpr\n+1\relax->{\draw[cRL,->,line width=1.2pt] (48,\y-5)--(48,\y-10);\node[lab,anchor=west,font=\tiny\bfseries,text=cRL] at (49,\y-7.5) {yes};}\fi}
+ \only<1->{\Soft{120}{62}{48}{10}{cML}{Use supervised learning}}
+ \only<2->{\Soft{120}{47}{48}{10}{cML}{Use a bandit or plain prediction}}
+ \only<3->{\Soft{120}{32}{48}{10}{cML}{Collect examples and imitate an expert}}
+ \only<4->{\Soft{120}{17}{48}{10}{cML}{Build a simulator first, or use offline RL}}
+ \only<5->{\Key{\textbf{Four times yes means RL is a good fit.} Otherwise a simpler method is cheaper and safer.}}
+\end{canvas}\end{frame}

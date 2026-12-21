@@ -1,0 +1,201 @@
+\Part{3}{The mathematics of reinforcement learning}{3 $\cdot$ Mathematics}{Every main equation, built one line at a time, with a reason for each line and numbers you can check by hand.}{square-root-variable}
+
+\begin{frame}{Notation used in this part}
+\vspace{1mm}\fontsize{7.8}{9.6}\selectfont\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{1.5mm}\arrayrulecolor{rule}
+\begin{tabularx}{144mm}{@{}>{\leavevmode\color{navy}}p{21mm}X@{\hspace{5mm}}>{\leavevmode\color{navy}}p{21mm}X@{}}
+\rowcolor{navy}\textcolor{white}{\textbf{Symbol}}&\textcolor{white}{\textbf{Meaning}}&\textcolor{white}{\textbf{Symbol}}&\textcolor{white}{\textbf{Meaning}}\\
+$S_t,\ A_t,\ R_{t}$&Random state, action, reward&$\pi(a\mid s)$&Policy: probability of $a$ in $s$\\\hline
+$s,\ a,\ r,\ s'$&Particular values; $s'$ is the next state&$\pi_\theta$&Policy with parameters $\theta$\\\hline
+$\mathcal{S},\ \mathcal{A}$&Sets of all states and actions&$V^{\pi}(s),\ Q^{\pi}(s,a)$&Values under policy $\pi$\\\hline
+$P(s'\mid s,a)$&Transition probability&$V^{*},\ Q^{*},\ \pi^{*}$&The best possible values and policy\\\hline
+$r(s,a)$&Expected immediate reward&$A^{\pi}(s,a)$&Advantage, $Q^{\pi}-V^{\pi}$\\\hline
+$\gamma\in[0,1)$&Discount factor&$\alpha,\ \eta$&Learning rates\\\hline
+$G_t$&Return from time $t$&$\delta_t$&Temporal-difference error\\\hline
+$\tau$&Trajectory $(s_0,a_0,r_1,s_1,\dots)$&$\E_\pi[\,\cdot\,]$&Average when following $\pi$\\\hline
+$T$&Final time step&$\nabla_\theta$&Gradient with respect to $\theta$\\
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{The goal of RL in one equation}\begin{canvas}
+ \Fml{0}{68}{144}{15}{cPolicy}{\pi^{*}=\argmax_{\pi}\,J(\pi),\qquad J(\pi)=\E_{\tau\sim p_\pi(\tau)}\left[\,\sum_{t=0}^{\infty}\gamma^{t}R_{t+1}\right]}
+ \only<2->{\Txt{0}{49.6}{144}{Where does the average come from? From every trajectory the policy could produce, weighted by its probability:}
+  \Fml{0}{44}{144}{15}{cState}{p_\pi(\tau)=\underbrace{\rho(s_0)}_{\text{start}}\ \prod_{t=0}^{T-1}\ \underbrace{\pi(a_t\mid s_t)}_{\text{agent chooses}}\ \underbrace{P(s_{t+1}\mid s_t,a_t)}_{\text{world responds}}}}
+ \only<3->{\foreach \x/\c/\t/\d in {0/cPolicy/{We control}/{Only $\pi(a\mid s)$. This is what learning changes.},49/cEnv/{We do not control}/{$\rho$ and $P$. Often we do not even know them.},98/cReward/{We design}/{The reward $R$. It defines what ``best'' means.}}{\Txt{\x}{25}{46}{\hl{\c}{\t}\\\d}}}
+ \only<4->{\Key{\textbf{All of RL} is a set of ways to climb $J(\pi)$ using samples of $\tau$.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Return: recursive and always finite}\begin{canvas}
+ \only<1->{\Step{63}{G_t=R_{t+1}+\gamma R_{t+2}+\gamma^{2}R_{t+3}+\gamma^{3}R_{t+4}+\cdots}{Definition}}
+ \only<2->{\Step{54.6}{\phantom{G_t}=R_{t+1}+\gamma\big(R_{t+2}+\gamma R_{t+3}+\gamma^{2}R_{t+4}+\cdots\big)}{Take $\gamma$ out as a common factor.}}
+ \only<3->{\Step{46.2}{\phantom{G_t}=R_{t+1}+\gamma\,G_{t+1}}{The bracket is the return from $t+1$.}}
+ \only<4->{\Fml{0}{39.6}{90}{13}{cValue}{|G_t|\le\sum_{k=0}^{\infty}\gamma^{k}R_{\max}=\frac{R_{\max}}{1-\gamma}}\Txt{101}{36.6}{43}{Geometric series. It is finite whenever $\gamma<1$ and $|R|\le R_{\max}$.}}
+ \only<5->{\Txt{0}{22.6}{144}{\hl{cAction}{Robot trip}, rewards $-1,-1,-1,-1,-1,+10$ with $\gamma=0.9$:}
+  \node[anchor=west,inner sep=0,font=\small] at (0,13.4) {$\displaystyle G_0=-\frac{1-0.9^{5}}{1-0.9}+0.9^{5}\times10=-4.095+5.905=1.81$};
+  \Key{\textbf{Remember} $G_t=R_{t+1}+\gamma G_{t+1}$. Every equation that follows grows out of this line.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Deriving the Bellman expectation equation}\begin{canvas}
+ \only<1->{\Step{63}{V^{\pi}(s)=\E_\pi\big[G_t\mid S_t=s\big]}{Definition of state value}}
+ \only<2->{\Step{54}{\phantom{V^{\pi}(s)}=\E_\pi\big[R_{t+1}+\gamma G_{t+1}\mid S_t=s\big]}{Recursive form of the return}}
+ \only<3->{\Step{43}{\phantom{V^{\pi}(s)}=\sum_{a}\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)\Big[r+\gamma\,\E_\pi[G_{t+1}\mid S_{t+1}=s']\Big]}{Average over the action, then over the world's response. Uses the Markov property.}}
+ \only<4->{\Fml{0}{34.6}{144}{15}{cValue}{V^{\pi}(s)=\sum_{a}\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)\big[\,r+\gamma V^{\pi}(s')\,\big]}}
+ \only<5->{\Txt{0}{16.6}{144}{In the same way:\ \ $Q^{\pi}(s,a)=\sum_{s',r}p(s',r\mid s,a)\big[\,r+\gamma\sum_{a'}\pi(a'\mid s')\,Q^{\pi}(s',a')\,\big]$.}
+  \Key{\textbf{In words:} worth now $=$ average of (reward $+$ discounted worth of the next state).}}
+\end{canvas}\end{frame}
+
+\begin{frame}{How $V$, $Q$ and advantage are related}\begin{canvas}
+ \node[lab,font=\scriptsize\bfseries,text=navy] at (30,66) {Backup diagram};
+ \fill[cState] (30,58) circle (3.4);\node[text=white,inner sep=0,font=\footnotesize] at (30,58) {$s$};
+ \foreach \x/\n in {12/1,30/2,48/3}{\draw[cAction,line width=1.1pt] (30,54.6)--(\x,43.4);\fill[cAction] (\x,41) circle (2.6);\node[text=white,inner sep=0,font=\scriptsize] at (\x,41) {$a_{\n}$};}
+ \foreach \x in {6,18,24,36,42,54}{\pgfmathsetmacro\px{(\x<20)?12:((\x<40)?30:48)}\draw[cEnv,line width=.9pt] (\px,38.4)--(\x,27.4);\fill[cState!70!white] (\x,25) circle (2.6);\node[text=white,inner sep=0,font=\scriptsize] at (\x,25) {$s'$};}
+ \node[lab,anchor=west,text=cAction] at (46,51) {$\pi(a\mid s)$};\node[lab,anchor=west,text=cEnv] at (55,33.4) {$P,\ r$};
+ \only<2->{\Fml{70}{68}{74}{12.6}{cValue}{V^{\pi}(s)=\sum_{a}\pi(a\mid s)\,Q^{\pi}(s,a)}}
+ \only<3->{\Fml{70}{53}{74}{12.6}{cValue}{Q^{\pi}(s,a)=r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\,V^{\pi}(s')}}
+ \only<4->{\Fml{70}{38}{74}{12.6}{cPolicy}{A^{\pi}(s,a)=Q^{\pi}(s,a)-V^{\pi}(s)}
+  \Txt{70}{23}{74}{\hl{cAction}{Robot at $(2,2)$}, acting optimally:\\[.8mm]$V^{*}=8.00,\quad A^{*}(\text{Up})=8.00-8.00=0$\\[.6mm]$A^{*}(\text{Right})=-10-8.00=-18.00$}}
+ \only<5->{\Key{\textbf{Advantage} asks: how much better is this action than my usual behaviour?\ \ $\E_{a\sim\pi}[A^{\pi}(s,a)]=0$.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Bellman optimality equations}\begin{canvas}
+ \Fml{0}{68}{144}{13.4}{cValue}{V^{*}(s)=\max_{a}\Big[\,r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\,V^{*}(s')\,\Big]}
+ \only<2->{\Fml{0}{52.4}{144}{13.4}{cValue}{Q^{*}(s,a)=r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\,\max_{a'}Q^{*}(s',a')}}
+ \only<3->{\Fml{0}{36.8}{144}{11}{cPolicy}{\pi^{*}(s)=\argmax_{a}Q^{*}(s,a)}}
+ \only<4->{\foreach \x/\c/\t/\d in {0/cEnv/{Linear or not?}/{The expectation equation is linear in $V$. The $\max$ makes this one nonlinear.},49/cState/{Always solvable}/{A finite MDP with $\gamma<1$ has exactly one $V^{*}$.},98/cPolicy/{No randomness needed}/{At least one deterministic optimal policy always exists.}}{\Txt{\x}{23}{46}{\hl{\c}{\t}\\\d}}}
+ \only<5->{\Key{\textbf{Change one symbol,} from $\sum_a\pi(a\mid s)$ to $\max_a$, and ``how good is my policy'' becomes ``what is best''.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Why repeating the Bellman update must work}\begin{canvas}
+ \Txt{0}{68}{144}{Write one update of every state as an operator:\ \ $(\mathcal{T}V)(s)=\max_a\big[\,r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)V(s')\,\big]$.}
+ \only<2->{\Step{54.4}{\big|(\mathcal{T}V)(s)-(\mathcal{T}U)(s)\big|\le\gamma\max_a\sum_{s'}P(s'\mid s,a)\,\big|V(s')-U(s')\big|}{Since $|\max f-\max g|\le\max|f-g|$, and the rewards cancel.}}
+ \only<3->{\Step{42.6}{\phantom{\big|(\mathcal{T}V)(s)-(\mathcal{T}U)(s)\big|}\le\gamma\,\lVert V-U\rVert_\infty}{An average is never above the largest value.}}
+ \only<4->{\Fml{0}{36}{144}{14}{cValue}{\lVert\mathcal{T}V-\mathcal{T}U\rVert_\infty\le\gamma\,\lVert V-U\rVert_\infty\qquad\Longrightarrow\qquad\lVert V_k-V^{*}\rVert_\infty\le\gamma^{k}\,\lVert V_0-V^{*}\rVert_\infty}}
+ \only<5->{\Txt{0}{18.8}{144}{$\mathcal{T}$ is a \textbf{contraction}. By Banach's fixed-point theorem it has one fixed point, $V^{*}$, and every starting guess is pulled to it.}
+  \Key{\textbf{With $\gamma=0.9$,} 44 sweeps are enough to cut the worst-case error to under 1\%, since $0.9^{44}\approx0.0097$.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Value iteration, sweep by sweep}\begin{canvas}
+ \Fml{0}{68}{144}{11}{cValue}{V_{k+1}(s)=\max_{a}\Big[\,r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\,V_k(s')\,\Big],\qquad V_0(s)=0}
+ \fill[navy] (0,54) rectangle (144,47.6);
+ \foreach \x/\t in {8/$k$,26/{$(2,3)$},45/{$(1,3)$},64/{$(0,3)$},83/{$(0,2)$},102/{$(0,1)$},120/{$(0,0)$},136/$\Delta_k$} \node[text=white,inner sep=0,font=\scriptsize\bfseries] at (\x,50.8) {\t};
+ \foreach \k/\a/\b/\c/\d/\e/\f/\g in {1/10.00/-1.00/-1.00/-1.00/-1.00/-1.00/10.00,2/10.00/8.00/-1.90/-1.90/-1.90/-1.90/9.00,3/10.00/8.00/6.20/-2.71/-2.71/-2.71/8.10,4/10.00/8.00/6.20/4.58/-3.44/-3.44/7.29,5/10.00/8.00/6.20/4.58/3.12/-4.10/6.56,6/10.00/8.00/6.20/4.58/3.12/1.81/5.90}{
+  \only<\the\numexpr\k+1\relax->{\pgfmathsetmacro\yy{50-\k*5.6}\draw[rule] (0,\yy-2.8)--(144,\yy-2.8);
+   \foreach \x/\v/\n in {26/\a/1,45/\b/2,64/\c/3,83/\d/4,102/\e/5,120/\f/6}{\ifnum\n>\k\relax\node[lab,text=mut] at (\x,\yy) {$\v$};\else\node[lab,text=cValue] at (\x,\yy) {$\mathbf{\v}$};\fi}
+   \node[lab] at (8,\yy) {$\k$};\node[lab,text=cAction] at (136,\yy) {$\g$};}}
+ \only<8->{\Key{\textbf{Notice:} values spread one square per sweep; the largest change $\Delta_k$ shrinks by $0.9$.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Exact solution with matrices: the battery robot}\begin{canvas}
+ \Txt{0}{68}{144}{For a fixed policy the Bellman equation is a linear system. Policy: \textbf{clean} when the battery is high, \textbf{recharge} when low.}
+ \only<1->{\Fml{0}{61.4}{144}{11}{cValue}{\mathbf{v}=\mathbf{r}+\gamma\mathbf{P}\mathbf{v}\qquad\Longrightarrow\qquad(\mathbf{I}-\gamma\mathbf{P})\,\mathbf{v}=\mathbf{r}\qquad\Longrightarrow\qquad\mathbf{v}=(\mathbf{I}-\gamma\mathbf{P})^{-1}\mathbf{r}}}
+ \only<2->{\node[anchor=west,inner sep=0,font=\small] at (3,41) {$\displaystyle \mathbf{P}=\begin{bmatrix}0.7&0.3\\1.0&0\end{bmatrix},\quad \mathbf{r}=\begin{bmatrix}5\\0\end{bmatrix},\quad\gamma=0.9$};
+  \node[lab,anchor=west,text=mut,text width=43mm] at (101,41) {\R First row: battery high.\\Second row: battery low.};}
+ \only<3->{\node[anchor=west,inner sep=0,font=\small] at (3,28) {$\displaystyle \mathbf{I}-\gamma\mathbf{P}=\begin{bmatrix}0.37&-0.27\\-0.90&1\end{bmatrix},\qquad \det=0.37-0.243=0.127$};}
+ \only<4->{\node[anchor=west,inner sep=0,font=\small] at (3,15.2) {$\displaystyle \mathbf{v}=\frac{1}{0.127}\begin{bmatrix}1&0.27\\0.90&0.37\end{bmatrix}\begin{bmatrix}5\\0\end{bmatrix}=\begin{bmatrix}39.37\\35.43\end{bmatrix}$};
+  \node[lab,anchor=west,text=mut,text width=43mm] at (101,15.2) {\R Check:\ \ $0.9\times39.37=35.43$, as the second row requires.};}
+ \only<5->{\Key{\textbf{The catch:} inverting costs about $|\mathcal{S}|^{3}$ steps, so large problems need sampling instead.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Learning from samples: Monte Carlo and TD}\begin{canvas}
+ \Box{0}{68}{70}{31}{cState}{Monte Carlo: wait for the end}{}
+ \node[font=\small] at (35,54.4) {$\displaystyle V(S_t)\leftarrow V(S_t)+\alpha\big[\,G_t-V(S_t)\,\big]$};
+ \Txt{2.4}{47.4}{65}{Uses the true return. No bias, but high variance, and the episode must finish.}
+ \only<2->{\Box{74}{68}{70}{31}{cValue}{TD(0): learn at every step}{}
+  \node[font=\small] at (109,54.4) {$\displaystyle V(S_t)\leftarrow V(S_t)+\alpha\,\delta_t$};
+  \Txt{76.4}{47.4}{65}{Uses the current estimate of the next state. Some bias, low variance, works online.}}
+ \only<3->{\Fml{0}{34}{70}{12}{cValue}{\delta_t=R_{t+1}+\gamma V(S_{t+1})-V(S_t)}}
+ \only<4->{\Fml{74}{34}{70}{12}{cState}{G_t^{(n)}=\sum_{k=1}^{n}\gamma^{k-1}R_{t+k}+\gamma^{n}V(S_{t+n})}}
+ \only<5->{\Txt{0}{19.4}{144}{\hl{cValue}{TD error} $\delta_t$ is the surprise. The \hl{cState}{$n$-step return} moves between the two: $n=1$ gives TD(0), $n\to\infty$ gives Monte Carlo. TD($\lambda$) blends them all:\ \ $G_t^{\lambda}=(1-\lambda)\sum_{n\ge1}\lambda^{n-1}G_t^{(n)}$.}
+  \Key{\textbf{Key fact:} at the true value function the TD error averages to zero,\ \ $\E_\pi[\delta_t\mid S_t]=0$.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{SARSA and Q-learning: one term apart}\begin{canvas}
+ \Fml{0}{68}{144}{12.6}{cAgent}{\text{SARSA:}\qquad Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\big[\,R_{t+1}+\gamma\,Q(S_{t+1},A_{t+1})-Q(S_t,A_t)\,\big]}
+ \only<2->{\Fml{0}{53}{144}{12.6}{cAction}{\text{Q-learning:}\qquad Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\big[\,R_{t+1}+\gamma\max_{a'}Q(S_{t+1},a')-Q(S_t,A_t)\,\big]}}
+ \only<3->{\Txt{0}{36.6}{68}{\hl{cAgent}{On-policy}\ \ SARSA uses the action it will really take, including the exploring ones. It learns safer routes while $\varepsilon>0$.}
+  \Txt{76}{36.6}{68}{\hl{cAction}{Off-policy}\ \ Q-learning assumes the best next action, whatever it really does. It learns $Q^{*}$ directly.}}
+ \only<4->{\Fml{0}{22}{144}{12}{cValue}{\text{Q-learning reaches } Q^{*}\text{ with probability 1 if}\quad \sum_{t}\alpha_t=\infty,\qquad \sum_{t}\alpha_t^{2}<\infty}}
+ \only<5->{\Key{\textbf{Also required:} every state-action pair keeps being visited. $\alpha_t=1/t$ satisfies both sums.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Exploration with a formula: UCB}\begin{canvas}
+ \Fml{0}{68}{90}{15}{cAction}{A_t=\argmax_{a}\left[\,\hat Q_t(a)+c\,\sqrt{\frac{\ln t}{N_t(a)}}\,\right]}
+ \Txt{95}{66}{49}{\hl{cValue}{First part:}\ \ how good it looks.\\[1mm]\hl{cAction}{Second part:}\ \ a bonus for being tried rarely. $N_t(a)$ counts the tries.}
+ \only<2->{\Txt{0}{48.6}{144}{\hl{navy}{By hand}, with $c=1$ and $t=55$, so $\ln t=4.007$:}
+  \fill[navy] (0,43) rectangle (144,36.6);
+  \foreach \x/\t in {14/Option,42/$\hat Q$,64/$N$,94/Bonus,126/Total} \node[text=white,inner sep=0,font=\scriptsize\bfseries] at (\x,39.8) {\t};
+  \foreach \y/\n/\q/\k/\b/\s in {32.4/{Usual restaurant}/0.60/50/{\sqrt{4.007/50}=0.283}/0.883,25.4/{New restaurant}/0.50/5/{\sqrt{4.007/5}=0.895}/\mathbf{1.395}}{\node[lab] at (14,\y) {\n};\node[lab] at (42,\y) {$\q$};\node[lab] at (64,\y) {$\k$};\node[lab] at (94,\y) {$\b$};\node[lab] at (126,\y) {$\s$};\draw[rule] (0,\y-3.4)--(144,\y-3.4);}}
+ \only<3->{\Txt{0}{19.4}{144}{\hl{cReward}{Regret} is the reward lost by not knowing the best option:\ \ $\mathrm{Regret}_T=T\mu^{*}-\E\big[\sum_{t=1}^{T}R_t\big]$. For UCB it grows only like $\ln T$.}}
+ \only<4->{\Key{\textbf{Decision:} try the new restaurant. It looks slightly worse, but we know much less about it.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Deep Q-network: the loss function}\begin{canvas}
+ \Txt{0}{68}{144}{A table cannot hold every image, so a neural network $Q_\theta(s,a)$ replaces it. It is trained to satisfy the Bellman equation:}
+ \Fml{0}{61.4}{144}{15}{cAgent}{\mathcal{L}(\theta)=\E_{(s,a,r,s')\sim\mathcal{D}}\Big[\big(\,\underbrace{r+\gamma\max_{a'}Q_{\theta^{-}}(s',a')}_{\text{target } y}-Q_\theta(s,a)\,\big)^{2}\Big]}
+ \only<2->{\Fml{0}{43.4}{144}{11.4}{cAction}{\nabla_\theta\mathcal{L}(\theta)=-2\,\E\big[\,\big(y-Q_\theta(s,a)\big)\,\nabla_\theta Q_\theta(s,a)\,\big]}}
+ \only<3->{\foreach \x/\c/\t/\d in {0/cState/{Replay buffer $\mathcal{D}$}/{Old steps are stored and drawn at random, which breaks up correlation.},49/cEnv/{Target network $\theta^{-}$}/{A frozen copy, refreshed now and then, so the target does not chase itself.},98/cPolicy/{Double DQN}/{$y=r+\gamma Q_{\theta^{-}}\big(s',\argmax_{a'}Q_\theta(s',a')\big)$ corrects over-optimism.}}{\Txt{\x}{28.4}{46}{\hl{\c}{\t}\\\d}}}
+ \only<4->{\Key{\textbf{Semi-gradient:} the target $y$ is treated as a constant, so no gradient flows through $\theta^{-}$.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Deriving the policy gradient}\begin{canvas}
+ \only<1->{\Step{63}{\nabla_\theta J(\theta)=\nabla_\theta\int p_\theta(\tau)\,G(\tau)\,d\tau=\int\nabla_\theta p_\theta(\tau)\,G(\tau)\,d\tau}{Move the gradient inside the integral.}}
+ \only<2->{\Step{52.4}{\phantom{\nabla_\theta J(\theta)}=\int p_\theta(\tau)\,\nabla_\theta\log p_\theta(\tau)\,G(\tau)\,d\tau}{Log-derivative trick:\\$\nabla p=p\,\nabla\log p$}}
+ \only<3->{\Step{41.8}{\log p_\theta(\tau)=\log\rho(s_0)+\sum_t\log\pi_\theta(a_t\mid s_t)+\sum_t\log P(s_{t+1}\mid s_t,a_t)}{Log turns products into sums. Only the middle term contains $\theta$.}}
+ \only<4->{\Fml{0}{34}{144}{16}{cPolicy}{\nabla_\theta J(\theta)=\E_{\tau\sim\pi_\theta}\left[\,\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\;G_t\,\right]}}
+ \only<5->{\Txt{0}{15.6}{144}{$G_t$ may replace the full return $G(\tau)$ because an action cannot change rewards already received. The factor $\gamma^{t}$ is dropped, as is usual in practice.}
+  \Key{\textbf{The remarkable part:} the unknown dynamics $P$ disappeared. No model of the world is needed.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{REINFORCE with a baseline}\begin{canvas}
+ \Fml{0}{68}{144}{12.6}{cPolicy}{\theta\leftarrow\theta+\alpha\,\big(G_t-b(s_t)\big)\,\nabla_\theta\log\pi_\theta(a_t\mid s_t)}
+ \only<2->{\Txt{0}{52.4}{144}{\hl{navy}{Does subtracting $b(s)$ change the answer?} No. Its average contribution is zero:}
+  \Step{42}{\E_{a\sim\pi_\theta}\big[b(s)\,\nabla_\theta\log\pi_\theta(a\mid s)\big]=b(s)\sum_a\nabla_\theta\pi_\theta(a\mid s)}{Use $\pi\,\nabla\log\pi=\nabla\pi$.}}
+ \only<3->{\Step{31}{\phantom{\E\big[b(s)\big]}=b(s)\,\nabla_\theta\sum_a\pi_\theta(a\mid s)=b(s)\,\nabla_\theta 1=0}{Probabilities always add up to 1.}}
+ \only<4->{\Txt{0}{22}{144}{A good baseline is $b(s)=V(s)$. Then $G_t-V(s_t)$ estimates the \textbf{advantage}: same average gradient, much less noise.\\[1mm]For a softmax policy with features $\phi$:\ \ $\nabla_\theta\log\pi_\theta(a\mid s)=\phi(s,a)-\sum_{b}\pi_\theta(b\mid s)\,\phi(s,b)$.}}
+ \only<5->{\Key{\textbf{Intuition:} raise the probability of actions that beat expectations, lower the rest.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Actor-critic and generalised advantage}\begin{canvas}
+ \Fml{0}{68}{70}{14}{cPolicy}{\text{Actor:}\quad\theta\leftarrow\theta+\alpha\,\hat A_t\,\nabla_\theta\log\pi_\theta(a_t\mid s_t)}
+ \only<2->{\Fml{74}{68}{70}{14}{cValue}{\text{Critic:}\quad w\leftarrow w+\eta\,\delta_t\,\nabla_w V_w(s_t)}}
+ \only<3->{\Fml{0}{51}{144}{15}{cState}{\hat A_t^{\mathrm{GAE}(\gamma,\lambda)}=\sum_{l=0}^{\infty}(\gamma\lambda)^{l}\,\delta_{t+l},\qquad \delta_t=r_{t+1}+\gamma V_w(s_{t+1})-V_w(s_t)}}
+ \only<4->{\Txt{0}{32.6}{68}{\hl{cValue}{$\lambda=0$}\quad $\hat A_t=\delta_t$\\[.8mm]One step only: low variance, more bias.}
+  \Txt{76}{32.6}{68}{\hl{cAction}{$\lambda=1$}\quad $\hat A_t=G_t-V_w(s_t)$\\[.8mm]Full return: no bias from $V_w$, high variance.}
+  \Txt{0}{19}{144}{\textbf{Handy recursion for code:}\ \ $\hat A_t=\delta_t+\gamma\lambda\,\hat A_{t+1}$, computed from the last step backwards. A common choice is $\lambda=0.95$.}}
+ \only<5->{\Key{\textbf{Division of labour:} the critic says how good things are, the actor decides what to do.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{PPO: improve, but not too much}\begin{canvas}
+ \Fml{0}{68}{82}{13}{cPolicy}{\rho_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)}}
+ \only<2->{\Fml{0}{52.6}{82}{13}{cAgent}{L(\theta)=\E_t\Big[\min\big(\rho_t\hat A_t,\ \mathrm{clip}(\rho_t,1{-}\epsilon,1{+}\epsilon)\hat A_t\big)\Big]}}
+ \only<3->{\Txt{0}{36.6}{82}{\hl{cAction}{By hand:}\ \ $\rho_t=1.4,\ \ \hat A_t=2,\ \ \epsilon=0.2$.\\[1.2mm]Unclipped:\ \ $1.4\times2=2.8$\\[.8mm]Clipped:\ \ $1.2\times2=2.4$\\[.8mm]PPO uses $\min(2.8,\ 2.4)=\mathbf{2.4}$. Beyond $\rho=1.2$ the curve is flat, so there is no gain in pushing further.}}
+ \only<2->{\node[anchor=south west,inner sep=0] at (88,10.4) {\begin{tikzpicture}\begin{axis}[width=60mm,height=57mm,axis lines=left,xmin=.5,xmax=1.6,ymin=-1.7,ymax=1.7,xlabel={ratio $\rho$},ylabel={objective},tick label style={font=\tiny},label style={font=\scriptsize},xtick={.8,1,1.2},ytick={-1,0,1},axis line style={mut}]
+  \addplot[rule,line width=.6pt] coordinates {(.8,-1.7)(.8,1.7)};\addplot[rule,line width=.6pt] coordinates {(1.2,-1.7)(1.2,1.7)};
+  \addplot[cEnv,line width=1.6pt] coordinates {(.5,.5)(1.2,1.2)(1.55,1.2)};
+  \addplot[red!70!black,line width=1.6pt] coordinates {(.5,-.8)(.8,-.8)(1.55,-1.55)};
+  \node[font=\tiny\bfseries,text=cEnv,anchor=south] at (axis cs:1.35,1.24) {$\hat A=+1$};\node[font=\tiny\bfseries,text=red!70!black,anchor=south] at (axis cs:.66,-.76) {$\hat A=-1$};
+ \end{axis}\end{tikzpicture}};}
+ \only<4->{\Key{\textbf{Full loss in practice:}\ \ $L-c_1\big(V_w(s_t)-G_t\big)^{2}+c_2\,\mathcal{H}\big[\pi_\theta(\cdot\mid s_t)\big]$, maximised together.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Soft actor-critic: reward plus curiosity}\begin{canvas}
+ \Fml{0}{68}{144}{15}{cAction}{J(\pi)=\E_{\pi}\left[\,\sum_{t}\gamma^{t}\Big(R_{t+1}+\alpha\,\mathcal{H}\big(\pi(\cdot\mid S_t)\big)\Big)\right],\qquad \mathcal{H}(\pi)=-\sum_a\pi(a\mid s)\log\pi(a\mid s)}
+ \only<2->{\Fml{0}{50}{70}{14}{cValue}{y=r+\gamma\big(\min_{i}Q_{\bar w_i}(s',a')-\alpha\log\pi_\theta(a'|s')\big)}\Txt{0}{34}{70}{\hl{cValue}{Critic target}\ \ with $a'\sim\pi_\theta(\cdot\mid s')$. The smaller of two critics avoids over-optimism.}}
+ \only<3->{\Fml{74}{50}{70}{14}{cPolicy}{\pi^{*}(a\mid s)\propto\exp\!\Big(\frac{1}{\alpha}\,Q^{*}_{\mathrm{soft}}(s,a)\Big)}\Txt{74}{34}{70}{\hl{cPolicy}{Best policy}\ \ is a softmax over $Q$. The temperature $\alpha$ sets how random it is.}}
+ \only<4->{\Txt{0}{21}{144}{\hl{cAction}{Entropy example}, four actions: a uniform policy has $\mathcal{H}=\ln4=1.386$, and a policy that always picks one action has $\mathcal{H}=0$.}}
+ \only<5->{\Key{\textbf{Used widely in robotics:} it reuses old data, handles continuous actions and keeps exploring.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Formula sheet}
+\vspace{.6mm}\fontsize{7.6}{9.2}\selectfont\renewcommand{\arraystretch}{1.62}\setlength{\tabcolsep}{1.6mm}\arrayrulecolor{rule}
+\begin{tabularx}{144mm}{@{}>{\leavevmode\R\arraybackslash\bfseries}p{29mm}>{\leavevmode}X>{\R\arraybackslash}p{37mm}@{}}
+\rowcolor{navy}\textcolor{white}{Name}&\textcolor{white}{\textbf{Equation}}&\textcolor{white}{\textbf{Used in}}\\
+\textcolor{cValue}{Return}&$G_t=R_{t+1}+\gamma G_{t+1}$&Everything\\\hline
+\textcolor{cValue}{Bellman expectation}&$V^{\pi}(s)=\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)[\,r+\gamma V^{\pi}(s')\,]$&Policy evaluation\\\hline
+\textcolor{cValue}{Bellman optimality}&$Q^{*}(s,a)=r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\max_{a'}Q^{*}(s',a')$&Value iteration, DQN\\\hline
+\textcolor{cState}{TD error}&$\delta_t=R_{t+1}+\gamma V(S_{t+1})-V(S_t)$&TD, actor-critic, GAE\\\hline
+\textcolor{cAction}{Q-learning}&$Q\leftarrow Q+\alpha\,[\,r+\gamma\max_{a'}Q(s',a')-Q\,]$&Small, discrete problems\\\hline
+\textcolor{cPolicy}{Policy gradient}&$\nabla_\theta J=\E\big[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\hat A_t\big]$&REINFORCE, A2C, PPO\\\hline
+\textcolor{cAgent}{PPO}&$\E_t\big[\min(\rho_t\hat A_t,\ \mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t)\big]$&Robots, RLHF\\\hline
+\textcolor{cReward}{GRPO advantage}&$\hat A_i=(r_i-\mathrm{mean}(r))\,/\,\mathrm{std}(r)$&Reasoning LLMs\\
+\end{tabularx}
+\end{frame}

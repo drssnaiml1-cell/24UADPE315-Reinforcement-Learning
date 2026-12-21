@@ -1,0 +1,211 @@
+\Part{4}{Twenty real systems, broken into components}{4 $\cdot$ 20 examples}{Every example uses the same picture, so you can compare a chatbot with a fusion reactor line by line.}{ranking-star}
+
+\begin{frame}{The twenty systems at a glance}\begin{canvas}
+ \foreach \n/\x/\c/\i/\t/\l in {1/0/cAgent/comments/{Language models and agents}/{1.\ ChatGPT-style assistant\\[1.1mm]2.\ DeepSeek-R1 reasoning\\[1.1mm]3.\ SWE-RL bug fixing\\[1.1mm]4.\ Search-R1 research agent\\[1.1mm]5.\ UI-TARS-2 screen agent},
+  2/36.67/cEnv/robot/{Robots and transport}/{6.\ Waymo driving policy\\[1.1mm]7.\ Humanoid walking\\[1.1mm]8.\ HIL-SERL robot arm\\[1.1mm]9.\ Swift racing drone\\[1.1mm]10.\ Lyft ride matching},
+  3/73.33/cState/atom/{Science and engineering}/{11.\ AlphaProof maths\\[1.1mm]12.\ AlphaChip layout\\[1.1mm]13.\ Fusion plasma control\\[1.1mm]14.\ Building cooling\\[1.1mm]15.\ YouTube compression},
+  4/110/cAction/chart-line/{Business, games, health}/{16.\ Gran Turismo Sophy\\[1.1mm]17.\ YouTube recommendations\\[1.1mm]18.\ Amazon inventory\\[1.1mm]19.\ Trade execution\\[1.1mm]20.\ Sepsis treatment}}{
+  \only<\n->{\fill[\c!8!white,rounded corners=1.2mm] (\x,68) rectangle ++(34,-58);\begin{scope}\clip[rounded corners=1.2mm] (\x,68) rectangle ++(34,-58);\fill[\c] (\x,68) rectangle ++(34,-22);\end{scope}
+   \node[inner sep=0] at (\x+17,61) {\ic[white]{\i}{8}};\node[inner sep=0,text=white,font=\scriptsize\bfseries,align=center,text width=31mm] at (\x+17,51.2) {\t};
+   \Txt{\x+2.2}{42.5}{31}{\l}}}
+ \only<5->{\Key{\textbf{Read each picture from top to bottom:} state in, action out, reward back.}}
+\end{canvas}\end{frame}
+
+\RLex{no=1,title={ChatGPT-style assistant},who={OpenAI, InstructGPT, 2022},ai=comments,ei=users,
+ agent={The language model},env={A user prompt, plus a reward model trained on human rankings},
+ state={The prompt and every word written so far},action={Choose the next token from the vocabulary},
+ reward={Reward-model score for the finished answer, minus a penalty for drifting too far},
+ policy={The language model \textbf{is} the policy. Trained with \textbf{PPO}; the full recipe is called RLHF.},
+ result={Human raters preferred answers from a 1.3B-parameter model over the 175B GPT-3.},
+ src={Ouyang et al., Training language models to follow instructions with human feedback, NeurIPS 2022}}
+\RLex{no=2,title={DeepSeek-R1 reasoning},who={DeepSeek-AI, 2025},ai=brain,ei=square-root-variable,
+ agent={DeepSeek language model},env={Maths, code and logic problems with checkable answers},
+ state={The problem and the reasoning so far},action={The next token of its reasoning or answer},
+ reward={Correct final answer, plus correct output format},
+ policy={The language model, trained with \textbf{GRPO}: answers compete within a group.},
+ result={R1-Zero rose from 15.6\% to 71.0\% on AIME 2024 by RL alone, with no supervised fine-tuning first.},
+ src={DeepSeek-AI, arXiv:2501.12948v1; later published in Nature, 2025}}
+\RLex{no=3,title={SWE-RL, fixing real bugs},who={Meta, 2025},ai=laptop-code,ei=code,
+ agent={Llama-3 70B model},env={GitHub issues, each with the code and the fix developers merged},
+ state={The issue text and the relevant source files},action={Write a code change (a patch)},
+ reward={Similarity to the merged patch, or $-1$ if the format is wrong},
+ policy={The language model, trained with \textbf{GRPO} on open-source software history.},
+ result={Solved 41.0\% of SWE-bench Verified, a set of real GitHub issues checked by people.},
+ src={Wei et al., SWE-RL, arXiv:2502.18449; NeurIPS 2025}}
+\RLex{no=4,title={Search-R1, learning when to search},who={UIUC and collaborators, 2025},ai=magnifying-glass,ei=database,
+ agent={A language model with a search tool},env={A search engine and a set of questions with known answers},
+ state={The question, notes so far, and documents retrieved},action={Think, send a search query, or give the answer},
+ reward={1 if the final answer matches exactly, otherwise 0},
+ policy={The language model, trained with \textbf{PPO or GRPO}. Retrieved text is masked, so it learns only from its own words.},
+ result={It learned by itself when to search and what to ask, over several rounds.},
+ src={Jin et al., Search-R1: Training LLMs to Reason and Leverage Search Engines with RL, arXiv:2503.09516}}
+\RLex{no=5,title={UI-TARS-2, using a computer},who={ByteDance Seed, 2025},ai=display,ei=hand-pointer,
+ agent={A vision-language model},env={Sandboxed desktops, phones and browsers},
+ state={The screenshot, the task and recent steps},action={Click, type, scroll, open an app},
+ reward={Was the task completed? Checked at the end},
+ policy={One model that sees, reasons and acts, trained with \textbf{multi-turn RL} on large numbers of sandbox runs.},
+ result={47.5 on OSWorld (desktop) and 73.3 on AndroidWorld (phone) task benchmarks.},
+ src={UI-TARS-2 Technical Report, arXiv:2509.02544}}
+\RLex{no=6,title={Waymo driving policy},who={Waymo research, 2022--23},ai=car-side,ei=road,
+ agent={The driving planner},env={A simulator built from real city driving logs},
+ state={Road layout, signals, route, nearby vehicles and people},action={Steering and acceleration},
+ reward={Penalties for collisions and for leaving the road},
+ policy={\textbf{BC-SAC}: copy human drivers first, then use RL for the rare, risky cases.},
+ result={Over 38\% fewer failures than imitation alone in the hardest scenarios. Trained on 100{,}000+ miles of data.},
+ src={Lu et al., Imitation Is Not Enough, arXiv:2212.11419. Research result, not a description of the deployed product}}
+\RLex{no=7,title={A humanoid robot that walks},who={UC Berkeley, 2024},ai=person-walking,ei=compass,
+ agent={Controller of the Digit humanoid},env={Thousands of simulated worlds, then real streets},
+ state={Recent joint positions, body motion and past actions},action={Target position for each joint},
+ reward={Follow the asked speed, stay upright, waste little energy},
+ policy={A \textbf{Transformer} that reads its own recent history, trained with RL in simulation.},
+ result={Moved from simulation to outdoor walking with no extra training on the real robot.},
+ src={Radosavovic et al., Real-world humanoid locomotion with reinforcement learning, Science Robotics, 2024}}
+\RLex{no=8,title={HIL-SERL, a robot arm that assembles},who={UC Berkeley, 2024},ai=screwdriver-wrench,ei=industry,
+ agent={The arm's vision-based controller},env={A real workbench with parts, and a human helper},
+ state={Camera images, arm position and contact force},action={Small arm movements, open or close the gripper},
+ reward={1 when a trained classifier sees the task is done},
+ policy={\textbf{Off-policy RL} that also learns from human demonstrations and corrections.},
+ result={Near-perfect success on precise assembly after 1 to 2.5 hours of real-world training.},
+ src={Luo et al., arXiv:2410.21845}}
+\RLex{no=9,title={Swift, the champion drone},who={University of Zurich and Intel, 2023},ai=helicopter,ei=flag-checkered,
+ agent={On-board flight controller},env={A 3D race track with gates, first simulated, then real},
+ state={Position, speed, tilt and the next gate},action={Total thrust and turning rates},
+ reward={Progress to the next gate, minus a crash penalty},
+ policy={A small neural network trained with \textbf{PPO}, corrected with data from real flights.},
+ result={Won 15 of 25 races against three human champions, including world-title holders.},
+ src={Kaufmann et al., Champion-level drone racing using deep reinforcement learning, Nature 620, 2023}}
+\RLex{no=10,title={Matching riders and drivers},who={Lyft, 2021 onward},ai=diagram-project,ei=taxi,
+ agent={The dispatch system},env={A city full of drivers, riders and traffic},
+ state={Where drivers are, who is waiting, time of day},action={Which driver goes to which rider},
+ reward={Driver earnings from the trip},
+ policy={\textbf{Online RL} learns the future value of a driver being in each place, then picks the best matches.},
+ result={More than \$30 million a year in extra revenue, and millions more riders served each year.},
+ src={Azagirre et al., A Better Match for Drivers and Riders, INFORMS J. Applied Analytics, 2024}}
+\RLex{no=11,title={AlphaProof, proving theorems},who={Google DeepMind, 2024--25},ai=square-root-variable,ei=clipboard-check,
+ agent={A proof-writing network with search},env={Lean, a program that checks every proof step},
+ state={What is known and what is left to prove},action={The next proof step (a Lean tactic)},
+ reward={Lean accepts the finished proof; shorter is better},
+ policy={\textbf{AlphaZero-style} RL with tree search, practised on millions of problems.},
+ result={With AlphaGeometry 2 it scored 28 of 42 at the 2024 Maths Olympiad: silver-medal level.},
+ src={Hubert et al., Olympiad-level formal mathematical reasoning with RL, Nature, 2025}}
+\RLex{no=12,title={AlphaChip, laying out a chip},who={Google, 2021},ai=network-wired,ei=microchip,
+ agent={A graph neural network},env={An empty chip canvas and a list of connected blocks},
+ state={Blocks placed so far and how they connect},action={Where to place the next block},
+ reward={Short wires, low congestion, low density, scored at the end},
+ policy={\textbf{PPO} with a graph network that carries experience from one chip to the next.},
+ result={Reported layouts in under six hours, used in Google's TPU. Later studies have debated the comparisons.},
+ src={Mirhoseini et al., A graph placement methodology for fast chip design, Nature 594, 2021}}
+\RLex{no=13,title={Controlling fusion plasma},who={DeepMind and EPFL, 2022},ai=gauge-high,ei=atom,
+ agent={The magnet controller},env={A plasma simulator, then the TCV reactor in Switzerland},
+ state={Magnetic sensor readings and the target shape},action={Voltages for 19 magnetic coils},
+ reward={How closely shape, position and current match the target},
+ policy={An \textbf{actor-critic} method trained in simulation, run on the real machine without retraining.},
+ result={Held plasma in several shapes, including two separate droplets at the same time.},
+ src={Degrave et al., Magnetic control of tokamak plasmas through deep RL, Nature 602, 2022}}
+\RLex{no=14,title={Cooling large buildings},who={DeepMind, Google and Trane, 2022},ai=snowflake,ei=building,
+ agent={The cooling supervisor},env={The chiller plant of a commercial building},
+ state={Temperatures, water flow, equipment on or off},action={Set-points for the chillers},
+ reward={Less energy used, with comfort and safety limits kept},
+ policy={An \textbf{ensemble of value networks} trained on logged data, with safety rules around it.},
+ result={About 9\% and 13\% energy savings at the two live test sites.},
+ src={Luo et al., Controlling Commercial Cooling Systems Using RL, arXiv:2211.07357}}
+\RLex{no=15,title={Compressing YouTube video},who={DeepMind, MuZero, 2022},ai=film,ei=play,
+ agent={The rate controller},env={The VP9 video encoder and the video itself},
+ state={Frame statistics and bits already used},action={The quality setting for the next frame},
+ reward={Beat its own past best: better quality within the size limit},
+ policy={\textbf{MuZero}: learns a model of the encoder and plans ahead with it.},
+ result={About 4\% fewer bits on average for the same quality, tested on YouTube's live traffic.},
+ src={Mandhane et al., MuZero with Self-competition for Rate Control in VP9, arXiv:2202.06626; DeepMind blog, 2022}}
+\RLex{no=16,title={Gran Turismo Sophy},who={Sony AI, 2022},ai=gamepad,ei=flag-checkered,
+ agent={The virtual driver},env={The Gran Turismo racing game with rival cars},
+ state={Speed, tyre load, track ahead, positions of rivals},action={Steering, throttle and brake},
+ reward={Track progress and passing, minus penalties for contact},
+ policy={\textbf{QR-SAC}, an actor-critic that learns the whole range of outcomes, not just the average.},
+ result={Beat some of the world's best human players while following racing etiquette.},
+ src={Wurman et al., Outracing champion Gran Turismo drivers with deep RL, Nature 602, 2022}}
+\RLex{no=17,title={YouTube recommendations},who={Google, 2019},ai=list-check,ei=play,
+ agent={The recommender},env={Viewers and a library of millions of videos},
+ state={What this viewer has watched and when},action={Which videos to suggest next},
+ reward={Long-term engagement, such as watch time},
+ policy={\textbf{REINFORCE} with a correction for learning from logs made by an older system.},
+ result={Improved live experiments on YouTube. \hl{cAction}{Ethics:} engagement is not the same as benefit to the viewer.},
+ src={Chen et al., Top-K Off-Policy Correction for a REINFORCE Recommender System, WSDM 2019}}
+\RLex{no=18,title={Amazon inventory},who={Amazon, 2022},ai=chart-line,ei=boxes-stacked,
+ agent={The buying system},env={Customer demand, suppliers and warehouses},
+ state={Stock, orders on the way, recent sales, price},action={How many units to order this week},
+ reward={Sales income minus buying and holding cost},
+ policy={\textbf{DirectBackprop}: trains through a simulator built from real past demand.},
+ result={About 12\% less inventory with no significant loss of revenue, over 26 weeks and 10{,}000 products.},
+ src={Madeka et al., Deep Inventory Management, arXiv:2210.03137}}
+\RLex{no=19,title={Selling a large block of shares},who={University of Pennsylvania and Lehman Brothers, 2006},ai=arrow-trend-up,ei=scale-balanced,
+ agent={The execution algorithm},env={The live order book of a stock exchange},
+ state={Shares left, time left, spread and order volumes},action={The price at which to place the next order},
+ reward={Minus the cost compared with the starting price},
+ policy={\textbf{Q-learning} combined with dynamic programming, on recorded NASDAQ data.},
+ result={Cheaper execution than fixed ``submit and leave'' orders. Educational example only, not trading advice.},
+ src={Nevmyvaka, Feng and Kearns, Reinforcement learning for optimized trade execution, ICML 2006}}
+\RLex{no=20,title={Treating sepsis in intensive care},who={Imperial College London and MIT, 2018},ai=stethoscope,ei=user,
+ agent={A treatment adviser},env={Past records of intensive-care patients},
+ state={Age, vital signs, blood tests, 48 variables in all},action={One of 25 dose levels of fluids and blood-pressure drug},
+ reward={Patient survives $(+)$ or dies $(-)$ within 90 days},
+ policy={\textbf{Policy iteration} on recorded data (offline RL). It never experimented on patients.},
+ result={In past data, deaths were lowest when doctors' doses matched its advice. Research only, not for clinical use.},
+ src={Komorowski et al., The Artificial Intelligence Clinician, Nature Medicine 24, 2018}}
+
+\newcommand{\Sum}[2]{\begin{frame}{#1}
+\vspace{.5mm}\fontsize{7.1}{8.4}\selectfont\renewcommand{\arraystretch}{1.33}\setlength{\tabcolsep}{1.3mm}\arrayrulecolor{rule}
+\begin{tabularx}{144mm}{@{}>{\leavevmode\R\arraybackslash\bfseries\color{navy}}p{24mm}>{\R\arraybackslash}p{19mm}>{\R\arraybackslash}X>{\R\arraybackslash}X>{\R\arraybackslash}X>{\R\arraybackslash}p{19mm}@{}}
+\cellcolor{navy}\leavevmode\textcolor{white}{System}&\cellcolor{cAgent}\textcolor{white}{\textbf{Agent}}&\cellcolor{cState}\textcolor{white}{\textbf{State}}&\cellcolor{cAction}\textcolor{white}{\textbf{Action}}&\cellcolor{cReward}\textcolor{white}{\textbf{Reward}}&\cellcolor{cPolicy}\textcolor{white}{\textbf{Algorithm}}\\
+#2
+\end{tabularx}\end{frame}}
+\Sum{All twenty compared: 1 to 10}{
+1 ChatGPT-style&Language model&Prompt and text so far&Next token&Human preference score&PPO\\\hline
+2 DeepSeek-R1&Language model&Problem and reasoning&Next token&Correct answer, format&GRPO\\\hline
+3 SWE-RL&Language model&Issue and code&Code patch&Match with merged fix&GRPO\\\hline
+4 Search-R1&LLM with search&Question and documents&Think, search, answer&Exact match&PPO, GRPO\\\hline
+5 UI-TARS-2&Vision-language model&Screenshot and task&Click, type, scroll&Task completed&Multi-turn RL\\\hline
+6 Waymo&Planner&Road, signals, traffic&Steer, accelerate&No collision, on road&BC-SAC\\\hline
+7 Humanoid&Body controller&Joint and body history&Joint targets&Speed, upright, energy&RL $+$ Transformer\\\hline
+8 HIL-SERL&Arm controller&Cameras, force&Arm motion, grip&Task-done classifier&Off-policy RL\\\hline
+9 Swift&Flight controller&Position, tilt, gate&Thrust, turn rates&Gate progress, no crash&PPO\\\hline
+10 Lyft&Dispatcher&Drivers, riders, time&Driver-rider match&Driver earnings&Online value RL\\}
+\Sum{All twenty compared: 11 to 20}{
+11 AlphaProof&Proof network&Goal left to prove&Next proof step&Proof accepted&AlphaZero-style\\\hline
+12 AlphaChip&Graph network&Blocks placed so far&Place next block&Wire, congestion, density&PPO\\\hline
+13 Fusion plasma&Magnet controller&Magnetic sensors&19 coil voltages&Shape match&Actor-critic\\\hline
+14 Cooling&Supervisor&Temperatures, flow&Chiller set-points&Energy saved&Value ensemble\\\hline
+15 YouTube video&Rate controller&Frame data, bits used&Quality setting&Quality within size&MuZero\\\hline
+16 GT Sophy&Virtual driver&Speed, track, rivals&Steer, throttle, brake&Progress, clean racing&QR-SAC\\\hline
+17 Recommender&Recommender&Watch history&Videos to suggest&Long-term engagement&REINFORCE\\\hline
+18 Inventory&Buying system&Stock, demand, price&Order quantity&Income minus cost&DirectBackprop\\\hline
+19 Trade execution&Execution algorithm&Shares, time, spread&Order price&Minus trading cost&Q-learning\\\hline
+20 Sepsis&Treatment adviser&48 patient variables&One of 25 dose levels&90-day survival&Policy iteration\\}
+
+\newcommand{\RT}[2]{\begin{frame}{#1}
+\vspace{.5mm}\fontsize{7.6}{9.4}\selectfont\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{1.6mm}\arrayrulecolor{rule}
+\begin{tabularx}{144mm}{@{}>{\leavevmode\R\arraybackslash\bfseries\color{navy}}p{27mm}>{\leavevmode\R\arraybackslash}p{66mm}>{\R\arraybackslash}X@{}}
+\cellcolor{navy}\leavevmode\textcolor{white}{System}&\cellcolor{cReward}\textcolor{white}{\textbf{Reward function (simplified)}}&\cellcolor{navy}\textcolor{white}{\textbf{Reading it}}\\
+#2
+\end{tabularx}\par\vspace{.8mm}{\tiny\color{mut}Simplified for teaching. The papers include further terms and weights. $\mathbb{1}[\cdot]$ is 1 when the statement is true and 0 otherwise; $w,\lambda,c>0$ are weights.}\end{frame}}
+\RT{Twenty rewards as equations: 1 to 10}{
+1 ChatGPT-style&$r=r_\phi(x,y)-\beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$&Human preference score, minus drift\\\hline
+2 DeepSeek-R1&$r=r_{\mathrm{accuracy}}+r_{\mathrm{format}}$&Right answer, in the right format\\\hline
+3 SWE-RL&$r=\mathrm{sim}(\hat p,\,p^{*})\in[0,1]$,\ \ or $-1$ if malformed&Closeness to the merged patch $p^{*}$\\\hline
+4 Search-R1&$r=\mathbb{1}[\hat a=a^{*}]$&Exact match with the known answer\\\hline
+5 UI-TARS-2&$r=\mathbb{1}[\text{task completed}]$&Success checked at the end\\\hline
+6 Waymo&$r_t=-w_1\mathbb{1}[\text{collision}]-w_2\mathbb{1}[\text{off road}]$&Two safety penalties\\\hline
+7 Humanoid&$r_t=-w_1\lVert v_t-v_t^{\mathrm{cmd}}\rVert^{2}-w_2\lVert u_t\rVert^{2}+w_3\mathbb{1}[\text{upright}]$&Speed error, effort $u_t$, balance\\\hline
+8 HIL-SERL&$r_t=\mathbb{1}[\text{classifier sees success}]$&Judged from the camera\\\hline
+9 Swift&$r_t=\lambda\,(d_{t-1}-d_t)-c\,\mathbb{1}[\text{crash}]$&$d_t$ is the distance to the next gate\\\hline
+10 Lyft&$r_t=\text{driver earnings from match } t$&Future earnings enter through $V(s)$\\}
+\RT{Twenty rewards as equations: 11 to 20}{
+11 AlphaProof&$r=\mathbb{1}[\text{Lean accepts}]-c\,T$&$T$ is the number of proof steps\\\hline
+12 AlphaChip&$r=-\big(W+\lambda\,C+\kappa\,D\big)$&Wire length, congestion, density\\\hline
+13 Fusion plasma&$r_t=-\sum_i w_i\,\big|z_{i,t}-z_i^{\mathrm{target}}\big|$&Error in shape, position, current\\\hline
+14 Cooling&$r_t=-E_t\quad\text{subject to } g(s_t,a_t)\le 0$&Energy $E_t$, with safety limits $g$\\\hline
+15 YouTube video&$r=+1$ if better than its own past, else $-1$&Competes with itself\\\hline
+16 GT Sophy&$r_t=\Delta\ell_t-c_1\mathbb{1}[\text{off track}]-c_2\mathbb{1}[\text{contact}]$&$\Delta\ell_t$ is progress along the track\\\hline
+17 Recommender&$G_t=\sum_{k\ge0}\gamma^{k}\,\text{engagement}_{t+k}$&Long-term, not one click\\\hline
+18 Inventory&$r_t=p_t\min(D_t,I_t)-c_t\,q_t$&Sales of demand $D_t$ from stock $I_t$, minus purchase of $q_t$\\\hline
+19 Trade execution&$r_t=-\,x_t\,(p_0-p_t)$&Selling $x_t$ shares below the start price $p_0$ is a cost\\\hline
+20 Sepsis&$r_T=+R$ if the patient survives, $-R$ if not&One reward, at the end\\}

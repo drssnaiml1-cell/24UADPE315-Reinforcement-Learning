@@ -1,0 +1,194 @@
+\Part{5}{RL inside large language models}{5 $\cdot$ RL and LLMs}{Pre-training teaches a model to write. Reinforcement learning teaches it to be helpful, to reason and to use tools.}{comments}
+
+\begin{frame}{Why does a language model need RL?}\begin{canvas}
+ \Txt{0}{67.5}{144}{\footnotesize \textbf{Prompt:}\ \ ``Explain photosynthesis to a class 5 student.''}
+ \Box{0}{61}{70}{34}{mut}{Base model, after pre-training}{\textit{``Explain respiration to a class 5 student. Explain digestion to a class 5 student. Explain the water cycle\dots''}\\[1.6mm]It continues the pattern, because it was trained only to \textbf{predict the next word}.}
+ \only<2->{\Box{74}{61}{70}{34}{cPolicy}{Same model, after RL}{\textit{``Plants make their own food. They take in sunlight, water and air through their leaves, a bit like a tiny kitchen\dots''}\\[1.6mm]It answers the question, because that kind of reply \textbf{earned a higher reward}.}}
+ \foreach \n/\x/\i/\t in {3/0/thumbs-up/{Follow instructions},4/36.67/brain/{Reason in steps},5/73.33/screwdriver-wrench/{Use tools},6/110/shield-halved/{Refuse harm}}{\only<\n->{\fill[cPolicy!9!white,rounded corners=1mm] (\x,23.5) rectangle ++(34,-12.5);\node[inner sep=0] at (\x+6,17.2) {\ic[cPolicy]{\i}{5.4}};\node[anchor=west,inner sep=0,font=\scriptsize\bfseries,text width=21mm] at (\x+11.5,17.2) {\R\t};}}
+ \only<7->{\Key{\textbf{Short version:} pre-training gives knowledge, RL gives behaviour.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{The LLM as an RL agent}\begin{canvas}
+ \foreach \n/\y/\c/\i/\t/\d/\e in {1/68/cAgent/robot/Agent/{The language model}/{An assistant answering a student},2/58.4/cEnv/globe/Environment/{The prompt, the grader and any tools}/{``What is $17\times23$?'' and an answer checker},
+  3/48.8/cState/eye/State/{The prompt plus every token so far}/{``What is $17\times23$? $17\times20=340$, \dots''},4/39.2/cAction/hand-pointer/Action/{The next token}/{``$51$''},
+  5/29.6/cReward/trophy/Reward/{A score, usually only at the end}/{Final answer 391 is correct: reward 1},6/20/cPolicy/map/Policy/{Probability of each next token}/{``51'': 0.92,\ \ ``50'': 0.05,\ \ other: 0.03}}{
+  \only<\n->{\fill[\c,rounded corners=1mm] (0,\y) rectangle ++(38,-8.6);\node[inner sep=0] at (5.5,\y-4.3) {\ic[white]{\i}{4.6}};\node[anchor=west,inner sep=0,text=white,font=\footnotesize\bfseries] at (11,\y-4.3) {\t};
+   \fill[\c!9!white,rounded corners=1mm] (39,\y) rectangle ++(48,-8.6);\node[anchor=west,lab] at (41,\y-4.3) {\d};
+   \fill[paper,rounded corners=1mm] (88,\y) rectangle (144,\y-8.6);\node[anchor=west,lab] at (90,\y-4.3) {\e};}}
+ \only<7->{\Key{\textbf{One full answer is one episode.} It may hold thousands of actions and a single reward.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{The language model as a policy, in mathematics}\begin{canvas}
+ \Fml{0}{68}{144}{14}{cPolicy}{\pi_\theta(y\mid x)=\prod_{t=1}^{T}\pi_\theta\big(y_t\mid x,\,y_{<t}\big)\qquad\Longrightarrow\qquad \log\pi_\theta(y\mid x)=\sum_{t=1}^{T}\log\pi_\theta\big(y_t\mid x,\,y_{<t}\big)}
+ \Txt{0}{51.6}{144}{$x$ is the prompt, $y=(y_1,\dots,y_T)$ the answer, and $y_{<t}$ the tokens already written. Each factor is a softmax over the vocabulary $\mathcal{V}$.}
+ \only<2->{\Box{0}{44}{70}{33}{cAgent}{Pre-training minimises}{}\node[font=\small] at (35,31) {$\displaystyle \mathcal{L}_{\mathrm{LM}}(\theta)=-\,\E_{y\sim\mathcal{D}}\Big[\sum_{t}\log\pi_\theta(y_t\mid y_{<t})\Big]$};
+  \Txt{2.4}{20}{65}{Copy the next word of human text, one word at a time.}}
+ \only<3->{\Box{74}{44}{70}{33}{cAction}{Reinforcement learning maximises}{}\node[font=\small] at (109,31) {$\displaystyle J(\theta)=\E_{x\sim\mathcal{D},\ y\sim\pi_\theta(\cdot\mid x)}\big[\,r(x,y)\,\big]$};
+  \Txt{76.4}{20}{65}{Write your own answer, then judge the whole answer.}}
+ \only<4->{\Key{\textbf{Its gradient}\ \ is $\nabla_\theta J=\E\big[\,r(x,y)\,\nabla_\theta\log\pi_\theta(y\mid x)\,\big]$, the policy gradient of the previous part.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{From raw text to assistant: four stages}\begin{canvas}
+ \foreach \n/\x/\c/\t/\a/\b/\d in {1/0/mut/{1.\ Pre-training}/{Trillions of words from books, code and the web}/{Predict the next token}/{\textbf{Base model}\\knows a lot, follows nothing},
+  2/36.67/cML/{2.\ Fine-tuning (SFT)}/{Thousands of good example answers}/{Copy the examples}/{\textbf{Instruct model}\\answers politely},
+  3/73.33/cReward/{3.\ Preference RL}/{People choose the better of two answers}/{RLHF with PPO, or DPO}/{\textbf{Aligned assistant}\\helpful and safer},
+  4/110/cPolicy/{4.\ Reasoning RL}/{Problems a program can check, plus tools}/{GRPO with verifiable rewards}/{\textbf{Reasoning agent}\\thinks, checks, acts}}{
+  \only<\n->{\Box{\x}{68}{34}{57}{\c}{\fontsize{7.4}{9}\selectfont\t}{\hl{\c}{Input}\\\a}
+   \Txt{\x+2.2}{43}{29.6}{\hl{\c}{Process}\\\b}
+   \Txt{\x+2.2}{29}{29.6}{\hl{\c}{Output}\\\d}}}
+ \foreach \n/\x in {2/34.3,3/71,4/107.6}{\only<\n->{\draw[navy,->,line width=1.3pt] (\x,48)--++(2.3,0);}}
+ \only<5->{\Key{\textbf{Stages 3 and 4 are reinforcement learning} (DPO is its shortcut). Labs may repeat or merge the stages.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{RLHF: learning from human feedback}\begin{canvas}
+ \only<1->{\Box{0}{68}{45}{57}{cAgent}{Step 1. Compare}{}\Txt{2.4}{60}{40}{The model writes two answers. A person picks the better one.}
+  \Soft{12.5}{42}{18}{13}{cEnv}{Answer A\\clear}\Soft{32.5}{42}{18}{13}{red!70!black}{Answer B\\rambling}
+  \node[inner sep=0] at (12.5,30.5) {\ic[cEnv]{thumbs-up}{6}};\node[inner sep=0] at (32.5,30.5) {\ic[red!70!black]{thumbs-down}{6}};
+  \Txt{2.4}{23}{40}{Repeat tens of thousands of times.}}
+ \only<2->{\draw[navy,->,line width=1.5pt] (45.4,40)--(49,40);\Box{49.5}{68}{45}{57}{cReward}{Step 2. Reward model}{}\Txt{51.9}{60}{40}{A second network learns to predict what people prefer.}
+  \Soft{60}{42}{17}{9}{cReward}{Any answer}\draw[cReward,->,line width=1.2pt] (69,42)--(73,42);\Pill{83}{42}{18}{9}{cReward}{Score 0.87}
+  \Txt{51.9}{31}{40}{Now millions of answers can be scored without asking a person each time.}}
+ \only<3->{\draw[navy,->,line width=1.5pt] (94.9,40)--(98.5,40);\Box{99}{68}{45}{57}{cPolicy}{Step 3. RL with PPO}{}\Txt{101.4}{60}{40}{The model practises. High-scoring styles become more likely.}
+  \Pill{121.5}{45}{36}{7}{cPolicy}{Write an answer}\draw[cPolicy,->,line width=1pt] (121.5,41.3)--(121.5,38.4);\Pill{121.5}{34.7}{36}{7}{cReward}{Get its score}\draw[cPolicy,->,line width=1pt] (121.5,31)--(121.5,28.1);\Pill{121.5}{24.4}{36}{7}{cAgent}{Nudge the model}
+  \Txt{101.4}{18.6}{41}{A KL penalty stops it drifting too far.}}
+ \only<4->{\Key{\textbf{Reward:}\ \ $r = r_{\text{model}}(\text{prompt},\text{answer})\;-\;\beta\,\KL(\pi_\theta\,\|\,\pi_{\mathrm{ref}})$}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Reward model: turning choices into a number}\begin{canvas}
+ \Txt{0}{68}{144}{A person prefers answer $y_w$ (won) to $y_l$ (lost). The \textbf{Bradley-Terry model} links that choice to two scores.}
+ \Fml{0}{61.6}{70}{15}{cReward}{P(y_w\succ y_l\mid x)=\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)}
+ \Fml{74}{61.6}{70}{15}{cReward}{\sigma(z)=\frac{1}{1+e^{-z}}}
+ \only<2->{\Fml{0}{43.6}{144}{14}{cAgent}{\mathcal{L}(\phi)=-\,\E_{(x,\,y_w,\,y_l)\sim\mathcal{D}}\Big[\log\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)\Big]}}
+ \only<3->{\Txt{0}{26.4}{144}{\hl{cAction}{By hand:}\ \ let $r_\phi(x,y_w)=2.0$ and $r_\phi(x,y_l)=0.5$. The gap is $1.5$.}
+  \node[anchor=west,font=\small,inner sep=0] at (0,17.4) {$\displaystyle P=\sigma(1.5)=\frac{1}{1+e^{-1.5}}=0.818,\qquad \mathcal{L}=-\log 0.818=0.201.$};}
+ \only<4->{\Key{\textbf{Training widens the gap} between good and bad answers, which pushes the loss towards 0.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{The RLHF objective and its exact solution}\begin{canvas}
+ \Fml{0}{68}{144}{14}{cPolicy}{\max_{\pi}\ \ \E_{y\sim\pi(\cdot\mid x)}\big[\,r(x,y)\,\big]-\beta\,\KL\big(\pi(\cdot\mid x)\,\|\,\pi_{\mathrm{ref}}(\cdot\mid x)\big),\qquad \KL(p\,\|\,q)=\sum_y p(y)\log\frac{p(y)}{q(y)}}
+ \only<2->{\Fml{0}{51.6}{144}{14}{cValue}{\pi^{*}(y\mid x)=\frac{1}{Z(x)}\,\pi_{\mathrm{ref}}(y\mid x)\,\exp\!\Big(\frac{r(x,y)}{\beta}\Big),\qquad Z(x)=\sum_{y}\pi_{\mathrm{ref}}(y\mid x)\,\exp\!\Big(\frac{r(x,y)}{\beta}\Big)}}
+ \only<3->{\Txt{0}{34.6}{34}{\hl{cAction}{By hand}, with $\beta=1$ and three possible answers. Here $Z=3.776$.}
+  \fill[navy] (38,35) rectangle (144,29);
+  \foreach \x/\t in {48/Answer,68/$\pi_{\mathrm{ref}}$,86/$r$,109/$\pi_{\mathrm{ref}}\,e^{r}$,133/$\pi^{*}$} \node[text=white,font=\scriptsize\bfseries,inner sep=0] at (\x,32) {\t};
+  \foreach \y/\a/\p/\r/\w/\q in {25.6/A/0.50/1/1.359/0.360,19.4/B/0.30/2/2.217/0.587,13.2/C/0.20/0/0.200/0.053}{\foreach \x/\v in {48/\a,68/\p,86/\r,109/\w,133/\q}\node[lab] at (\x,\y) {\v};\draw[rule] (38,\y-3.1)--(144,\y-3.1);}}
+ \only<4->{\Key{\textbf{Small $\beta$} chases reward and risks reward hacking. \textbf{Large $\beta$} stays close to the reference model.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Deriving DPO in four lines}\begin{canvas}
+ \only<1->{\Step{61}{r(x,y)=\beta\log\frac{\pi^{*}(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}+\beta\log Z(x)}{Solve the exact solution for the reward.}}
+ \only<2->{\Step{48}{r(x,y_w)-r(x,y_l)=\beta\log\frac{\pi^{*}(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}-\beta\log\frac{\pi^{*}(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}}{Subtract. The awkward $Z(x)$ cancels.}}
+ \only<3->{\Step{35.6}{P(y_w\succ y_l\mid x)=\sigma\big(r(x,y_w)-r(x,y_l)\big)}{Insert into the Bradley-Terry model.}}
+ \only<4->{\Fml{0}{28.6}{144}{17}{cValue}{\mathcal{L}_{\mathrm{DPO}}(\theta)=-\,\E_{(x,y_w,y_l)}\left[\log\sigma\!\left(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}-\beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\right)\right]}
+  \Key{\textbf{The result:} no reward model and no sampling, only log-probabilities of two known answers.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{PPO, DPO and GRPO compared}\begin{canvas}
+ \foreach \n/\x/\c/\t/\s/\p/\w/\l in {1/0/cAgent/{PPO, 2017}/{Proximal Policy Optimization}/{policy,reward model,value model}/{Rewards from people or a reward model, when you can afford the cost}/{Three or four networks in memory; many settings to tune},
+  2/49/cValue/{DPO, 2023}/{Direct Preference Optimization}/{policy,reference copy}/{You already have pairs of better and worse answers}/{No exploration: it cannot find an answer that is not in the data},
+  3/98/cPolicy/{GRPO, 2024}/{Group Relative Policy Optimization}/{policy,checker,group average}/{Answers a program can check: maths, code, tool use}/{Needs many samples per prompt; a weak checker gets exploited}}{
+  \only<\n->{\Box{\x}{68}{46}{57}{\c}{\t}{\textbf{\s}}
+   \foreach \q [count=\k] in \p {\Pill{\x+23}{58.2-\k*6.4}{38}{5.4}{\c!85!black}{\q}}
+   \Txt{\x+2.4}{33}{41.5}{\hl{cEnv}{Use when}\\\w}
+   \Txt{\x+2.4}{21.4}{41.5}{\hl{cAction}{Watch out}\\\l}}}
+ \only<4->{\Key{\textbf{The trend:} fewer extra networks, and rewards that can be checked rather than guessed.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{GRPO, the equations}\begin{canvas}
+ \Txt{0}{68}{144}{For one prompt $x$, sample a group $y_1,\dots,y_G\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid x)$ and score each one, giving $r_1,\dots,r_G$.}
+ \Fml{0}{61.6}{70}{15}{cReward}{\hat A_i=\frac{r_i-\mathrm{mean}(r_1,\dots,r_G)}{\mathrm{std}(r_1,\dots,r_G)}}
+ \only<2->{\Fml{74}{61.6}{70}{15}{cPolicy}{\rho_{i,t}(\theta)=\frac{\pi_\theta(y_{i,t}\mid x,\,y_{i,<t})}{\pi_{\theta_{\mathrm{old}}}(y_{i,t}\mid x,\,y_{i,<t})}}}
+ \only<3->{\Fml{0}{43}{144}{17}{cAgent}{J(\theta)=\frac1G\sum_{i=1}^{G}\frac{1}{|y_i|}\sum_{t=1}^{|y_i|}\min\!\Big(\rho_{i,t}\,\hat A_i,\ \mathrm{clip}\big(\rho_{i,t},\,1-\epsilon,\,1+\epsilon\big)\,\hat A_i\Big)-\beta\,\KL\big(\pi_\theta\,\|\,\pi_{\mathrm{ref}}\big)}}
+ \only<4->{\foreach \x/\c/\t/\d in {0/cReward/{Advantage $\hat A_i$}/{Better or worse than the group average},49/cPolicy/{Ratio $\rho_{i,t}$}/{How far the model has moved for this token},98/cAgent/{Clip and KL}/{Two brakes that keep each update small}}{\Txt{\x}{21.6}{46}{\hl{\c}{\t}\\\d}}}
+ \only<5->{\Key{\textbf{GRPO is PPO without the critic:} the group mean plays the part of $V(s)$.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{GRPO worked by hand}\begin{canvas}
+ \Txt{0}{68}{144}{\footnotesize\textbf{Prompt:}\ \ What is $17\times23$?\qquad Sample a group of four answers, check each one, compare with the group.}
+ \fill[navy] (0,61) rectangle (144,54.5);
+ \foreach \x/\t in {10/Sample,42/Model's answer,75/Reward $r$,100/{$r-\text{mean}$},128/{Advantage $\hat A$}} \node[inner sep=0,text=white,font=\scriptsize\bfseries] at (\x,57.75) {\t};
+ \foreach \k/\a/\rw/\d/\v/\c in {1/{$340+51=391$}/1/{+0.5}/{+1}/cEnv,2/{$340+41=381$}/0/{-0.5}/{-1}/red!70!black,3/{$400-9=391$}/1/{+0.5}/{+1}/cEnv,4/{about 400}/0/{-0.5}/{-1}/red!70!black}{
+  \pgfmathsetmacro\yy{58.5-\k*8}\draw[rule] (0,\yy-4)--(144,\yy-4);\node[lab] at (10,\yy) {\k};\node[lab] at (42,\yy) {\a};
+  \only<2->{\node[lab,font=\footnotesize\bfseries,text=cReward] at (75,\yy) {\textbf{\rw}};}
+  \only<3->{\node[lab] at (100,\yy) {$\d$};}
+  \only<4->{\node[lab,font=\footnotesize\bfseries,text=\c] at (128,\yy) {$\mathbf{\v}$};}}
+ \only<3->{\Txt{0}{19.6}{144}{Mean reward $=0.5$, standard deviation $=0.5$. No value network is needed: \textbf{the group is its own baseline.}}}
+ \only<5->{\Txt{0}{14.6}{144}{Samples 1 and 3 become more likely. Samples 2 and 4 become less likely. Then the next prompt.}
+  \Key{\textbf{If all four are right or all four are wrong,} every advantage is 0 and nothing is learned from that prompt.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Verifiable rewards: let a program be the judge}\begin{canvas}
+ \Pill{16}{41}{30}{16}{cAgent}{LLM writes a solution}
+ \foreach \n/\y/\i/\t/\d in {1/60/square-root-variable/{Maths}/{Compare with the known answer},2/48/code/{Code}/{Run the unit tests},3/36/clipboard-check/{Proof}/{Ask the Lean checker},4/24/magnifying-glass/{Search}/{Match the reference answer},5/12/display/{Computer task}/{Inspect the final screen}}{
+  \only<\n->{\draw[mut,->,line width=1pt] (31.6,41)--(43.4,\y);\fill[cEnv!9!white,draw=cEnv,rounded corners=1mm] (44,\y+5) rectangle (104,\y-5);\node[inner sep=0] at (50,\y) {\ic[cEnv]{\i}{5.4}};
+   \node[anchor=west,inner sep=0,font=\scriptsize] at (56,\y) {\hl{cEnv}{\t}\ \ \d};\draw[mut,->,line width=1pt] (104.6,\y)--(115.4,41);}}
+ \Pill{130}{41}{28}{16}{cReward}{Reward\\0 or 1}
+ \only<6->{\draw[cPolicy,->,line width=1.4pt,rounded corners=2mm] (130,49.6)--(130,67.4)--(16,67.4)--(16,49.6);\node[fill=white,inner sep=.6mm,font=\scriptsize\bfseries,text=cPolicy] at (74,67.2) {update the model};
+  \Txt{118}{30}{26}{Called \textbf{RLVR}: RL with verifiable rewards.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Agentic RL: from one answer to a whole task}\begin{canvas}
+ \fill[cAgent,rounded corners=1.4mm] (0,58) rectangle (30,30);\node[inner sep=0] at (15,49) {\ic[white]{robot}{10}};\node[inner sep=0,text=white,font=\scriptsize\bfseries] at (15,36.5) {LLM agent};
+ \foreach \n/\x/\c/\t/\d in {1/34/cAgent/{Turn 1. Think}/{Need the bug's location first},2/62/cAction/{Turn 2. Tool}/{Search the code for the error},3/90/cAction/{Turn 3. Edit}/{Change one line},4/118/cEnv/{Turn 4. Test}/{Run the test suite}}{
+  \only<\n->{\fill[\c!9!white,draw=\c,rounded corners=1mm] (\x,58) rectangle ++(26,-28);\fill[\c,rounded corners=1mm] (\x,58) rectangle ++(26,-7);\node[inner sep=0,text=white,font=\scriptsize\bfseries] at (\x+13,54.5) {\t};
+   \node[inner sep=0,font=\scriptsize,align=center,text width=22mm] at (\x+13,40.5) {\d};}}
+ \foreach \n/\x in {1/30.4,2/60.3,3/88.3,4/116.3}{\only<\n->{\draw[navy,->,line width=1.2pt] (\x,44)--++(3,0);}}
+ \only<5->{\draw[cReward,->,line width=1.6pt,rounded corners=2mm] (131,29.4)--(131,23)--(15,23)--(15,29.4);\node[fill=white,inner sep=.8mm,font=\scriptsize\bfseries,text=cReward] at (73,23) {reward: all tests pass $=1$, shared by every turn};}
+ \Txt{0}{67}{144}{\footnotesize\textbf{Task:}\ \ ``The login page crashes for empty passwords. Fix it.''}
+ \only<6->{\Txt{0}{17.4}{144}{\hl{cPolicy}{What is new:}\ \ many turns, real tools, and hard credit assignment. Which of the four turns deserves the reward?}
+  \Key{\textbf{In our examples:} Search-R1 and UI-TARS-2 are trained this way, over many turns.}}
+\end{canvas}\end{frame}
+
+\begin{frame}[fragile]{A small GRPO run with Hugging Face TRL}
+\begin{columns}[T,onlytextwidth]\begin{column}{88mm}\vspace{0mm}
+\begin{lstlisting}
+from datasets import Dataset
+from trl import GRPOConfig, GRPOTrainer
+
+data = Dataset.from_list([
+    {"prompt": "What is 17 x 23? End with the number.",
+     "answer": "391"},
+    # ... more problems
+])
+
+def correct(completions, answer, **kwargs):
+    return [1.0 if text.strip().endswith(a) else 0.0
+            for text, a in zip(completions, answer)]
+
+trainer = GRPOTrainer(
+    model="Qwen/Qwen2.5-0.5B-Instruct",
+    reward_funcs=correct,
+    train_dataset=data,
+    args=GRPOConfig(output_dir="grpo-demo",
+                    num_generations=4),
+)
+trainer.train()
+\end{lstlisting}
+\end{column}\begin{column}{52mm}
+\begin{tikzpicture}[x=1mm,y=1mm]\useasboundingbox (0,2) rectangle (52,64);
+ \foreach \y/\c/\t/\d in {64/cEnv/{Environment}/{The dataset of prompts and answers},51.5/cReward/{Reward}/{The function \texttt{correct}: 1 or 0},39/cAgent/{Agent}/{A small open model, enough to learn the idea},26.5/cPolicy/{Update}/{Compare 4 samples per prompt, then adjust}}{
+  \fill[\c!8!white,rounded corners=1mm] (0,\y) rectangle (52,\y-11.4);\fill[\c] (0,\y-1) rectangle (1.4,\y-10.4);
+  \node[anchor=west,inner sep=0,font=\scriptsize,text width=46mm] at (4,\y-5.7) {\R\hl{\c}{\t}\\\d};}
+ \node[anchor=north west,inner sep=0,font=\scriptsize,text width=51mm] at (0,12.4) {\R Needs a GPU. Check argument names against your TRL version.};
+\end{tikzpicture}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{How RL for language models developed}\begin{canvas}
+ \draw[navy,line width=2pt,->] (0,39)--(144,39);
+ \foreach \n/\x/\y/\c/\d/\t/\e in {1/10/1/cAgent/2017/{Human preferences}/{Christiano et al. teach agents from human comparisons},2/30.5/-1/cAgent/2020/{Summaries}/{RLHF improves text summarisation},3/51/1/cReward/2022/{InstructGPT, ChatGPT}/{RLHF reaches the public},4/71.5/-1/cValue/2023/{DPO}/{Preference tuning without a reward model},
+  5/92/1/cPolicy/2024/{GRPO, o1}/{Group baselines; reasoning models appear},6/112.5/-1/cPolicy/2025/{DeepSeek-R1}/{Open recipe for reasoning by RL},7/133/1/cAction/2026/{Agentic RL}/{Long tasks with tools and computer use}}{
+  \only<\n->{\fill[\c] (\x,39) circle (2);\draw[\c,line width=1pt] (\x,39)--(\x,39+\y*6);
+   \ifnum\y>0 \node[anchor=south,inner sep=0,align=center,font=\scriptsize,text width=36mm] at ({min(max(\x,14),129)},46) {\textcolor{\c}{\footnotesize\textbf{\d}}\\\textbf{\t}\\\e};
+   \else \node[anchor=north,inner sep=0,align=center,font=\scriptsize,text width=36mm] at (\x,32) {\textcolor{\c}{\footnotesize\textbf{\d}}\\\textbf{\t}\\\e};\fi}}
+ \only<8->{\Key{\textbf{Direction of travel:} human opinions, then checkable answers, then whole tasks done end to end.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{When rewards go wrong: ethics and safety}\begin{canvas}
+ \foreach \n/\x/\y/\i/\t/\d/\f in {1/0/68/triangle-exclamation/{Reward hacking}/{A coding agent edits the tests so they pass, instead of fixing the bug.}/{Hide the tests, check in several ways},
+  2/73/68/thumbs-up/{Sycophancy}/{Raters like agreement, so the model learns to flatter and agree.}/{Reward truth, use varied raters},
+  3/0/39/play/{The wrong goal}/{A recommender maximises watch time and pushes extreme videos.}/{Measure wellbeing, not only clicks},
+  4/73/39/users/{Hidden bias}/{Preferences of a few raters become the values of a tool used by millions.}/{Diverse raters, published guidelines}}{
+  \only<\n->{\fill[red!70!black!6!white,rounded corners=1.2mm] (\x,\y) rectangle ++(71,-27);\fill[red!70!black,rounded corners=1.2mm] (\x,\y) rectangle ++(13,-27);\node[inner sep=0] at (\x+6.5,\y-13.5) {\ic[white]{\i}{7}};
+   \Txt{\x+16}{\y-2.2}{53}{\textcolor{red!70!black}{\footnotesize\textbf{\t}}\\[.6mm]\d\\[1.2mm]\hl{cEnv}{Fix:}\ \ \f}}}
+ \only<5->{\Key{\textbf{An agent optimises what you wrote, not what you meant.} Reward design is an ethical decision.}}
+\end{canvas}\end{frame}
