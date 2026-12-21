@@ -60,6 +60,14 @@ echo "[4c] Lecture 01 Beamer deck (22) — pdfLaTeX (Times via mathptmx)"
 mv -f 22_Lecture01_RL_Foundations/src/24UADPE315_Lecture01_RL_Foundations.pdf 22_Lecture01_RL_Foundations/
 echo "  ok  22_Lecture01_RL_Foundations/24UADPE315_Lecture01_RL_Foundations.pdf"
 
+echo "[4d] Complete RL deck (23) — pdfLaTeX, animated slides and one-page-per-slide handout"
+(cd 23_RL_Complete_Deck/src
+ latexmk -pdf -interaction=nonstopmode -halt-on-error 24UADPE315_RL_Complete_Deck.tex >/dev/null
+ latexmk -pdf -jobname=24UADPE315_RL_Complete_Deck_Handout -pdflatex='pdflatex -interaction=nonstopmode -halt-on-error %O "\def\HANDOUT{1}\input{%S}"' 24UADPE315_RL_Complete_Deck.tex >/dev/null
+ rm -f *.aux *.log *.out *.toc *.fls *.fdb_latexmk *.nav *.snm *.vrb)
+mv -f 23_RL_Complete_Deck/src/24UADPE315_RL_Complete_Deck*.pdf 23_RL_Complete_Deck/
+echo "  ok  23_RL_Complete_Deck/24UADPE315_RL_Complete_Deck.pdf (+ handout)"
+
 echo "[5/6] Syllabus (00) DOCX + PDF"
 node tools/build_syllabus.js
 (cd 00_Syllabus && soffice --headless --convert-to pdf 24UADPE315_Syllabus.docx >/dev/null)

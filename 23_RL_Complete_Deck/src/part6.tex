@@ -1,0 +1,172 @@
+\Part{6}{Careers: the RL specialist}{6 $\cdot$ Careers}{What the job involves, which roles exist, what they pay, and how a student gets there.}{briefcase}
+
+\begin{frame}{What an RL specialist actually does}\begin{canvas}
+ \foreach \n/\x/\y/\c/\i/\t/\d/\e in {1/0/68/cState/pen/{Frame the problem}/{Turn a business goal into state, action and reward.}/{``Cut delivery delays'' becomes an MDP},
+  2/49/68/cEnv/globe/{Build the environment}/{Write a simulator or sandbox where mistakes are free.}/{A warehouse in simulation},
+  3/98/68/cReward/trophy/{Design the reward}/{Score outcomes, and close the loopholes.}/{$-1$ per minute late, $-50$ per collision},
+  4/98/38.5/cAgent/server/{Train the agent}/{Pick an algorithm, scale it on GPUs, tune it.}/{PPO on 1{,}000 parallel simulations},
+  5/49/38.5/cPolicy/clipboard-check/{Evaluate honestly}/{Test on unseen cases, many seeds and strong baselines.}/{Compare with today's routing rules},
+  6/0/38.5/cAction/shield-halved/{Deploy and watch}/{Release slowly, keep limits, monitor drift.}/{5\% of robots first, with a stop button}}{
+  \only<\n->{\Box{\x}{\y}{46}{26.5}{\c}{\raisebox{-.5mm}{\ic[white]{\i}{3.6}}\ \ \n.\ \t}{\d\\[1mm]\textcolor{\c}{\textit{\e}}}}}
+ \foreach \n/\a/\b/\d/\e in {2/46.2/55/48.8/55,3/95.2/55/97.8/55,4/121/41.3/121/38.7,5/97.8/25/95.2/25,6/48.8/25/46.2/25}{\only<\n->{\draw[navy,->,>={Stealth[length=1.8mm,width=2.2mm]},line width=1.4pt] (\a,\b)--(\d,\e);}}
+ \only<7->{\Key{\textbf{The hard part} is often steps 2, 3 and 5, not the choice of algorithm.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Eight job roles that use RL}
+\vspace{1mm}\fontsize{8.2}{10}\selectfont\renewcommand{\arraystretch}{1.32}\setlength{\tabcolsep}{1.6mm}\arrayrulecolor{rule}
+\begin{tabularx}{144mm}{@{}>{\leavevmode\R\arraybackslash\bfseries\color{navy}}p{42mm}>{\R\arraybackslash}X>{\R\arraybackslash}p{44mm}@{}}
+\rowcolor{navy}\textcolor{white}{Role}&\textcolor{white}{\textbf{What you do}}&\textcolor{white}{\textbf{Key skills}}\\
+RL research scientist&Invent and publish new algorithms&PhD-level maths, PyTorch or JAX\\\hline
+RL research engineer&Turn ideas into large, reliable training runs&Python, distributed training, GPUs\\\hline
+LLM post-training engineer&Improve models with RLHF, DPO and GRPO&TRL or verl, reward models, evaluation\\\hline
+RL environment engineer&Build sandboxes, tasks and graders for agents&Docker, testing, clean Python, security\\\hline
+Robot learning engineer&Train control in simulation, move it to real robots&Isaac Lab, MuJoCo, control, ROS 2\\\hline
+Driving planner engineer&Learn safe driving decisions&C++, simulation, imitation learning\\\hline
+Decision scientist&Pricing, inventory, ranking, experiments&Bandits, causal inference, SQL\\\hline
+AI safety researcher&Find reward hacking, bias and unsafe behaviour&Evaluation, red-teaming, statistics, ethics\\
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{The skills, built from the ground up}\begin{canvas}
+ \foreach \n/\y/\w/\c/\t/\d in {1/11/144/cAgent/{Foundations}/{Python, probability, linear algebra, calculus, Git, Linux},
+  2/22.5/128/cValue/{Machine and deep learning}/{Neural networks, optimisation, PyTorch, experiment tracking},
+  3/34/112/cState/{Core RL}/{MDPs, Bellman equation, Q-learning, policy gradients, PPO},
+  4/45.5/96/cAction/{One specialism}/{LLM post-training, robotics, or decision systems},
+  5/57/80/cPolicy/{Judgement}/{Reward design, evaluation, safety, clear writing}}{
+  \only<\n->{\fill[\c,rounded corners=1mm] (72-\w/2,\y) rectangle ++(\w,10.4);
+   \node[inner sep=0,text=white,align=center,font=\scriptsize] at (72,\y+5.2) {\textbf{\footnotesize\t}\\\d};}}
+ \only<6->{\Key{\textbf{Often listed in job posts:} PyTorch or JAX, sandboxing, reward and grader design, GRPO, distributed systems.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Advertised pay at top AI companies (US)}\begin{canvas}
+ \Txt{0}{68}{144}{Advertised salary range in thousand US dollars a year, before equity. Most of these posts expect experience.}
+ \foreach \v in {0,200,400,600,800}{\pgfmathsetmacro\xx{62+\v*.085}\draw[rule] (\xx,61)--(\xx,16);\node[lab,font=\tiny,text=mut] at (\xx,13.8) {\v};}
+ \foreach \n/\y/\co/\ro/\a/\b in {1/57/Anthropic/{Research Engineer, RL Engineering}/500/850,2/49.4/OpenAI/{Agent Post-Training Research}/380/500,3/41.8/OpenAI/{Research Engineer, RL and Reasoning}/295/445,4/34.2/{Scale AI}/{Staff Engineer, RL Environments}/252/315,5/26.6/{Google DeepMind}/{Staff Research Scientist, RL}/207/301,6/19/xAI/{Model Engineer, Post-Training and RL}/160/250}{
+  \only<\n->{\pgfmathsetmacro\xa{62+\a*.085}\pgfmathsetmacro\xb{62+\b*.085}
+   \node[anchor=east,inner sep=0,align=right,font=\scriptsize,text width=60mm] at (59,\y) {\raggedleft\textbf{\co}\\[-.4mm]{\fontsize{6.6}{8}\selectfont\textcolor{mut}{\ro}}};
+   \fill[cAgent,rounded corners=.8mm] (\xa,\y-2.1) rectangle (\xb,\y+2.1);
+   \node[anchor=east,inner sep=0,font=\scriptsize\bfseries,text=ink] at (\xa-1,\y) {\a};\node[anchor=west,inner sep=0,font=\scriptsize\bfseries,text=ink] at (\xb+1,\y) {\b};}}
+ \fill[white] (0,0) rectangle (144,11);
+ \Txt{0}{10}{144}{\fontsize{6}{7.6}\selectfont\textcolor{mut}{\textbf{Sources:} Anthropic post on indexventures.com (Dec 2026). OpenAI RL and Reasoning: mlengineersalary.com (17 Oct 2026). OpenAI Agent Post-Training, Scale AI and xAI: patronus.ai RL careers FAQ (19 Nov 2026). Google DeepMind: jobs.anitab.org (12 Jul 2026), base pay only. Ranges are from individual posts, change often, and are not entry-level offers.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Pay in India: AI, ML and RL}\begin{canvas}
+ \Txt{0}{68}{88}{\hl{navy}{Typical range by experience}, Rs lakh a year}
+ \foreach \v in {0,20,40,60,80,100}{\pgfmathsetmacro\xx{36+\v*.46}\draw[rule] (\xx,63)--(\xx,17.5);\node[lab,font=\tiny,text=mut] at (\xx,15.2) {\v};}
+ \foreach \n/\y/\t/\s/\a/\b/\c in {1/58.5/{0 to 2 years}/{AI or ML engineer}/8/14/cAgent,1/49.5/{3 to 6 years}/{AI or ML engineer}/16/30/cAgent,2/40.5/{Mid-level, RL}/{Bengaluru}/25/45/cAction,3/31.5/{7 to 10 years}/{AI or ML engineer}/30/60/cAgent,3/22.5/{Staff, principal}/{AI or ML engineer}/60/100/cAgent}{
+  \only<\n->{\pgfmathsetmacro\xa{36+\a*.46}\pgfmathsetmacro\xb{36+\b*.46}
+   \node[anchor=west,inner sep=0,font=\scriptsize,text width=30mm] at (0,\y) {\R\textbf{\t}\\[-.4mm]{\fontsize{6.6}{8}\selectfont\textcolor{mut}{\s}}};
+   \fill[\c,rounded corners=.8mm] (\xa,\y-2.1) rectangle (\xb,\y+2.1);
+   \node[anchor=west,inner sep=0,font=\scriptsize\bfseries,text=ink] at (\xb+1,\y) {\a\ to \b};}}
+ \only<4->{\Txt{102}{68}{42}{\hl{navy}{Google, Bengaluru}\\Median total pay, all software engineers}
+  \foreach \y/\l/\d/\v in {51/L3/{Entry}/{Rs 40.7 lakh},38.5/L4/{Mid}/{Rs 75.1 lakh},26/L5/{Senior}/{Rs 1.16 crore}}{\fill[navy!8!white,rounded corners=1mm] (102,\y+5.6) rectangle (144,\y-5.6);\fill[navy,rounded corners=1mm] (102,\y+5.6) rectangle (112,\y-5.6);\node[text=white,font=\footnotesize\bfseries,inner sep=0] at (107,\y) {\l};\node[anchor=west,lab] at (114.5,\y+2.2) {\d};\node[anchor=west,inner sep=0,font=\footnotesize\bfseries,text=navy] at (114.5,\y-2) {\v};}}
+ \Txt{0}{11.6}{144}{\fontsize{6}{7.6}\selectfont\textcolor{mut}{\textbf{Sources:} experience bands at product companies: switchly.in (Nov 2026). RL mid-level, Bengaluru: cambridgeinfotech.io (2026), a training provider, so treat it as indicative. Google: levels.fyi (23 May 2026), self-reported and includes shares and bonus. For comparison, AmbitionBox shows Rs 12.7 to 14 lakh as the typical band for ML engineers with 1 to 6 years (30 Nov 2026, quoted by masaischool.com). Pay at service companies is usually lower.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{A six-month path for a student}\begin{canvas}
+ \foreach \n/\c/\t/\a/\b in {1/cAgent/{Month 1}/{Python and probability}/{Bandit simulator},2/cValue/{Month 2}/{MDPs, Bellman equation}/{Grid world solved by value iteration},3/cState/{Month 3}/{Q-learning, DQN}/{DQN plays CartPole},
+  4/cPolicy/{Month 4}/{Policy gradients, PPO}/{PPO lands the Lunar Lander},5/cAction/{Month 5}/{LLM post-training}/{GRPO on a small open model},6/cEnv/{Month 6}/{Your own environment}/{Published repo with a report}}{
+  \only<\n->{\pgfmathsetmacro\xx{(\n-1)*24.2}\pgfmathsetmacro\hh{14+\n*5.2}
+   \fill[\c!10!white,rounded corners=1mm] (\xx,11) rectangle ++(23,\hh+10);\fill[\c,rounded corners=1mm] (\xx,\hh+13) rectangle ++(23,8);
+   \node[text=white,inner sep=0,font=\footnotesize\bfseries] at (\xx+11.5,\hh+17) {\t};
+   \Txt{\xx+1.8}{\hh+11}{20}{\hl{\c}{Learn}\\\a\\[1mm]\hl{\c}{Show}\\\b}}}
+ \only<7->{\Key{\textbf{Every month ends with something public.} Your GitHub then shows employers what you can do.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Six portfolio projects, easy to hard}\begin{canvas}
+ \foreach \n/\x/\y/\c/\i/\t/\d/\s in {1/0/68/cAgent/table-cells/{Delivery robot}/{Rebuild today's grid world, then make the floor slippery.}/{Q-learning, NumPy},
+  2/49/68/cValue/traffic-light/{Smart traffic signal}/{Reduce waiting time at one junction in a simulator.}/{DQN, SUMO},
+  3/98/68/cEnv/bolt/{Battery and solar}/{Decide when to charge, store or sell power.}/{PPO, Gymnasium},
+  4/0/38.5/cState/robot/{Walking robot}/{Teach a simulated body to walk, then change its weight.}/{SAC, MuJoCo},
+  5/49/38.5/cPolicy/square-root-variable/{Maths tutor model}/{Improve a small model on school arithmetic.}/{GRPO, TRL},
+  6/98/38.5/cAction/laptop-code/{Tool-using agent}/{Build a sandbox, five tasks and automatic graders.}/{Docker, agentic RL}}{
+  \only<\n->{\Box{\x}{\y}{46}{26.5}{\c}{\raisebox{-.5mm}{\ic[white]{\i}{3.6}}\ \ \t}{\d\\[1.2mm]\hl{\c}{Tools:}\ \ \s}}}
+ \only<7->{\Key{\textbf{What impresses:} a learning curve over several seeds, a fair baseline, and an honest list of what failed.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Interview questions, with short answers}\begin{canvas}
+ \foreach \n/\y/\q/\a in {1/68/{Why use a discount factor?}/{It keeps the total finite and says how much the future matters.},
+  2/56.6/{On-policy or off-policy: what is the difference?}/{On-policy learns from its own fresh data (PPO). Off-policy can reuse old data (Q-learning, SAC).},
+  3/45.2/{When would you choose GRPO over PPO?}/{When answers can be checked and you want to avoid training a value network.},
+  4/33.8/{Your agent's reward rises but users are unhappy. Why?}/{Reward hacking. The reward no longer measures what you want.},
+  5/22.4/{How do you prove that an RL result is real?}/{Several random seeds, strong baselines, unseen tests and error bars.}}{
+  \fill[paper,rounded corners=1mm] (0,\y) rectangle (144,\y-10.4);\fill[navy,rounded corners=1mm] (0,\y) rectangle (9,\y-10.4);\node[text=white,font=\footnotesize\bfseries,inner sep=0] at (4.5,\y-5.2) {\n};
+  \node[anchor=west,inner sep=0,font=\scriptsize\bfseries,text=navy,text width=54mm] at (11.5,\y-5.2) {\R\q};
+  \only<\the\numexpr\n+1\relax->{\node[anchor=west,inner sep=0,font=\scriptsize,text=ink,text width=71mm] at (70,\y-5.2) {\R\a};}}
+\end{canvas}\end{frame}
+
+\renewcommand{\secshort}{Wrap-up}
+\begin{frame}{Check yourself: name the components}\begin{canvas}
+ \foreach \n/\x/\i/\t/\s/\a/\r in {1/0/utensils/{Food delivery app}/{Orders waiting, riders' positions}/{Assign a rider}/{Fast delivery $+$, late $-$},2/49/traffic-light/{Traffic signal}/{Queue length on each road}/{Which light goes green}/{Minus total waiting time},3/98/graduation-cap/{Learning app}/{Topics known, recent mistakes}/{Next question to show}/{Improvement in later tests}}{
+  \Box{\x}{68}{46}{57}{navy}{\t}{}\node[inner sep=0] at (\x+23,51.5) {\ic[navy]{\i}{10}};
+  \foreach \y/\c/\l in {42/cState/State,32/cAction/Action,22/cReward/Reward}{\fill[\c,rounded corners=.8mm] (\x+2.4,\y) rectangle ++(12,-8.4);\node[text=white,font=\fontsize{6.8}{8}\selectfont\bfseries,inner sep=0] at (\x+8.4,\y-4.2) {\l};\draw[\c!60!white,rounded corners=.8mm] (\x+2.4,\y) rectangle ++(41.2,-8.4);}
+  \only<\the\numexpr\n+1\relax->{\foreach \y/\v in {37.8/\s,27.8/\a,17.8/\r}{\node[anchor=west,inner sep=0,font=\scriptsize,text width=27.6mm] at (\x+15.6,\y) {\R\v};}}}
+ \only<5->{\Key{\textbf{Discuss:} should the learning app be rewarded for minutes spent in the app? What could go wrong?}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Five things to remember}\begin{canvas}
+ \foreach \n/\y/\c/\t in {1/68/cAgent/{\textbf{AI} is the goal, \textbf{ML} learns from data, \textbf{DL} learns the features, \textbf{RL} learns from its own actions.},
+  2/56.2/cState/{Every RL problem is \textbf{agent, environment, state, action, reward, policy}. Write these down first.},
+  3/44.4/cValue/{\textbf{Value} carries future reward back to the present. That is the Bellman equation.},
+  4/32.6/cPolicy/{Today's language models are shaped by RL: \textbf{RLHF} for manners, \textbf{GRPO} for reasoning, \textbf{agentic RL} for work.},
+  5/20.8/cReward/{The agent chases \textbf{the reward you wrote}. Designing it well is both engineering and ethics.}}{
+  \only<\n->{\fill[\c!8!white,rounded corners=1.2mm] (0,\y) rectangle (144,\y-10.6);\fill[\c,rounded corners=1.2mm] (0,\y) rectangle (12,\y-10.6);\node[text=white,font=\large\bfseries,inner sep=0] at (6,\y-5.3) {\n};
+   \node[anchor=west,inner sep=0,font=\footnotesize,text=ink,text width=126mm] at (15.5,\y-5.3) {\R\t};}}
+\end{canvas}\end{frame}
+
+\begin{frame}{References and further reading}
+\vspace{1mm}\fontsize{6.5}{8.3}\selectfont\R
+\begin{columns}[T,onlytextwidth]\begin{column}{70mm}\R
+\hl{cAgent}{Core RL}\\
+R. Sutton and A. Barto, \textit{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018. Free at incompleteideas.net\\
+V. Mnih et al., Human-level control through deep RL, \textit{Nature} 518, 2015\\
+C. Watkins and P. Dayan, Q-learning, \textit{Machine Learning} 8, 1992\\
+R. Williams, REINFORCE, \textit{Machine Learning} 8, 1992\\
+P. Auer et al., Finite-time analysis of the multiarmed bandit problem, \textit{Machine Learning} 47, 2002\\
+J. Schulman et al., Generalized Advantage Estimation, arXiv:1506.02438; PPO, arXiv:1707.06347\\
+T. Haarnoja et al., Soft Actor-Critic, arXiv:1801.01290\\[1.6mm]
+\hl{cPolicy}{RL and language models}\\
+P. Christiano et al., Deep RL from human preferences, NeurIPS 2017\\
+L. Ouyang et al., InstructGPT, NeurIPS 2022\\
+R. Rafailov et al., Direct Preference Optimization, NeurIPS 2023\\
+Z. Shao et al., DeepSeekMath (introduces GRPO), arXiv:2402.03300\\
+DeepSeek-AI, DeepSeek-R1, arXiv:2501.12948\\
+G. Zhang et al., The Landscape of Agentic RL for LLMs: A Survey, arXiv:2509.02547\\
+Y. Wei et al., SWE-RL, arXiv:2502.18449\\
+B. Jin et al., Search-R1, arXiv:2503.09516\\
+ByteDance Seed, UI-TARS-2, arXiv:2509.02544
+\end{column}\begin{column}{70mm}\R
+\hl{cEnv}{Applications}\\
+Y. Lu et al., Imitation Is Not Enough, arXiv:2212.11419\\
+I. Radosavovic et al., Humanoid locomotion, \textit{Science Robotics}, 2024\\
+J. Luo et al., HIL-SERL, arXiv:2410.21845\\
+E. Kaufmann et al., Drone racing, \textit{Nature} 620, 2023\\
+X. Azagirre et al., RL at Lyft, arXiv:2310.13810\\
+T. Hubert et al., AlphaProof, \textit{Nature}, 2025\\
+A. Mirhoseini et al., Chip design, \textit{Nature} 594, 2021\\
+J. Degrave et al., Tokamak control, \textit{Nature} 602, 2022\\
+J. Luo et al., Commercial cooling, arXiv:2211.07357\\
+A. Mandhane et al., MuZero for VP9, arXiv:2202.06626\\
+P. Wurman et al., Gran Turismo Sophy, \textit{Nature} 602, 2022\\
+M. Chen et al., REINFORCE recommender, WSDM 2019\\
+D. Madeka et al., Deep Inventory Management, arXiv:2210.03137\\
+Y. Nevmyvaka et al., Trade execution, ICML 2006\\
+M. Komorowski et al., AI Clinician, \textit{Nature Medicine} 24, 2018\\[1.6mm]
+\textcolor{mut}{Icons: Font Awesome Free 6, CC BY 4.0. Salary sources are on the salary slides. Grid-world numbers were computed for this lecture.}
+\end{column}\end{columns}
+\end{frame}
+
+\begingroup\setbeamertemplate{footline}{}
+\begin{frame}[plain]\begin{tikzpicture}[remember picture,overlay,x=1mm,y=1mm,shift={(current page.south west)}]
+ \fill[navy] (0,0) rectangle (92,90);\fill[gold] (92,0) rectangle (93.2,90);
+ \node[anchor=north west,white,font=\fontsize{34}{36}\selectfont\bfseries,inner sep=0] at (10,76) {Thank you};
+ \node[anchor=north west,gold!75!white,font=\large,inner sep=0] at (10,59) {Questions and discussion};
+ \node[anchor=south west,white,font=\large\bfseries,inner sep=0] at (10,26) {Dr S Satyanarayana};
+ \node[anchor=south west,white,font=\small,inner sep=0] at (10,20.6) {Ph.D., PDF(AI)};
+ \node[anchor=south west,white!80!navy,font=\scriptsize,inner sep=0,text width=78mm] at (10,10) {\R Professor \& Research Supervisor, AI \& Data Science\\Sanjivani University, Kopargaon};
+ \node at (126.5,78) {\includegraphics[height=11mm]{sanjivani_logo.png}};
+ \node[inner sep=0] at (126.5,48) {\color{navy}\qrcode[height=32mm,nolink]{https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning}};
+ \node[inner sep=0,font=\scriptsize\bfseries,text=navy] at (126.5,27) {Scan for the RL course on GitHub};
+ \node[inner sep=0,font=\scriptsize,text=navy] at (126.5,19) {\href{https://github.com/drssnaiml1-cell}{\raisebox{-.6ex}{\ic{github}{4}}\ \ github.com/drssnaiml1-cell}};
+ \node[inner sep=0,font=\fontsize{6.4}{8}\selectfont,text=mut] at (126.5,13) {\href{https://github.com/drssnaiml1-cell/24UADPE315-Reinforcement-Learning}{Repository: 24UADPE315-Reinforcement-Learning}};
+\end{tikzpicture}\end{frame}\endgroup

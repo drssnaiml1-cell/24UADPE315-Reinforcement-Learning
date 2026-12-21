@@ -51,6 +51,8 @@ REQUIRED = {
     "20 Cheat sheet": ["20_Cheat_Sheet/24UADPE315_Cheat_Sheet.pdf", "20_Cheat_Sheet/24UADPE315_Cheat_Sheet.tex"],
     "21 CO attainment": ["21_CO_Attainment/24UADPE315_CO_Attainment.xlsx", "21_CO_Attainment/24UADPE315_Course_Exit_Survey.pdf"],
     "22 Lecture 01 deck": ["22_Lecture01_RL_Foundations/24UADPE315_Lecture01_RL_Foundations.pdf", "22_Lecture01_RL_Foundations/src/24UADPE315_Lecture01_RL_Foundations.tex"],
+    "23 Complete RL deck": ["23_RL_Complete_Deck/24UADPE315_RL_Complete_Deck.pdf", "23_RL_Complete_Deck/24UADPE315_RL_Complete_Deck_Handout.pdf",
+                            "23_RL_Complete_Deck/src/24UADPE315_RL_Complete_Deck.tex", "23_RL_Complete_Deck/src/rltheme.sty"],
     "Interactive demos": ["docs/index.html", "docs/assets/sanjivani_logo.png"],
     "GitHub Classroom": [".github/classroom/autograding.json", "docs/GITHUB_CLASSROOM.md"],
     "Universal ERP checklist": ["docs/assets/erp_checklist_animated.svg", "tools/build_erp_checklist.py",

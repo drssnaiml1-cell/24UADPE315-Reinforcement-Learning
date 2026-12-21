@@ -1,0 +1,287 @@
+\Part{2}{Reinforcement Learning, piece by piece}{2 $\cdot$ RL components}{The full definition, the loop that drives everything, and each component with its own diagram and examples.}{diagram-project}
+
+\begin{frame}{The complete definition}\begin{canvas}
+ \fill[paper,rounded corners=1.4mm] (0,68) rectangle (144,41);\fill[gold] (0,66) rectangle (1.6,43);
+ \node[anchor=west,inner sep=0,text width=134mm,font=\fontsize{12}{17}\selectfont,text=ink] at (6,54.5) {\R
+ Reinforcement learning is how an \hl{cAgent}{agent} learns to choose \hl{cAction}{actions} in an \hl{cEnv}{environment}, using the \hl{cState}{state} it sees and the \hl{cReward}{rewards} it receives, so that its \hl{cPolicy}{policy} earns the most \hl{cValue}{total reward over time}.};
+ \foreach \n/\x/\c/\i/\t/\d in {2/0/cAction/arrows-rotate/{Trial and error}/{It is never told the right move. It must try moves and compare the results.},
+  3/49/cReward/hourglass-half/{Delayed reward}/{A good move may pay off much later. A sacrifice in chess wins ten moves on.},
+  4/98/cValue/compass/{Explore or exploit}/{Use what already works, or test something new that may be better?}}{
+  \only<\n->{\fill[\c!8!white,rounded corners=1.2mm] (\x,37) rectangle ++(46,-27);\fill[\c,rounded corners=1.2mm] (\x,37) rectangle ++(12,-27);
+   \node[inner sep=0] at (\x+6,23.5) {\ic[white]{\i}{6.5}};\Txt{\x+14.5}{34.8}{30}{\textcolor{\c}{\footnotesize\textbf{\t}}\\[.8mm]\d}}}
+ \only<5->{\Key{\textbf{Three marks of RL.} If a problem shows all three, it is a reinforcement learning problem.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{The agent-environment loop, one step at a time}\begin{canvas}
+ \fill[cAgent,rounded corners=1.6mm] (26,66) rectangle (72,49);\node[inner sep=0] at (36,57.5) {\ic[white]{robot}{9.5}};\node[anchor=west,inner sep=0,text=white,font=\normalsize\bfseries] at (45,57.5) {AGENT};
+ \fill[cEnv,rounded corners=1.6mm] (26,29) rectangle (72,12);\node[inner sep=0] at (35,20.5) {\ic[white]{globe}{9.5}};\node[anchor=west,inner sep=0,text=white,font=\footnotesize\bfseries] at (43,20.5) {ENVIRONMENT};
+ \only<3->{\draw[cAction,line width=2.2pt,rounded corners=3mm,-{Stealth[length=4mm,width=4.4mm]}] (72,57.5)--(85,57.5)--(85,20.5)--(72.6,20.5);
+  \Pill{85}{39}{15}{9}{cAction}{Action\\$A_t$}}
+ \only<5->{\draw[cReward,line width=2.2pt,rounded corners=3mm,-{Stealth[length=4mm,width=4.4mm]}] (26,24)--(17,24)--(17,54)--(25.4,54);
+  \Pill{19.6}{43.5}{15.5}{9}{cReward}{Reward\\$R_{t+1}$}}
+ \only<2->{\draw[cState,line width=2.2pt,rounded corners=3mm,-{Stealth[length=4mm,width=4.4mm]}] (26,17)--(6.5,17)--(6.5,61)--(25.4,61);
+  \Pill{7.6}{32}{15}{9}{cState}{State\\$S_{t}$}}
+ \foreach \o/\px/\py/\c in {2/16/61/cState,3/85/50/cAction,4/78/20.5/cAction,5/17/33/cReward,6/21/54/cReward}{\only<\o|handout:0>{\fill[white,draw=\c,line width=1.6pt] (\px,\py) circle (1.9);}}
+ \foreach \n/\y/\c/\t/\d in {2/66/cState/{1. Observe}/{The agent reads the state $S_t$.},3/54.6/cAction/{2. Act}/{Its policy picks an action $A_t$.},4/43.2/cEnv/{3. World changes}/{The environment moves to $S_{t+1}$.},5/31.8/cReward/{4. Score}/{A reward $R_{t+1}$ comes back.},6/20.4/cPolicy/{5. Learn}/{The policy is adjusted. Repeat.}}{
+  \only<\n->{\fill[\c!8!white,rounded corners=1mm] (97,\y) rectangle (144,\y-10.2);\fill[\c] (97,\y-1) rectangle (98.4,\y-9.2);
+   \Txt{100.5}{\y-1.3}{43}{\hl{\c}{\t}\\\d}}}
+ \only<7->{\Key{\textbf{The record it leaves:}\ \ $S_0,\ A_0,\ R_1,\ S_1,\ A_1,\ R_2,\ S_2,\ A_2,\ R_3,\ \dots$\ \ is all the data RL ever learns from.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Our running example: a delivery robot}\begin{canvas}
+ \Grid{4}{10}{14}\GridIcons{4}{10}{14}\Robot{4}{10}{14}{0}{0}
+ \node[lab,font=\tiny\bfseries,text=cAgent] at (11,12) {START (0,0)};
+ \foreach \n/\y/\c/\i/\t/\d in {1/68/cAgent/robot/{Agent}/{The robot.},1/58.2/cEnv/table-cells/{Environment}/{A $4\times4$ floor with one wall, one fire and one door.},
+  2/48.4/cState/eye/{State}/{The square it stands on, such as $(0,0)$.},2/38.6/cAction/hand-pointer/{Action}/{Up, down, left or right. Bumping the wall means it stays put.},
+  3/28.8/cReward/trophy/{Reward}/{$-1$ for each move, $+10$ at the door, $-10$ in the fire.},3/19/cPolicy/map/{Goal}/{A policy that reaches the door quickly and avoids the fire.}}{
+  \only<\n->{\fill[\c!8!white,rounded corners=1mm] (70,\y) rectangle (144,\y-8.8);\fill[\c,rounded corners=1mm] (70,\y) rectangle (80,\y-8.8);\node[inner sep=0] at (75,\y-4.4) {\ic[white]{\i}{4.6}};
+   \node[anchor=west,inner sep=0,font=\scriptsize,text width=60mm] at (82.5,\y-4.4) {\R\hl{\c}{\t}\ \ \d};}}
+ \only<4->{\Key{\textbf{Why $-1$ per move?} Without it, wandering forever would cost nothing.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Watch it walk: one trip, six decisions}\begin{canvas}
+ \Grid{4}{10}{14}\GridIcons{4}{10}{14}
+ \foreach \o/\x/\y in {1/0/0,2/0/1,3/0/2,4/0/3,5/1/3,6/2/3}{\only<\o|handout:0>{\Robot{4}{10}{14}{\x}{\y}}}
+ \only<7->{\node[inner sep=0] at (48.6,55.6) {\ic[cAgent]{robot}{2.9}};}
+ \foreach \o/\a/\b/\c/\d in {2/11/17/11/29,3/11/33/11/43,4/11/47/11/57,5/13/61/23/61,6/27/61/37/61,7/41/61/48.5/61}{\only<\o->{\draw[cPolicy,->,line width=1.5pt,opacity=.75] (\a,\b)--(\c,\d);}}
+ \fill[navy] (70,68) rectangle (144,61.4);
+ \foreach \x/\t in {76/Step,91/State,107/Action,122/Reward,137/Total} \node[inner sep=0,text=white,font=\scriptsize\bfseries] at (\x,64.7) {\t};
+ \foreach \o/\k/\s/\a/\r/\t in {2/1/{(0,0)}/Up/{$-1$}/{$-1$},3/2/{(0,1)}/Up/{$-1$}/{$-2$},4/3/{(0,2)}/Up/{$-1$}/{$-3$},5/4/{(0,3)}/Right/{$-1$}/{$-4$},6/5/{(1,3)}/Right/{$-1$}/{$-5$},7/6/{(2,3)}/Right/{$+10$}/{$+5$}}{
+  \only<\o->{\pgfmathsetmacro\yy{66.2-\k*8}\draw[rule] (70,\yy-4)--(144,\yy-4);
+   \node[lab] at (76,\yy) {\k};\node[lab,text=cState,font=\scriptsize\bfseries] at (91,\yy) {\s};\node[lab,text=cAction,font=\scriptsize\bfseries] at (107,\yy) {\a};\node[lab,text=cReward,font=\scriptsize\bfseries] at (122,\yy) {\r};\node[lab,font=\scriptsize\bfseries] at (137,\yy) {\t};}}
+ \only<7->{\Key{\textbf{One episode finished.} Five small penalties, one large reward, total $+5$. No shorter route exists.}}
+\end{canvas}\end{frame}
+
+% ================= COMPONENTS =================
+\begin{frame}{Component 1: Agent}\begin{canvas}
+ \Comp{cAgent}{}{robot}{The learner and decision-maker. It is the only part of the system we train.}{a child learning to ride a bicycle.}
+ \only<2->{\Pill{8.5}{20}{17}{12}{cState}{State in}\draw[mut,->,line width=1.4pt] (17.5,20)--(21,20);
+  \fill[cAgent!10!white,draw=cAgent,line width=1pt,rounded corners=1.4mm] (21.6,36) rectangle (50.4,3);
+  \node[font=\scriptsize\bfseries,text=cAgent,inner sep=0] at (36,32.6) {AGENT};
+  \Pill{36}{25.5}{25}{7}{cPolicy}{Policy}\Pill{36}{16.5}{25}{7}{cValue}{Value estimate}\Pill{36}{7.5}{25}{7}{cAgent}{Learning rule}
+  \draw[mut,->,line width=1.4pt] (51,20)--(54.5,20);\Pill{63}{20}{16}{12}{cAction}{Action out}}
+ \Math{cAgent}{A_t\sim\pi_\theta(\,\cdot\mid S_t),\qquad \theta\leftarrow\theta+\alpha\,\nabla_\theta J(\theta)}
+ \only<3->{\Four{cAgent}{The software that picks the next square.}{The driving planner, not the car's metal body.}{The language model itself.}{The network holding the controller.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 2: Environment}\begin{canvas}
+ \Comp{cEnv}{}{globe}{Everything outside the agent. It takes an action, then returns a new state and a reward.}{the road, the slope, the wind and other riders.}
+ \only<2->{\Pill{8.5}{20}{17}{12}{cAction}{Action in}\draw[mut,->,line width=1.4pt] (17.5,20)--(21,20);
+  \fill[cEnv!10!white,draw=cEnv,line width=1pt,rounded corners=1.4mm] (21.6,36) rectangle (50.4,3);
+  \node[font=\scriptsize\bfseries,text=cEnv,inner sep=0] at (36,32.6) {ENVIRONMENT};
+  \Pill{36}{25.5}{25}{7}{cEnv}{Rules or physics}\Pill{36}{16.5}{25}{7}{cEnv!80!black}{Other players}\Pill{36}{7.5}{25}{7}{cEnv!60!black}{Chance}
+  \draw[mut,->,line width=1.4pt] (51,26)--(54.5,26);\draw[mut,->,line width=1.4pt] (51,13)--(54.5,13);
+  \Pill{63}{26}{16}{9}{cState}{New state}\Pill{63}{13}{16}{9}{cReward}{Reward}}
+ \Math{cEnv}{p(s',r\mid s,a)=\Pr\{S_{t+1}{=}s',R_{t+1}{=}r\mid S_t{=}s,A_t{=}a\}}
+ \only<3->{\Four{cEnv}{The $4\times4$ floor, its wall, fire and door.}{Roads, signals, weather, people and other cars.}{The user, the question, and the tools it can call.}{The track, the physics engine and rival cars.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 3: State}\begin{canvas}
+ \Comp{cState}{$s$}{eye}{The information the agent uses to decide. If it sees only part of the truth, we call it an \textbf{observation}.}{your speed, balance and distance to the kerb.}
+ \only<2->{\Soft{12}{20}{22}{30}{cState}{}\node[inner sep=0] at (12,24) {\ic[cState]{globe}{11}};\node[lab,font=\scriptsize\bfseries,align=center] at (12,10.5) {Full world};
+  \draw[cState,->,line width=1.4pt] (24,20)--(30,20);\node[lab,font=\tiny,anchor=south] at (27,21) {sensors};
+  \fill[cState!10!white,draw=cState,rounded corners=1mm] (31,35) rectangle (70,5);
+  \node[lab,font=\scriptsize\bfseries,text=cState] at (50.5,31.6) {State as numbers};
+  \foreach \y/\a/\b in {26/{column}/2,20.5/{row}/2,15/{battery}/{0.81},9.5/{carrying parcel}/1}{\node[lab,anchor=west] at (33.5,\y) {\a};\node[lab,anchor=east,font=\scriptsize\bfseries] at (67.5,\y) {\b};\draw[rule] (33.5,\y-2.7)--(67.5,\y-2.7);}}
+ \Math{cState}{\Pr\{S_{t+1}\mid S_t,A_t\}=\Pr\{S_{t+1}\mid S_0,A_0,\dots,S_t,A_t\}}
+ \only<3->{\Four{cState}{Its square, for example $(2,2)$.}{Speed, lane, signal colour, positions of others.}{The conversation so far, word by word.}{Speed, tyre grip, track ahead, rival positions.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 4: Action}\begin{canvas}
+ \Comp{cAction}{$a$}{hand-pointer}{A choice the agent can make. All allowed choices together form the \textbf{action space}.}{pedal, brake, or turn the handle.}
+ \only<2->{\Box{0}{37}{34}{34}{cAction}{Discrete}{}\Box{36}{37}{34}{34}{cAction}{Continuous}{}
+  \foreach \a/\b in {0/4.2,90/4.2,180/4.2,270/4.2}{\draw[cAction,->,line width=2pt] ($(17,18)+(\a:2)$)--($(17,18)+(\a:7)$);}
+  \node[lab] at (17,6.3) {Pick 1 of 4};
+  \draw[rule,line width=2.4pt] (41,20)--(65,20);\fill[cAction] (57,20) circle (1.9);\node[lab,font=\tiny] at (41,15.6) {$-30^\circ$};\node[lab,font=\tiny] at (65,15.6) {$+30^\circ$};\node[lab,font=\scriptsize\bfseries,text=cAction] at (57,24.8) {$+10^\circ$};
+  \node[lab] at (53,6.3) {Any steering angle};}
+ \Math{cAction}{A_t\in\mathcal{A}(S_t),\quad \mathcal{A}=\{1,\dots,K\}\ \text{or}\ \mathcal{A}\subseteq\RR^{d}}
+ \only<3->{\Four{cAction}{Up, down, left, right.}{Steering angle and acceleration.}{The next token from a large vocabulary.}{Steering, throttle and brake.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 5: Reward}\begin{canvas}
+ \Comp{cReward}{$r$}{trophy}{One number after each action that says how good the result was. It tells the agent \textbf{what} we want, not \textbf{how}.}{staying upright $+1$, a fall $-10$.}
+ \only<2->{\draw[mut,line width=.6pt] (4,14)--(68,14);
+  \foreach \k/\h/\t/\c in {1/-3/{-1}/red!70!black,2/-3/{-1}/red!70!black,3/-3/{-1}/red!70!black,4/-3/{-1}/red!70!black,5/-3/{-1}/red!70!black,6/18/{+10}/cEnv}{
+   \fill[\c] (\k*10.5-3.5,14) rectangle ++(7,\h);\node[lab,font=\scriptsize\bfseries,text=\c] at (\k*10.5,{\k==6?35:8.4}) {$\t$};\node[lab,font=\tiny] at (\k*10.5,3.4) {step \k};}
+  \node[lab,anchor=west,text width=44mm] at (6,27) {\R Rewards from the robot's trip: small costs, then the goal.};}
+ \Math{cReward}{r(s,a)=\E\big[R_{t+1}\mid S_t=s,\,A_t=a\big]}
+ \only<3->{\Four{cReward}{$-1$ per move, $+10$ door, $-10$ fire.}{Progress $+$, harsh braking $-$, collision $--$.}{Human preference score, or 1 if the answer checks out.}{Track progress $+$, hitting a rival $-$.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 6: Policy}\begin{canvas}
+ \Comp{cPolicy}{$\pi$}{map}{The agent's rule for choosing: given a state, which action? \textbf{Learning means improving the policy.}}{``if I tip left, steer left''.}
+ \only<2->{\Grid{1}{5}{7}\node[lab,font=\tiny\bfseries,text=cEnv] at (25.5,29.5) {DOOR};\node[lab,font=\tiny\bfseries,text=red!70!black] at (25.5,22.5) {FIRE};
+  \foreach \x/\y/\a in {0/3/0,1/3/0,2/3/0,0/2/90,1/2/90,2/2/90,0/1/90,2/1/90,0/0/90,1/0/0,2/0/90,3/0/180,3/1/180}{\draw[cPolicy,->,>={Stealth[length=1.5mm,width=1.5mm]},line width=1pt] ($(1+\x*7+3.5,5+\y*7+3.5)-(\a:2.2)$)--++(\a:4.4);}
+  \node[lab,font=\scriptsize\bfseries,text=cPolicy] at (15,36.6) {One arrow per state};
+  \node[lab,font=\scriptsize\bfseries,text=cPolicy] at (52,36.6) {Or a probability for each};
+  \foreach \y/\t/\w in {28.5/Up/18,22/Right/5,15.5/Left/2.5,9/Down/1}{\node[lab,anchor=west] at (35,\y) {\t};\fill[cPolicy] (44,\y-1.8) rectangle ++(\w,3.6);}
+  \foreach \y/\x/\t in {28.5/63/{0.70},22/50/{0.18},15.5/47.5/{0.09},9/46/{0.03}} \node[lab,anchor=west,font=\scriptsize\bfseries] at (\x,\y) {\t};}
+ \Math{cPolicy}{\pi(a\mid s)=\Pr\{A_t{=}a\mid S_t{=}s\},\quad \sum_{a\in\mathcal{A}}\pi(a\mid s)=1}
+ \only<3->{\Four{cPolicy}{A table: one best move for each square.}{A neural network from sensors to steering.}{Token probabilities given the text so far.}{A neural network from track view to controls.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 7: Return and discount factor}\begin{canvas}
+ \Comp{cValue}{$G,\gamma$}{hourglass-half}{\textbf{Return} is all future reward added up. \textbf{Discount} $\gamma$ (0 to 1) makes later rewards count less.}{Rs 100 today beats Rs 100 next year.}
+ \only<2->{\node[lab,anchor=west,font=\footnotesize] at (0,36) {$G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots$};
+  \foreach \k/\h/\t in {0/18/{1},1/16.2/{.9},2/14.58/{.81},3/13.12/{.73},4/11.81/{.66},5/10.63/{.59}}{\fill[cValue] (\k*8.4+1,8) rectangle ++(6.4,\h);\node[lab,font=\tiny\bfseries] at (\k*8.4+4.2,\h+10) {\t};\node[lab,font=\tiny] at (\k*8.4+4.2,5.6) {$r_{\the\numexpr\k+1\relax}$};}
+  \node[lab,font=\tiny,anchor=west] at (1,2) {Weight given to each reward when $\gamma=0.9$};
+  \Txt{53}{28}{17.5}{\hl{cValue}{Robot}\\[.5mm]$G_0=-4.10$\\\ \ $+\,5.90$\\$=\mathbf{1.81}$}}
+ \Math{cValue}{G_t=\sum_{k=0}^{\infty}\gamma^{k}R_{t+k+1}=R_{t+1}+\gamma\,G_{t+1}}
+ \only<3->{\Four{cValue}{$\gamma=0.9$ pushes it to take the short route.}{A smooth, safe trip over the next few seconds.}{Often $\gamma=1$: only the finished answer is scored.}{High $\gamma$: a wide turn now for speed later.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 8: State value}\begin{canvas}
+ \Comp{cValue}{$V(s)$}{gauge-high}{How much total reward to expect \textbf{starting from this state} and following the policy.}{the top of a slope is a good place to be.}
+ \only<2->{\foreach \x/\y/\v/\p in {0/3/{6.20}/52,1/3/{8.00}/70,2/3/{10.0}/90,0/2/{4.58}/38,1/2/{6.20}/52,2/2/{8.00}/70,0/1/{3.12}/26,2/1/{6.20}/52,3/1/{4.58}/38,0/0/{1.81}/14,1/0/{3.12}/26,2/0/{4.58}/38,3/0/{3.12}/26}{
+   \fill[cValue!\p!white,draw=white,line width=.8pt] (1+\x*9.2,1+\y*9.2) rectangle ++(9.2,9.2);
+   \pgfmathparse{\p>50?"white":"ink"}\edef\tc{\pgfmathresult}\node[inner sep=0,font=\scriptsize\bfseries,text=\tc] at (1+\x*9.2+4.6,1+\y*9.2+4.6) {\v};}
+  \fill[mut] (10.2,10.2) rectangle ++(9.2,9.2);\fill[cEnv] (28.6,28.6) rectangle ++(9.2,9.2);\fill[red!70!black] (28.6,19.4) rectangle ++(9.2,9.2);
+  \node[inner sep=0] at (33.2,33.2) {\ic[white]{flag-checkered}{5}};\node[inner sep=0] at (33.2,24) {\ic[white]{fire}{5}};
+  \Txt{42}{35}{28}{Darker means better. The numbers were computed for this grid with $\gamma=0.9$.\\[1.5mm]Next to the door: \textbf{10}\\From the start: \textbf{1.81}}}
+ \Math{cValue}{V^{\pi}(s)=\E_{\pi}\big[\,G_t\mid S_t=s\,\big]}
+ \only<3->{\Four{cValue}{10.0 beside the door, 1.81 at the start.}{Open road: high. Skidding on ice: low.}{A half-written answer that is on the right track.}{Leading into the final corner.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 9: Action value}\begin{canvas}
+ \Comp{cValue}{$Q(s,a)$}{scale-balanced}{How much total reward to expect if you take \textbf{this action in this state}, then act well.}{braking now against braking in two seconds.}
+ \only<2->{\begin{scope}[shift={(17.5,18.5)}]
+   \fill[cValue!75!white] (0,0)--(-16,16)--(16,16)--cycle;\fill[red!70!black] (0,0)--(16,16)--(16,-16)--cycle;\fill[cValue!38!white] (0,0)--(16,-16)--(-16,-16)--cycle;\fill[cValue!38!white] (0,0)--(-16,-16)--(-16,16)--cycle;
+   \draw[white,line width=1pt] (-16,-16)--(16,16) (-16,16)--(16,-16);
+   \node[font=\footnotesize\bfseries,text=white] at (0,10.6) {8.00};\node[font=\footnotesize\bfseries,text=white] at (10,0) {$-10$};\node[font=\footnotesize\bfseries,text=ink] at (0,-10.6) {4.58};\node[font=\footnotesize\bfseries,text=ink] at (-10,0) {4.58};\end{scope}
+  \Txt{38}{35}{32}{\hl{cValue}{Robot at square (2,2)}\\[1mm]Up leads towards the door: \textbf{8.00}\\Right is the fire: $\mathbf{-10}$\\[1.5mm]Best action is the largest Q:\\[.5mm]$\pi(s)=\arg\max_a Q(s,a)$}}
+ \Math{cValue}{Q^{\pi}(s,a)=\E_{\pi}\big[\,G_t\mid S_t=s,\,A_t=a\,\big]}
+ \only<3->{\Four{cValue}{At (2,2): Up 8.00, Right $-10$.}{``Change lane now'' against ``stay''.}{How good each next word is likely to turn out.}{Overtake now or wait one corner.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 10: Model of the environment}\begin{canvas}
+ \Comp{cEnv}{$P,R$}{gears}{The agent's prediction of what happens next. It is \textbf{optional}: many methods work without one.}{imagining the turn before you take it.}
+ \only<2->{\Soft{9}{20}{18}{13}{cState}{At (0,0)\\Move Up}\draw[mut,->,line width=1.3pt] (18.6,20)--(23,20);
+  \Pill{33}{20}{19}{13}{cEnv}{MODEL}
+  \foreach \y/\p/\t in {32/{0.8}/{(0,1) as planned},20/{0.1}/{(0,0) slips left},8/{0.1}/{(1,0) slips right}}{\draw[cEnv,->,line width=1.2pt] (43,20)--(48.4,\y);\Soft{59.5}{\y}{21}{9}{cEnv}{\textbf{\p}\\[-.4mm]\tiny\t}}
+  \node[lab,font=\tiny,anchor=west] at (0,3) {On a slippery floor, a move is a gamble.};}
+ \Math{cEnv}{\sum_{s'\in\mathcal{S}}P(s'\mid s,a)=1,\qquad \hat P(s'\mid s,a)=\frac{N(s,a,s')}{N(s,a)}}
+ \only<3->{\Four{cEnv}{A floor map with slip chances.}{A simulator that predicts other drivers.}{Usually none, though a simulated user can help.}{The physics engine used for practice.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 11: Exploration and exploitation}\begin{canvas}
+ \Comp{cAction}{$\varepsilon$}{dice}{\textbf{Exploit}: do what has worked best. \textbf{Explore}: try something else, in case it is better.}{your usual restaurant, or the new one?}
+ \only<2->{\Ico{8}{20}{7}{cAction}{dice}\node[lab,font=\tiny\bfseries] at (8,9.4) {$\varepsilon=0.1$};
+  \draw[cValue,->,line width=2.6pt] (16.4,22)--(26,29);\draw[cAction,->,line width=1pt] (16.4,18)--(26,11);
+  \node[lab,font=\scriptsize\bfseries,text=cValue] at (18.6,30) {90\%};\node[lab,font=\scriptsize\bfseries,text=cAction] at (18.6,10.4) {10\%};
+  \fill[cValue!10!white,rounded corners=1mm] (27,37) rectangle (70,21.4);\Txt{29.5}{35.2}{39}{\hl{cValue}{Exploit}\\Take the action with the highest Q so far.}
+  \fill[cAction!10!white,rounded corners=1mm] (27,18.4) rectangle (70,2.8);\Txt{29.5}{16.6}{39}{\hl{cAction}{Explore}\\Take a random action and learn from it.}}
+ \Math{cAction}{\pi(a\mid s)=\begin{cases}1-\varepsilon+\varepsilon/|\mathcal{A}| & a=\argmax_{b}Q(s,b)\\ \varepsilon/|\mathcal{A}| & \text{otherwise}\end{cases}}
+ \only<3->{\Four{cAction}{Mostly the known path, sometimes a new square.}{Explores in simulation, never on a public road.}{Sampling temperature gives varied answers.}{Trying a new racing line in practice laps.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component 12: Episode and trajectory}\begin{canvas}
+ \Comp{cState}{$\tau$}{route}{A \textbf{trajectory} is the chain of states, actions and rewards. An \textbf{episode} is one complete chain, start to finish.}{one ride, from mounting to stopping.}
+ \only<2->{\foreach \k/\t in {0/$s_0$,1/$s_1$,2/$s_2$,3/$s_3$}{\fill[cState] (6+\k*18,27) circle (5);\node[text=white,font=\footnotesize\bfseries,inner sep=0] at (6+\k*18,27) {\t};}
+  \foreach \k in {0,1,2}{\draw[cAction,->,line width=1.6pt] (11.6+\k*18,27)--(18.4+\k*18,27);\node[lab,font=\tiny\bfseries,text=cAction] at (15+\k*18,30.6) {$a_\k$};\node[lab,font=\tiny\bfseries,text=cReward] at (15+\k*18,23.2) {$r_{\the\numexpr\k+1\relax}$};}
+  \draw[cState,line width=1pt] (60,27) circle (6);\node[lab,font=\tiny\bfseries] at (60,18.6) {END};
+  \Txt{0}{15}{70}{\hl{cState}{Episodic}\ \ has an end: a game, a trip, one answer.\\[1mm]\hl{cState}{Continuing}\ \ never ends: cooling a data centre.}}
+ \Math{cState}{p_\theta(\tau)=\rho(s_0)\prod_{t=0}^{T-1}\pi_\theta(a_t\mid s_t)\,P(s_{t+1}\mid s_t,a_t)}
+ \only<3->{\Four{cState}{Start square to door, or to fire.}{One trip from pick-up to drop-off.}{One prompt and its full answer.}{One race.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Putting it together: the Markov decision process}\begin{canvas}
+ \Txt{0}{68}{70}{\footnotesize\hl{navy}{MDP} $=(\mathcal{S},\mathcal{A},P,R,\gamma)$\\[.8mm]{\scriptsize The standard way to write any RL problem down. Its key assumption is the \textbf{Markov property}: the present state is enough to decide, so the past can be forgotten.}}
+ \only<2->{\fill[cEnv] (19,27) circle (9.5);\node[text=white,font=\scriptsize\bfseries,align=center,inner sep=0] at (19,27) {Battery\\high};
+  \fill[red!70!black] (57,27) circle (9.5);\node[text=white,font=\scriptsize\bfseries,align=center,inner sep=0] at (57,27) {Battery\\low};
+  \draw[cAction,->,line width=1.5pt] (26,33.6) to[bend left=28] node[above,font=\tiny\bfseries,text=ink] {clean, 0.3, $+5$} (50,33.6);
+  \draw[cAction,->,line width=1.5pt] (50,20.4) to[bend left=28] node[below,font=\tiny\bfseries,text=ink] {recharge, 1.0, $0$} (26,20.4);
+  \draw[cAction,->,line width=1.5pt] (12.6,34.4) to[out=130,in=50,looseness=5] (21,36.8);\node[lab,font=\tiny\bfseries] at (13.6,47.6) {clean, 0.7, $+5$};
+  \node[lab,font=\tiny] at (38,10) {Each arrow: action, probability, reward};}
+ \only<3->{\foreach \y/\c/\s/\t/\d in {66/cState/{S}/{States}/{Battery high, battery low},56/cAction/{A}/{Actions}/{Clean, recharge},46/cEnv/{P}/{Transitions}/{Cleaning drains the battery with chance 0.3},36/cReward/{R}/{Rewards}/{$+5$ for cleaning, 0 for recharging},26/cValue/{$\gamma$}/{Discount}/{0.9: tomorrow matters, a little less}}{
+   \fill[\c,rounded corners=1mm] (78,\y) rectangle ++(9,-8.6);\node[text=white,font=\footnotesize\bfseries,inner sep=0] at (82.5,\y-4.3) {\s};
+   \fill[\c!8!white,rounded corners=1mm] (88,\y) rectangle (144,\y-8.6);\node[anchor=west,inner sep=0,font=\scriptsize,text width=52mm] at (90,\y-4.3) {\R\hl{\c}{\t}\ \ \d};}}
+ \only<3->{\Key{\textbf{Any RL project starts here:} fill in these five boxes before writing any code.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{The Bellman idea: value flows backwards}\begin{canvas}
+ \node[font=\large,text=navy] at (72,62) {$V(s)=\max_a\big[\,\textcolor{cReward}{r}+\gamma\,\textcolor{cValue}{V(s')}\,\big]$};
+ \node[lab,font=\scriptsize] at (72,53.6) {Worth of here $=$ best (reward now $+$ discounted worth of the next place)};
+ \foreach \x/\n/\c in {12/{(0,3)}/cState,48/{(1,3)}/cState,84/{(2,3)}/cState}{\fill[\c!12!white,draw=\c,rounded corners=1mm] (\x-9,43) rectangle ++(18,-13);\node[lab,font=\scriptsize\bfseries,text=\c] at (\x,40) {\n};}
+ \fill[cEnv,rounded corners=1mm] (111,43) rectangle (132,30);\node[inner sep=0] at (121.5,36.5) {\ic[white]{flag-checkered}{7}};
+ \foreach \x/\r in {21.6/{-1},57.6/{-1},93.6/{+10}}{\draw[cAction,->,line width=1.6pt] (\x,36.5)--(\x+16.6,36.5);\node[lab,font=\scriptsize\bfseries,text=cReward] at (\x+7.6,39.6) {$\r$};}
+ \only<2->{\node[lab,font=\normalsize\bfseries,text=cValue] at (84,34.4) {10};\Txt{74}{26}{34}{$10+0.9\times0=\mathbf{10}$}}
+ \only<3->{\node[lab,font=\normalsize\bfseries,text=cValue] at (48,34.4) {8};\Txt{37}{26}{34}{$-1+0.9\times10=\mathbf{8}$}}
+ \only<4->{\node[lab,font=\normalsize\bfseries,text=cValue] at (12,34.4) {6.2};\Txt{0}{26}{34}{$-1+0.9\times8=\mathbf{6.2}$}
+  \draw[cValue,->,line width=2pt] (102,17)--(8,17);\node[fill=white,font=\scriptsize\bfseries,text=cValue] at (56,17) {knowledge of the door spreads backwards, one square at a time};}
+ \only<5->{\Key{\textbf{Why it matters:} almost every RL algorithm is some way of applying this one equation.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Q-learning: one update by hand}\begin{canvas}
+ \node[font=\normalsize,text=navy] at (72,62) {$Q(s,a)\leftarrow Q(s,a)+\alpha\,\big[\,r+\gamma\max_{a'}Q(s',a')-Q(s,a)\,\big]$};
+ \foreach \n/\x/\c/\t/\v/\d in {2/0/cState/{Old guess}/{4}/{$Q$ for moving Up at (2,2)},3/36.67/cReward/{What happened}/{$-1+0.9\times10=8$}/{Reward, plus the best $Q$ at (2,3)},4/73.33/cAction/{Surprise}/{$8-4=4$}/{Better than expected},5/110/cValue/{New guess}/{$4+0.5\times4=\mathbf{6}$}/{Learning rate $\alpha=0.5$}}{
+  \only<\n->{\Box{\x}{52}{34}{27}{\c}{\t}{}\node[lab,font=\small] at (\x+17,38.4) {\v};\node[lab,align=center,text width=30mm] at (\x+17,30) {\d};}}
+ \foreach \n/\x in {3/34.4,4/71.1,5/107.7}{\only<\n->{\draw[navy,->,line width=1.2pt] (\x,38)--++(2.2,0);}}
+ \only<6->{\Txt{0}{21}{144}{\footnotesize Do this again and the guess moves $4\to6\to7\to7.5$ and closes in on the true value, \textbf{8.00}. The agent never needed a map: it learned from its own steps.}
+ \Key{\textbf{In words:} new guess $=$ old guess $+$ a fraction of the surprise.}}
+\end{canvas}\end{frame}
+
+\begin{frame}[fragile]{Q-learning in code, and what it learns}
+\begin{columns}[T,onlytextwidth]\begin{column}{78mm}\vspace{1mm}
+\begin{lstlisting}
+Q = {}
+q = lambda s, a: Q.get((s, a), 0.0)
+
+for episode in range(300):
+    s, done = (0, 0), False
+    while not done:
+        if random.random() < 0.1:       # explore
+            a = random.choice("UDLR")
+        else:                           # exploit
+            a = max("UDLR", key=lambda x: q(s, x))
+        s2, r, done = step(s, a)        # environment
+        best = 0
+        if not done:
+            best = max(q(s2, b) for b in "UDLR")
+        target = r + 0.9 * best
+        Q[s, a] = q(s, a) + 0.5 * (target - q(s, a))
+        s = s2
+\end{lstlisting}
+\vspace{2.5mm}{\scriptsize\R \hl{cEnv}{step(s, a)} is the environment. The complete program, with this grid, is \texttt{q\_learning.py} in the source folder.\par}
+\end{column}\begin{column}{62mm}\vspace{0mm}
+\begin{tikzpicture}\begin{axis}[width=62mm,height=52mm,axis lines=left,xmin=0,xmax=150,ymin=-36,ymax=12,xlabel={Episode},ylabel={Total reward},
+ tick label style={font=\tiny},label style={font=\scriptsize},ytick={-30,-20,-10,0,5},ymajorgrids,grid style={rule},axis line style={mut}]
+ \addplot[cEnv,dashed,line width=.8pt] coordinates {(0,5)(150,5)};
+ \addplot[cAgent,line width=1.6pt] coordinates {(1,-33.2) (3,-23.6) (5,-12.3) (7,-5.0) (9,-0.4) (11,2.1) (13,3.1) (15,4.0) (17,3.7) (19,4.0) (21,4.2) (25,3.9) (31,4.1) (41,4.0) (51,3.9) (61,4.0) (71,3.8) (81,4.0) (91,4.2) (101,4.0) (111,3.9) (121,3.9) (131,4.2) (141,4.1) (150,4.1)};
+ \node[font=\tiny\bfseries,text=cEnv,anchor=south] at (axis cs:80,5.4) {best possible: +5};
+ \node[font=\tiny\bfseries,text=cAgent,anchor=west] at (axis cs:12,-14) {average of 500 training runs};
+\end{axis}\end{tikzpicture}\par\vspace{.5mm}
+{\scriptsize\R Clumsy at first ($-33$), near the best within about 15 trips. It stays just under $+5$ because it still explores 10\% of the time.\par}
+\end{column}\end{columns}
+\end{frame}
+
+\begin{frame}{The family of RL algorithms}\begin{canvas}
+ \Pill{72}{63.5}{46}{8}{navy}{\footnotesize RL algorithms}
+ \draw[mut,line width=1pt] (72,59.5)--(72,56) (29,56)--(120.5,56) (29,56)--(29,53) (120.5,56)--(120.5,53);
+ \Pill{54}{49}{98}{8}{cAgent}{\footnotesize Model-free: learn only from experience}
+ \Pill{124.5}{49}{39}{8}{cEnv}{\footnotesize Model-based}
+ \foreach \n/\x/\w/\c/\t/\q/\a/\u in {2/16/32/cValue/{Value-based}/{``How good is each move?''}/{Q-learning, SARSA, DQN}/{Few, clear actions: games, bandits},
+  3/54/32/cPolicy/{Policy-based}/{``What should I do?''}/{REINFORCE, GRPO}/{Language models, very large action sets},
+  4/90/36/cState/{Actor-critic}/{One acts, the other judges}/{A2C, PPO, SAC, TD3}/{Robots, driving, RLHF},
+  5/128/32/cEnv/{Plan with a model}/{``What if I did this?''}/{AlphaZero, MuZero, Dreamer}/{Chess, planning, costly trials}}{
+  \only<\n->{\Box{\x-\w/2}{42}{\w}{31}{\c}{\t}{\textit{\q}\\[1mm]\textbf{\a}\\[1mm]\u}}}
+ \only<6->{\Key{\textbf{Good first choices:} DQN for a few discrete actions, PPO or SAC for control, GRPO for language models.}}
+\end{canvas}\end{frame}
+
+\begin{frame}{Component cheat sheet}
+\vspace{1mm}\scriptsize\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{1.6mm}\arrayrulecolor{rule}
+\begin{tabularx}{144mm}{@{}>{\leavevmode\R\arraybackslash\bfseries}p{26mm}>{\centering\arraybackslash}p{13mm}>{\R\arraybackslash}X>{\R\arraybackslash}p{54mm}@{}}
+\rowcolor{navy}\textcolor{white}{Component}&\textcolor{white}{\textbf{Symbol}}&\textcolor{white}{\textbf{The question it answers}}&\textcolor{white}{\textbf{Delivery robot}}\\
+\textcolor{cAgent}{Agent}&&Who decides?&The robot's control software\\\hline
+\textcolor{cEnv}{Environment}&&What responds?&$4\times4$ floor, wall, fire, door\\\hline
+\textcolor{cState}{State}&$s$&What is the situation?&Square (2,2)\\\hline
+\textcolor{cAction}{Action}&$a$&What can I do?&Up, down, left, right\\\hline
+\textcolor{cReward}{Reward}&$r$&How did that go?&$-1$, $+10$, $-10$\\\hline
+\textcolor{cPolicy}{Policy}&$\pi(a|s)$&How do I choose?&At (2,2), go Up\\\hline
+\textcolor{cValue}{Return}&$G_t$&What is the total score?&1.81 from the start ($\gamma=0.9$)\\\hline
+\textcolor{cValue}{State value}&$V(s)$&How good is it to be here?&$V(2,2)=8.00$\\\hline
+\textcolor{cValue}{Action value}&$Q(s,a)$&How good is this move here?&$Q$ of Right at (2,2) is $-10$\\\hline
+\textcolor{cEnv}{Model}&$P,R$&What will happen next?&Move succeeds 80\% of the time if slippery\\\hline
+\textcolor{cAction}{Exploration}&$\varepsilon$&Should I try something new?&A random move 10\% of the time\\\hline
+\textcolor{cState}{Episode}&$\tau$&When does one try end?&At the door or in the fire\\
+\end{tabularx}
+\end{frame}

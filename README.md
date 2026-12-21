@@ -347,8 +347,9 @@ Play with the algorithms in the browser — no installation: **[drssnaiml1-cell.
 | 20 | [**Cheat sheet**](20_Cheat_Sheet/24UADPE315_Cheat_Sheet.pdf) | One-page landscape summary of all units, notation guide, "which method when" | `LaTeX` · `PDF` |
 | 21 | [**CO attainment**](21_CO_Attainment) | Live-formula workbook (marks → CO → PO attainment, gap and action plan) + course-exit survey | `XLSX` · `PDF` |
 | 22 | [**Lecture 01: RL Foundations**](22_Lecture01_RL_Foundations) | 48-slide Beamer deck for the first class: AI vs ML vs DL vs RL (input → process → output), RL in modern LLMs, top 10 applications, 13 core terms with diagrams and 10 examples each, RL careers (jobs, sector-wise demand, salaries) | `LaTeX` · `PDF` |
+| 23 | [**Complete RL deck**](23_RL_Complete_Deck) | 114-slide animated Beamer deck + printable handout: AI vs ML vs DL vs RL, 12 RL components with diagrams, the mathematics of RL derived step by step, 20 real systems, RL inside LLMs (RLHF, DPO, GRPO), careers and salaries | `LaTeX` · `PDF` |
 
-All documents use **Times New Roman**, the **navy-and-gold** colour scheme and the Sanjivani University logo (the unit decks and the Lecture 01 deck use a saffron–white–green tricolour theme on white, from `common/rlbeamer.sty`).
+All documents use **Times New Roman**, the **navy-and-gold** colour scheme and the Sanjivani University logo (the unit decks and the Lecture 01 deck use a saffron–white–green tricolour theme on white, from `common/rlbeamer.sty`; the complete deck in module 23 uses navy and gold with sans-serif text for projection).
 
 ---
 
@@ -514,6 +515,7 @@ Course policies (honour code, AI-tool use, accommodations): [`docs/COURSE_POLICI
 ├── 20_Cheat_Sheet/              one-page summary
 ├── 21_CO_Attainment/            attainment workbook + exit survey
 ├── 22_Lecture01_RL_Foundations/ first-class Beamer deck, src/ LaTeX
+├── 23_RL_Complete_Deck/         full animated deck + handout, src/ LaTeX
 ├── rlcourse/  tests/            reference package and its tests
 ├── docs/                        interactive demo site, animations, policies, reports
 ├── common/                      shared LaTeX styles (navy & gold, Times)
